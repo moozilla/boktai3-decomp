@@ -30,7 +30,7 @@ void Hresvelgr_UpdateRepeatedCharge(struct HresvelgrTravelActor *actor)
     switch (action->state) {
         case 0:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 24);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TARGETED_TRAVEL);
                 action->frame++;
             } else if (self->finished)
                 ActionState_AdvanceState(action);
@@ -41,7 +41,7 @@ void Hresvelgr_UpdateRepeatedCharge(struct HresvelgrTravelActor *actor)
                     ActionState_SetState(action, 3);
                     break;
                 }
-                Hresvelgr_SetActionAnimation(self, 26);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_GROUND_SLAM);
                 actor->chargeCount++;
                 action->frame++;
             } else if (self->finished) {
@@ -55,21 +55,21 @@ void Hresvelgr_UpdateRepeatedCharge(struct HresvelgrTravelActor *actor)
             break;
         case 2:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 2);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_ALTERNATING_MOTION);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 1);
             break;
         case 3:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 25);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_NEAREST_POINT_TRAVEL);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 1);
             break;
         case 4:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 12);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_RECOVERY);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 5);

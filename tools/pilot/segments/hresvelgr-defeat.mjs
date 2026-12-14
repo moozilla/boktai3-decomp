@@ -54,7 +54,7 @@ export default {
       ['z', 3520, 3730, 3950, 'up+left', 20, 269],
       ['x', 3580, 4060, 3640, 'down+left', 23, 219],
     ]) {
-      if (!(yield* p.until(() => boss()?.tell === 'OffsetActor_PlayBoundarySequence', 108)))
+      if (!(yield* p.until(() => boss()?.tell === 'Hresvelgr_MoveBoundarySequence', 108)))
         return false;
       if (axis === 'x' && !(yield* walk(p.position.x, 3640))) return false;
       if (!(yield* walk(x, z)) ||

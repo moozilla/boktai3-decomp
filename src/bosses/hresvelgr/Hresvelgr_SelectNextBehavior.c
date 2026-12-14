@@ -1,89 +1,110 @@
 #include "global.h"
-#include "bosses/hresvelgr/offset_actor_layout.h"
-u32 gHresvelgrHealthyBehaviors[6] = {0, 2, 7, 3, 1, 2};
-static u32 sHresvelgrWoundedBehaviors[8] = {0, 8, 7, 9, 0, 1, 4, 1};
-static u32 sHresvelgrHealthyContactBehaviors[4] = {1, 7, 6, 8};
-static u32 sHresvelgrWoundedContactBehaviors[8] = {0xB, 1, 7, 0xA, 0, 5, 1, 6};
-// confidence=low: advances behavior tables on completed actions, with health and contact transitions.
-void Hresvelgr_SelectNextBehavior(struct OffsetActor *p)
+#include "bosses/hresvelgr/hresvelgr_travel.h"
+u32 gHresvelgrHealthyBehaviors[6] = {
+    HRESVELGR_BEHAVIOR_HOVER_UNTIL_FACING,    HRESVELGR_BEHAVIOR_TRAVEL_VOLLEY,
+    HRESVELGR_BEHAVIOR_TETHER_SEQUENCE,       HRESVELGR_BEHAVIOR_TRAVEL_BURST_SEQUENCE,
+    HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,     HRESVELGR_BEHAVIOR_TRAVEL_VOLLEY,
+};
+static u32 sHresvelgrWoundedBehaviors[8] = {
+    HRESVELGR_BEHAVIOR_HOVER_UNTIL_FACING,   HRESVELGR_BEHAVIOR_REPEATED_CHARGE,
+    HRESVELGR_BEHAVIOR_TETHER_SEQUENCE,      HRESVELGR_BEHAVIOR_OPENING_ATTACK_CYCLE,
+    HRESVELGR_BEHAVIOR_HOVER_UNTIL_FACING,   HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,
+    HRESVELGR_BEHAVIOR_TERRAIN_MANEUVER,     HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,
+};
+static u32 sHresvelgrHealthyAfterFlinchBehaviors[4] = {
+    HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,
+    HRESVELGR_BEHAVIOR_TETHER_SEQUENCE,
+    HRESVELGR_BEHAVIOR_ASCENT_BARRAGE,
+    HRESVELGR_BEHAVIOR_REPEATED_CHARGE,
+};
+static u32 sHresvelgrWoundedAfterFlinchBehaviors[8] = {
+    HRESVELGR_BEHAVIOR_HAZARD_VISIT,         HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,
+    HRESVELGR_BEHAVIOR_TETHER_SEQUENCE,      HRESVELGR_BEHAVIOR_ATTACK_CYCLE,
+    HRESVELGR_BEHAVIOR_HOVER_UNTIL_FACING,   HRESVELGR_BEHAVIOR_REPEATED_TRAVEL_VOLLEY,
+    HRESVELGR_BEHAVIOR_ALTERNATING_HOVER,    HRESVELGR_BEHAVIOR_ASCENT_BARRAGE,
+};
+/* When a behavior finishes, start the next one from the current table. Below half health the
+ * wounded table takes over; a behavior that ends while recoveryFrames still counts (60 frames
+ * after a flinch) switches to that table's post-flinch list for one pass. */
+void Hresvelgr_SelectNextBehavior(struct HresvelgrTravelActor *p)
 {
-    struct OffsetActor *q = p;
+    struct HresvelgrTravelActor *q = p;
     u32 next;
-    if (!p->ready)
+    if (!p->behaviorFinished)
         return;
-    if (!p->index)
-        p->response = 0;
-    switch (p->phase) {
-        case 0: {
+    if (!p->behaviorIndex)
+        p->flinchDamage = 0;
+    switch (p->behaviorTable) {
+        case HRESVELGR_TABLE_HEALTHY: {
             u32 next;
-            if (p->index <= 4)
-                next = p->index + 1;
+            if (p->behaviorIndex <= 4)
+                next = p->behaviorIndex + 1;
             else
                 next = 0;
-            q->index = next;
-            if (q->contact) {
-                q->phase = 2;
-                q->index = 0;
-                p->behavior = sHresvelgrHealthyContactBehaviors[0];
-                p->behaviorTick = 0;
-                p->pending = 1;
+            q->behaviorIndex = next;
+            if (q->recoveryFrames) {
+                q->behaviorTable = HRESVELGR_TABLE_HEALTHY_AFTER_FLINCH;
+                q->behaviorIndex = 0;
+                p->actionPhase = sHresvelgrHealthyAfterFlinchBehaviors[0];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             } else if (p->health < (p->maxHealth >> 1)) {
-                q->phase = 1;
-                q->index = 0;
-                p->behavior = sHresvelgrWoundedBehaviors[0];
-                p->behaviorTick = 0;
-                p->pending = 1;
+                q->behaviorTable = HRESVELGR_TABLE_WOUNDED;
+                q->behaviorIndex = 0;
+                p->actionPhase = sHresvelgrWoundedBehaviors[0];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             } else {
-                p->behavior = gHresvelgrHealthyBehaviors[q->index];
-                p->behaviorTick = 0;
-                p->pending = 1;
+                p->actionPhase = gHresvelgrHealthyBehaviors[q->behaviorIndex];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             }
             break;
         }
-        case 1:
-            if (p->contact) {
-                p->phase = 3;
-                p->index = 0;
-                p->behavior = sHresvelgrWoundedContactBehaviors[0];
-                p->behaviorTick = 0;
-                p->pending = 1;
+        case HRESVELGR_TABLE_WOUNDED:
+            if (p->recoveryFrames) {
+                p->behaviorTable = HRESVELGR_TABLE_WOUNDED_AFTER_FLINCH;
+                p->behaviorIndex = 0;
+                p->actionPhase = sHresvelgrWoundedAfterFlinchBehaviors[0];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             } else {
-                if (p->index <= 6)
-                    next = p->index + 1;
+                if (p->behaviorIndex <= 6)
+                    next = p->behaviorIndex + 1;
                 else
                     next = 0;
-                q->index = next;
-                p->behavior = sHresvelgrWoundedBehaviors[q->index];
-                p->behaviorTick = 0;
-                p->pending = 1;
+                q->behaviorIndex = next;
+                p->actionPhase = sHresvelgrWoundedBehaviors[q->behaviorIndex];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             }
             break;
-        case 2:
-            if (p->index + 1 > 3U) {
-                p->phase = 0;
-                p->index = 0;
-                p->behavior = gHresvelgrHealthyBehaviors[0];
-                p->behaviorTick = 0;
-                p->pending = 1;
+        case HRESVELGR_TABLE_HEALTHY_AFTER_FLINCH:
+            if (p->behaviorIndex + 1 > 3U) {
+                p->behaviorTable = HRESVELGR_TABLE_HEALTHY;
+                p->behaviorIndex = 0;
+                p->actionPhase = gHresvelgrHealthyBehaviors[0];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             } else {
-                p->index++;
-                p->behavior = sHresvelgrHealthyContactBehaviors[p->index];
-                p->behaviorTick = 0;
-                p->pending = 1;
+                p->behaviorIndex++;
+                p->actionPhase = sHresvelgrHealthyAfterFlinchBehaviors[p->behaviorIndex];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             }
             break;
-        case 3:
-            if (p->index + 1 > 7U) {
-                p->phase = 1;
-                p->index = 0;
-                p->behavior = sHresvelgrWoundedBehaviors[0];
-                p->behaviorTick = 0;
-                p->pending = 1;
+        case HRESVELGR_TABLE_WOUNDED_AFTER_FLINCH:
+            if (p->behaviorIndex + 1 > 7U) {
+                p->behaviorTable = HRESVELGR_TABLE_WOUNDED;
+                p->behaviorIndex = 0;
+                p->actionPhase = sHresvelgrWoundedBehaviors[0];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             } else {
-                p->index++;
-                p->behavior = sHresvelgrWoundedContactBehaviors[p->index];
-                p->behaviorTick = 0;
-                p->pending = 1;
+                p->behaviorIndex++;
+                p->actionPhase = sHresvelgrWoundedAfterFlinchBehaviors[p->behaviorIndex];
+                p->actionTimer = 0;
+                p->actionEnter = 1;
             }
             break;
     }

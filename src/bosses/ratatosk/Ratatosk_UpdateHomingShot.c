@@ -5,8 +5,6 @@
 #include "scene/collision/contact_position.h"
 #include "scene/collision/packed_contact_vector.h"
 void SceneActors_StartDirectionalAnimation(void *, void *, void *, s32, s32, s32, s32);
-void Sound_PlaySong(u32);
-u8 Callback_InvokeActor(void *, void *);
 static inline void sum(struct ContactPosition *d, struct ContactPosition *a,
                        struct ContactPosition *b)
 {
@@ -32,7 +30,7 @@ void Ratatosk_UpdateHomingShot(struct Ratatosk *p, s32 tick)
     if (p->actionChanged) {
         p->actionChanged = 0;
         Ratatosk_SetFacing(p, p->requestedAngle);
-        SceneActors_StartDirectionalAnimation(p, p->animationData, p->animation, 13, 1, 1, 4);
+        SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 13, 1, 1, 4);
     }
     if (tick == 28) {
         s32 direction = 0;
@@ -77,7 +75,7 @@ void Ratatosk_UpdateHomingShot(struct Ratatosk *p, s32 tick)
                 offset.z = 96;
                 break;
         }
-        sum(&spawn, (struct ContactPosition *)&offset, &p2->anchor);
+        sum(&spawn, (struct ContactPosition *)&offset, &p2->animation.position);
         spawn.y += 150;
         Projectile_SpawnAtPosition(params, &spawn);
         Sound_PlaySong(0x56a);

@@ -9,43 +9,42 @@
 // scale by effect mode, updates camera tracking and ambient particles, and advances the flash countdown.
 s32 SceneActors_SetHealth(void *, s32);
 void SceneActors_UpdateEffects(void *);
-void Collider_SetPosition(void *, void *, u16);
 s32 Collider_Refresh(void *);
-void SceneActorGraphics_UpdateVariant(void *);
+void Count_UpdateAttackColliderSize(void *);
 void ScaledShadow_Enable(void *);
 void ScaledShadow_Disable(void *);
-s32 SceneActorGraphics_GetResourceId(void *);
-s32 SceneActorGraphics_GetDefaultResourceId(void *);
-void SceneActorGraphics_SelectResource(void *);
+s32 Count_GetPaletteBank(void *);
+s32 Count_GetDefaultPaletteBank(void *);
+void Count_ResetPaletteBlend(void *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
-void SceneActors_SpawnAmbientParticlePair(void *);
-void SceneActors_StopBackgroundFlash(void *);
+void Count_SpawnAmbientParticles(void *);
+void Count_StopBackgroundFlash(void *);
 
 void Count_UpdatePresentation(void *arg0)
 {
     struct Count *base = arg0;
     struct Count *p = arg0;
-    struct SceneActorBody *sprite = &base->body;
+    struct SceneActorBody *sprite = &base->base.body;
     struct ContactCollider *collider;
     s32 cost;
 
     SceneActorState_SetFlags((struct StateActor *)base, 0x20);
     cost = p->queuedHeal;
     if (cost) {
-        SceneActors_SetHealth(base, base->health + cost);
+        SceneActors_SetHealth(base, base->base.health + cost);
         p->queuedHeal = 0;
     }
     cost = p->queuedDamage;
     if (cost) {
-        SceneActors_SetHealth(base, base->health - cost);
+        SceneActors_SetHealth(base, base->base.health - cost);
         p->queuedDamage = 0;
     }
     SceneActors_UpdateEffects(base);
-    if (p->invulnerabilityTimer) {
+    if (p->invulnerableFrames) {
         SceneActorState_SetFlags((struct StateActor *)base, 4);
-        p->invulnerabilityTimer--;
+        p->invulnerableFrames--;
     }
-    collider = &p->overlayCollider;
+    collider = &p->hitCollider;
     if (SceneActorState_TestFlags((struct StateActor *)base, 4)) {
         collider->flags |= 4;
     } else {
@@ -53,41 +52,41 @@ void Count_UpdatePresentation(void *arg0)
         Collider_SetPosition(collider, &p->animation.position, 0);
         collider->direction = sprite->direction;
     }
-    collider = &p->bodyCollider;
+    collider = &p->attackCollider;
     if (!SceneActorState_TestFlags((struct StateActor *)base, 8)) {
         Collider_SetPosition(collider, &p->animation.position, 0);
         collider->direction = sprite->direction;
-        SceneActorGraphics_UpdateVariant(p);
+        Count_UpdateAttackColliderSize(p);
         Collider_Refresh(collider);
     }
     if (SceneActorState_TestFlags((struct StateActor *)base, 0x10)) {
         AnimSprite_Hide(&p->animation);
-        ScaledShadow_Disable(p->shadow);
+        ScaledShadow_Disable(&p->shadow);
         CameraTracking_ClearRequests(&p->camera, 1);
-        ContactCollider_ClearFlags(&p->overlayCollider, 8);
+        ContactCollider_ClearFlags(&p->hitCollider, 8);
     } else {
         AnimSprite_Show(&p->animation);
-        if (base->ambientMode) {
-            ScaledShadow_Enable(p->shadow);
+        if (base->base.locked) {
+            ScaledShadow_Enable(&p->shadow);
             CameraTracking_ClearRequests(&p->camera, 1);
         } else {
-            ScaledShadow_Enable(p->shadow);
+            ScaledShadow_Enable(&p->shadow);
             CameraTracking_SetRequests(&p->camera, 1);
         }
         if (SceneActorState_TestFlags((struct StateActor *)base, 0x20)) {
-            ContactCollider_SetFlags(&p->overlayCollider, 8);
+            ContactCollider_SetFlags(&p->hitCollider, 8);
         } else {
-            ContactCollider_ClearFlags(&p->overlayCollider, 8);
+            ContactCollider_ClearFlags(&p->hitCollider, 8);
         }
     }
-    if (p->shakeAmplitude) {
-        p->shakeAmplitude--;
+    if (p->shakeStrength) {
+        p->shakeStrength--;
         SceneActorState_SetFlags((struct StateActor *)base, 0x20000);
     }
     if ((s16)p->paletteRestoreTimer > 0) {
         p->paletteRestoreTimer--;
         if (p->paletteRestoreTimer == 0) {
-            s32 res = SceneActorGraphics_GetResourceId(p);
+            s32 res = Count_GetPaletteBank(p);
             if (res == 0) {
                 p->animation.palette = p->paletteNormal;
             } else if (res == 1) {
@@ -98,7 +97,7 @@ void Count_UpdatePresentation(void *arg0)
         }
     } else {
         int zero = 0;
-        s32 def = SceneActorGraphics_GetDefaultResourceId(p);
+        s32 def = Count_GetDefaultPaletteBank(p);
         s32 res = p->blend.resource;
         if (p->blend.mode == 1) {
             void *dst;
@@ -126,7 +125,7 @@ void Count_UpdatePresentation(void *arg0)
                 Palette_InterpolateBanks(dst, a, b, *amountByte, p->blend.shift);
                 p->animation.palette = dst;
             } else {
-                SceneActorGraphics_SelectResource(p);
+                Count_ResetPaletteBlend(p);
             }
         } else if (p->blend.mode == 3) {
             void *dst;
@@ -152,16 +151,16 @@ void Count_UpdatePresentation(void *arg0)
             }
         }
     }
-    if (base->ambientMode == 0)
+    if (base->base.locked == 0)
         CameraTracking_Update(&p->camera);
-    if (base->ambientMode && p->ambientParticles && (base->effectTimer & 0xf) == 0)
-        SceneActors_SpawnAmbientParticlePair(p);
-    if (p->backgroundFlashTimer > 0) {
-        p->backgroundFlashTimer--;
-        if (p->backgroundFlashTimer == 0)
-            SceneActors_StopBackgroundFlash(p);
+    if (base->base.locked && p->ambientParticles && (base->base.effectTimer & 0xf) == 0)
+        Count_SpawnAmbientParticles(p);
+    if (p->flashTimer > 0) {
+        p->flashTimer--;
+        if (p->flashTimer == 0)
+            Count_StopBackgroundFlash(p);
     }
-    base->contactAttack = 0;
-    base->contactFlags = 0;
-    base->effectTimer++;
+    base->base.hitStatRewardFlags = 0;
+    base->base.hitReactionFlags = 0;
+    base->base.effectTimer++;
 }

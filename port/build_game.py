@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pickle
 import re
 import subprocess
 import sys
@@ -80,7 +81,7 @@ EXPORTS = ['port_trace_map', 'port_memory_init', 'port_load_rom', 'port_game_run
            'port_game_attach_rfu_crossover_wrong_serial',
            'port_game_attach_rfu_crossover_oversize_status',
            'port_game_set_rtc_fault',
-           'port_game_reset_pending', 'port_game_resume',
+           'port_game_reset_pending', 'port_game_resume', 'port_game_continue',
            'port_game_set_time', 'port_frame_count', 'port_game_save_stage', 'port_game_save_dirty',
            'port_game_save_data', 'port_game_save_size', 'port_video_set_enabled', 'port_video_set_rgb888',
            'port_bios_latch', 'port_bios_latch_changes',
@@ -166,6 +167,21 @@ def code_addresses():
 
 def run(cmd):
     return subprocess.run(cmd, text=True, capture_output=True)
+
+
+def emit_ir(cc, flags, name, source, prepared, ll, address_map, deps=None):
+    """Stage 1 for one unit: prepare the C (port/core/prepare.py), emit unoptimized IR,
+    bind GBA data addresses and route volatile MMIO. Returns an error text or None."""
+    prepared.write_text('#line 1 "' + name + '"\n' + prepare_source(ROOT / name, 'wasm32', source))
+    r = run([cc, *flags, *(['-MD', '-MT', 'unit', '-MF', deps] if deps else []),
+             '-S', '-emit-llvm', str(prepared), '-o', str(ll)])
+    if r.returncode:
+        return r.stderr[-2000:]
+    text, _resolved, _unresolved = bind_ir(ll.read_text(), address_map)
+    if name.startswith('src/'):
+        text, _metrics = instrument_mmio(text)
+    ll.write_text(text)
+    return None
 
 
 def main():
@@ -290,18 +306,12 @@ def main():
                 raise RuntimeError(f'{name}: source patch failed\n{result.stderr.decode()}'
                                    f'{result.stdout.decode()}')
             source = result.stdout
-        prepared.write_text('#line 1 "' + name + '"\n' + prepare_source(src, 'wasm32', source.decode()))
         with tempfile.NamedTemporaryFile() as deps:
-            r = run([args.cc, *flags, '-MD', '-MT', 'unit', '-MF', deps.name,
-                     '-S', '-emit-llvm', str(prepared), '-o', str(ll)])
+            error = emit_ir(args.cc, flags, name, source.decode(), prepared, ll, address_map, deps.name)
             if not includes.verified(inputs, deps.name):
                 key = 'uncached'
-        if r.returncode:
-            return name, r.stderr[-2000:]
-        text, _resolved, _unresolved = bind_ir(ll.read_text(), address_map)
-        if name.startswith('src/'):
-            text, _metrics = instrument_mmio(text)
-        ll.write_text(text)
+        if error:
+            return name, error
         stamp.write_text(key)
         return name, None
 
@@ -366,57 +376,23 @@ def main():
         for category in progress['categories'] for unit in category['units']
         for row in unit['functions'] if row[5] >= 0
     }
+    whole = WholeProgram(defs_global, owner, replaced, addresses, aliases, synthetic, original_units)
+    trace_before = {}
     for index, (name, game) in enumerate(units):
-        text = texts[name]
-        if aliases:
-            text = apply_aliases(text, aliases)
-        # Sorted: set order follows the string hash seed, and the declarations it appends
-        # enter the unit's digest and the wasm (notes/ledger14_2026-12-09.md).
-        for fn in sorted(replaced.get(name, ())):
-            text = re.sub(r'^(define [^\n]*?)@' + re.escape(fn) + r'\(',
-                          lambda m: m[1] + '@' + fn + '.__replaced_by_port(', text, flags=re.M)
-            if not re.search(r'^declare [^\n]*@' + re.escape(fn) + r'\(', text, re.M):
-                text += abi.render_declare(fn, defs_global[fn]) + '\n'
-        text, values, internals, padded, _, _ = abi.rewrite_module(
-            text, defs_global, addresses, index, game, synthetic)
-        for callee, given, wanted in padded:
-            padded_report.append(f'{name}: {callee} called with {given} of {wanted} arguments')
-        extra = []
-        defs, _decls, _ = abi.scan_module(text)
-        for fn, sig in defs.items():
-            if fn.endswith('.__replaced_by_port') or fn not in addresses or owner.get(fn) != name:
-                continue
-            symbol = '__icall.' + fn
-            code = abi.adapter(fn, sig, symbol)
-            if code is None:
-                adapter_failures.append(fn)
-                continue
-            extra.append(code)
-            table.append((addresses[fn] & ~1, symbol))
-        for fn in internals:
-            key = (index, fn)
-            if key in synthetic:
-                symbol = f'__icall.{index}.{fn}'
-                code = abi.adapter(fn, internals[fn], symbol)
-                if code is None:
-                    adapter_failures.append(fn)
-                    continue
-                extra.append(code)
-                table.append((synthetic[key], symbol))
-        if name.startswith('src/'):
-            # ARM7 register shifts and the ROM's libgcc division (core/armops.py).
-            text, shifts, divisions = arm_arith(text)
-            shift_count += shifts
-            division_count += divisions
-            text, conversions = arm_float(text)
-            conversion_count += conversions
-            text, aligned = gba_align(text, wild_sites, name)
-            align_count += aligned
-            text = add_preempt(text, PREEMPTIBLE)
+        trace_before[name] = len(trace_entries)
+        text, extra, entries, padded, failed, counts = rewrite_unit(
+            whole, name, game, index, texts[name], wild_sites)
+        padded_report.extend(padded)
+        adapter_failures.extend(failed)
+        table.extend(entries)
+        shift_count += counts[0]
+        division_count += counts[1]
+        conversion_count += counts[2]
+        align_count += counts[3]
         unit_digests[name] = ir_digests(text + ''.join(extra))
         if args.trace and name.startswith('src/'):
             text = add_trace(text, addresses)
-        if name.startswith(('src/', 'port/')) and name not in {'port/game/hooks.c', 'port/game/icall.c'}:
+        if name.startswith(('src/', 'port/')) and name not in UNHOOKED:
             text = add_hooks(text, addresses, owner, name, original_units, trace_entries, name in overlays,
                              stub=args.stub and name.startswith('src/'))
             if args.blocks and name.startswith('src/') and name not in overlays:
@@ -424,10 +400,7 @@ def main():
                 block_ranges.extend(ranges)
         if args.watch and name.startswith('src/'):
             text = add_watch(text, set(args.watch.split(',')), addresses)
-        text = text + ''.join(extra)
-        if '@port_regs' in text and not re.search(r'^@port_regs\b', text, re.M):
-            text += abi.PORT_REGS_DECL + '\n'
-        rewritten[name] = text
+        rewritten[name] = finish_unit(text, extra)
     (OUT / 'padded_calls.txt').write_text('\n'.join(padded_report) + '\n')
     if padded_report:
         sys.exit('calls passing fewer arguments than the callee takes (they read leftover registers on '
@@ -561,10 +534,90 @@ def main():
             (OUT / 'blocks.json').write_text(json.dumps({
                 'base': block_coverage.BASE, 'count': block_count, 'ranges': block_ranges,
             }) + '\n')
+        plain = not (args.trace or args.record or args.watch or args.wild_scan or args.stub or args.blocks)
+        if plain and not overlays:
+            # port/hot_build.py rebuilds one edited unit against this whole-program view.
+            with (OUT / 'hot-context.pickle').open('wb') as stream:
+                pickle.dump({'wasm_sha256': hashlib.sha256(wasm.read_bytes()).hexdigest(),
+                             'whole': vars(whole), 'units': units, 'trace_before': trace_before,
+                             'flags': flags, 'cc': args.cc, 'address_map': address_map,
+                             'table': table, 'link': cmd[:-2 - len(objects)], 'objects': objects,
+                             'headers': str(headers)}, stream)
         imports = check_imports(wasm)
         print('imports:', ', '.join(imports))
         print(f'{wasm}: {wasm.stat().st_size // 1024} KiB')
     return r.returncode
+
+
+UNHOOKED = {'port/game/hooks.c', 'port/game/icall.c'}
+
+
+class WholeProgram:
+    """What stage 2 knows about every unit at once. port/hot_build.py keeps a copy
+    (pickled beside the build) to rewrite one edited unit without the other 5,990."""
+
+    def __init__(self, defs_global, owner, replaced, addresses, aliases, synthetic, original_units):
+        self.defs_global, self.owner, self.replaced = defs_global, owner, replaced
+        self.addresses, self.aliases, self.synthetic = addresses, aliases, synthetic
+        self.original_units = original_units
+
+
+def rewrite_unit(whole, name, game, index, text, wild_sites):
+    """Stage 2 for one unit: the ABI rewrite, its code-table adapters and the ARM
+    arithmetic and alignment passes. Returns (text, adapter code, code-table entries,
+    padded-call reports, functions without an adapter, (shifts, divisions,
+    conversions, aligned accesses))."""
+    defs_global, addresses, synthetic = whole.defs_global, whole.addresses, whole.synthetic
+    if whole.aliases:
+        text = apply_aliases(text, whole.aliases)
+    # Sorted: set order follows the string hash seed, and the declarations it appends
+    # enter the unit's digest and the wasm (notes/ledger14_2026-12-09.md).
+    for fn in sorted(whole.replaced.get(name, ())):
+        text = re.sub(r'^(define [^\n]*?)@' + re.escape(fn) + r'\(',
+                      lambda m: m[1] + '@' + fn + '.__replaced_by_port(', text, flags=re.M)
+        if not re.search(r'^declare [^\n]*@' + re.escape(fn) + r'\(', text, re.M):
+            text += abi.render_declare(fn, defs_global[fn]) + '\n'
+    text, values, internals, padded, _, _ = abi.rewrite_module(
+        text, defs_global, addresses, index, game, synthetic)
+    padded = [f'{name}: {callee} called with {given} of {wanted} arguments' for callee, given, wanted in padded]
+    extra, entries, failed = [], [], []
+    defs, _decls, _ = abi.scan_module(text)
+    for fn, sig in defs.items():
+        if fn.endswith('.__replaced_by_port') or fn not in addresses or whole.owner.get(fn) != name:
+            continue
+        symbol = '__icall.' + fn
+        code = abi.adapter(fn, sig, symbol)
+        if code is None:
+            failed.append(fn)
+            continue
+        extra.append(code)
+        entries.append((addresses[fn] & ~1, symbol))
+    for fn in internals:
+        key = (index, fn)
+        if key in synthetic:
+            symbol = f'__icall.{index}.{fn}'
+            code = abi.adapter(fn, internals[fn], symbol)
+            if code is None:
+                failed.append(fn)
+                continue
+            extra.append(code)
+            entries.append((synthetic[key], symbol))
+    counts = (0, 0, 0, 0)
+    if name.startswith('src/'):
+        # ARM7 register shifts and the ROM's libgcc division (core/armops.py).
+        text, shifts, divisions = arm_arith(text)
+        text, conversions = arm_float(text)
+        text, aligned = gba_align(text, wild_sites, name)
+        text = add_preempt(text, PREEMPTIBLE)
+        counts = (shifts, divisions, conversions, aligned)
+    return text, extra, entries, padded, failed, counts
+
+
+def finish_unit(text, extra):
+    text = text + ''.join(extra)
+    if '@port_regs' in text and not re.search(r'^@port_regs\b', text, re.M):
+        text += abi.PORT_REGS_DECL + '\n'
+    return text
 
 
 IR_PATH_LINES = ('; ModuleID = ', 'source_filename = ')

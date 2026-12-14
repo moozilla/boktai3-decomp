@@ -6,7 +6,7 @@
 #include "player/player.h"
 #include "bosses/state_actor_action_entry.h"
 
-int SceneActorGraphics_GetResourceId(struct StateActor *);
+int Count_GetPaletteBank(struct StateActor *);
 
 void Collision_CalculateDamageResponse(void *, void *);
 void PlayerStats_AddContactHundredths(void *, void *, s32);
@@ -35,9 +35,9 @@ typedef struct {
     s16 x, y, z;
 } Vec;
 
-void SceneActorGraphics_InitBodyNoOp(void);
+void Count_OnAttackContact(void);
 
-void SceneActorGraphics_OnDamageContact(u8 *, u8 *, u8 *);
+void Count_OnHit(u8 *, u8 *, u8 *);
 
 /* Raw offsets throughout: routing any of this through struct StateActor /
  * SceneActorGraphics changes register allocation enough to break the match
@@ -89,7 +89,7 @@ void SceneActors_StartDirectionalAnimation(void *, void *, void *, int, int, int
 
 void ContactActorPool_RequestClear(struct ContactActorPool *);
 
-void SceneActors_RequestContactPoolClear(void);
+void Count_RequestContactPoolClear(void);
 
 // confidence=low: index of the first of the count tracked positions at 0x110 that lies inside
 // the box min..max on x and z, or -1.
@@ -129,7 +129,7 @@ struct Packed {
     s32 x : 16, y : 16, z : 16, pad : 16;
 };
 
-void SceneActorState_StepTableByte(struct StateActor *p, const u8 *tbl);
+void Count_StepPattern(struct StateActor *p, const u8 *tbl);
 
 // confidence=low: chooses the next action phase from the reaction kind and flash state.
 static inline s32 phaseValue(u8 *p)
@@ -214,7 +214,7 @@ static inline u8 chk_080237C0(struct S_080237C0 *p)
     return 0;
 }
 
-/* Raw offsets in the recovery block: see SceneActorState_Resume for why. */
+/* Raw offsets in the recovery block: see CountScript_ShakeContract for why. */
 
 struct S_0802383C {
     u8 f0[0xaa];
@@ -259,7 +259,7 @@ static inline u8 chk_080238F8(struct StateActor *p)
     return 0;
 }
 
-/* Raw offsets: see SceneActorState_Resume for why the triplet write needs this shape. */
+/* Raw offsets: see CountScript_ShakeContract for why the triplet write needs this shape. */
 
 struct S_08023948 {
     u8 f0[0xaa];
@@ -313,7 +313,7 @@ static inline u8 chk(struct StateActor *p)
     return 0;
 }
 
-/* Raw offsets: see SceneActorState_Resume. */
+/* Raw offsets: see CountScript_ShakeContract. */
 
 struct S_08023B38 {
     u8 f0[0xaa];
@@ -338,7 +338,7 @@ static inline u8 chk_08023B38(struct S_08023B38 *p)
     return 0;
 }
 
-/* Raw offsets: see SceneActorState_Resume. */
+/* Raw offsets: see CountScript_ShakeContract. */
 
 struct S_08023BE4 {
     u8 f0[0xaa];
@@ -363,7 +363,7 @@ static inline u8 chk_08023BE4(struct S_08023BE4 *p)
     return 0;
 }
 
-/* Raw offsets: see SceneActorState_Resume. */
+/* Raw offsets: see CountScript_ShakeContract. */
 
 struct S_08023CA0 {
     u8 f0[0xaa];
@@ -391,7 +391,7 @@ static inline u8 chk_08023CA0(struct S_08023CA0 *p)
 /* Raw offsets throughout: the state() helper writes several adjacent fields
  * together (callback+state+timer+changed+reset+pending); going through
  * struct StateActor's named fields for those clusters breaks the match
- * (see SceneActorState_Resume). */
+ * (see CountScript_ShakeContract). */
 
 struct Common {
     u8 pad0[0x90];
@@ -424,7 +424,7 @@ static inline void state(struct Common *p, void (*fn)(void *), int id)
 
 int NidhoggrDuel_SelectNextAction(void *);
 
-void SceneActors_UpdateDeathReaction(void *);
+void CountMove_Defeat(void *);
 
 static inline u8 chk_08023D78(struct Common *p)
 {
@@ -437,7 +437,7 @@ static inline u8 chk_08023D78(struct Common *p)
 }
 
 /* Raw offsets: the ending phase/elapsed/enter_08023E24 triplet write breaks the match
- * when routed through struct StateActor's named fields (see SceneActorState_Resume). */
+ * when routed through struct StateActor's named fields (see CountScript_ShakeContract). */
 
 typedef struct State_08023E24 {
     u8 pad0[0x90];
@@ -474,7 +474,7 @@ static inline u8 enter_08023E24(State_08023E24 *p)
     return 0;
 }
 
-void SceneActorState_SnapReactionPosition(u8 *, struct SnapVector *);
+void Count_PickGlideTarget(u8 *, struct SnapVector *);
 
 typedef struct State_08023EC0 {
     u8 pad0[0x90];
@@ -511,7 +511,7 @@ static inline u8 enter_08023EC0(State_08023EC0 *p)
     return 0;
 }
 
-void SceneActorState_SelectReactionPhase(u8 *);
+void Count_SelectAttack(u8 *);
 
 typedef struct State_08023F34 {
     u8 pad0[0x90];

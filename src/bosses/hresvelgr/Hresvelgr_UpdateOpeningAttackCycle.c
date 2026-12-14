@@ -21,7 +21,7 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
     switch (action->state) {
         case 0:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 14);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_SIDE_TARGET);
                 action->frame++;
             } else if (self->finished)
                 ActionState_AdvanceState(action);
@@ -29,7 +29,7 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
         case 1:
             self->behaviorFlags |= 2;
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 15);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TARGET_SEQUENCE);
                 action->frame++;
             } else if (self->finished)
                 ActionState_AdvanceState(action);
@@ -40,7 +40,7 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
             self->behaviorFlags |= 2;
             self->behaviorFlags |= 4;
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 3);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_DIRECTIONAL);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 4);
@@ -49,14 +49,14 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
             break;
         case 3:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 32);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_MOTION_PHASE);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 4);
             break;
         case 4:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 16);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TURNING_CHARGE);
                 action->frame++;
             } else {
                 if (Hresvelgr_TestFlags(self, 0x40000000))
@@ -73,7 +73,7 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
             break;
         case 5:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 17);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_PLAYER_RELEASE);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 9);
@@ -83,38 +83,38 @@ void Hresvelgr_UpdateOpeningAttackCycle(struct HresvelgrTravelActor *actor)
             break;
         case 7:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 35);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TIMED_POSE);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 8);
             break;
         case 8:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 24);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TARGETED_TRAVEL);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 12);
             break;
         case 9:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 18);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_BOUNDARY_SEQUENCE);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 10);
             break;
         case 10:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 19);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_DELAYED_REPOSITION);
                 action->frame++;
             } else if (self->finished)
                 ActionState_SetState(action, 11);
             break;
         case 11:
             if (!action->frame) {
-                Hresvelgr_SetActionAnimation(self, 1);
+                Hresvelgr_SetActionAnimation(self, HRESVELGR_MOVE_TARGET_MOTION);
                 action->frame++;
             }
-            if (self->position.y <= 832)
+            if (self->body.position.y <= 832)
                 ActionState_SetState(action, 12);
             break;
         case 12:

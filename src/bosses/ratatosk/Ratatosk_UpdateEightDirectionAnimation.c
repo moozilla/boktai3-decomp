@@ -3,7 +3,6 @@
 
 /* Ratatosk field and state interpretations are provisional (low confidence). */
 void SceneActors_StartEightDirectionAnimation(void *, void *, void *, int, int, int, int);
-s32 Callback_InvokeActor(void *, void *);
 void Ratatosk_UpdateEightDirectionAnimation(struct Ratatosk *p, s32 frame)
 {
     struct Ratatosk *q = p;
@@ -12,9 +11,11 @@ void Ratatosk_UpdateEightDirectionAnimation(struct Ratatosk *p, s32 frame)
         if (p->locked) {
             Ratatosk_SetFacing(p, p->savedAngle);
         }
-        SceneActors_StartEightDirectionAnimation(p, p->animationData, p->animation, 2, 1, 1, 4);
+        SceneActors_StartEightDirectionAnimation(p, &p->animation, &p->animationResource, 2, 1, 1,
+                                                 4);
     } else
-        SceneActors_StartEightDirectionAnimation(p, p->animationData, p->animation, 2, 1, 1, 1);
+        SceneActors_StartEightDirectionAnimation(p, &p->animation, &p->animationResource, 2, 1, 1,
+                                                 1);
     q->scaleX = 960;
     q->scaleZ = 1440;
     q->scaleMode = 1;

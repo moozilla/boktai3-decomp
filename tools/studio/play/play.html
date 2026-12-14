@@ -111,14 +111,14 @@
     <aside id="details" aria-label="Explore the current scene">
       <div id="live"><span class="indicator"></span><strong id="mode">Loading</strong><span id="counter"></span>
         <a id="script" title="Open this scene's GCL in Studio" hidden></a></div>
-      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scripts <span id="edit-count"></span></button><button id="view-cues" aria-pressed="false" hidden>Motion</button><button id="view-words" aria-pressed="false">Text</button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
+      <div id="views"><button id="view-actors" aria-pressed="true">Actors</button><button id="view-room" aria-pressed="false">Room</button><button id="view-script" aria-pressed="false">Scripts <span id="edit-count"></span></button><button id="view-c" aria-pressed="false" title="Edit a C function and run it in this game">C</button><button id="view-cues" aria-pressed="false" hidden>Motion</button><button id="view-words" aria-pressed="false">Text</button><button id="view-trace" aria-pressed="false">Trace</button><button id="view-mods" aria-pressed="false">Live mods <span id="mod-dot"></span></button></div>
       <div id="objects">
       <div class="pad">
         <div class="row"><h2>In this scene</h2><button id="tasks" class="link" aria-pressed="false">All tasks</button></div>
         <div id="actors"></div>
       </div>
       <div id="inspector" class="pad">
-        <div class="row"><h2 id="selection">Inspect an actor</h2><a id="source" hidden>Open C ↗</a></div>
+        <div class="row"><h2 id="selection">Inspect an actor</h2><a id="art" hidden title="The object in Atlas: its sprites, palettes and the maps a boss drawn on a background loads">Sprites ↗</a><a id="source" hidden>Open C ↗</a></div>
         <p id="hint">Select a sprite in the game to explore its state.</p>
         <div id="birth" hidden>
           <div class="row"><strong>Created by</strong><small id="born-at"></small></div>
@@ -306,6 +306,23 @@
           <button id="patch" class="link">Export IPS</button>
         </div>
       </section>
+      <section id="c-code" class="pad" hidden>
+        <form id="c-open" class="row">
+          <input id="c-name" aria-label="C function name" placeholder="C function, e.g. Player_GetMovementSpeed" autocomplete="off" spellcheck="false" required>
+          <button>Open</button>
+        </form>
+        <div id="c-fields" hidden>
+          <div class="row"><h2 id="c-function"></h2><span id="c-file" class="muted"></span></div>
+          <textarea id="c-source" wrap="off" rows="18" aria-label="Editable C function" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <div class="row">
+            <button id="c-apply" title="Rebuild this unit and run it in this game from the current frame">Apply in this game</button>
+            <button id="c-undo" class="link" title="Swap the code before the last C edit back in, at the current frame">Undo C edit</button>
+            <button id="c-export" class="link" title="Write a patch of the C edits. src/ is not changed.">Export patch</button>
+          </div>
+        </div>
+        <p id="c-status" role="status"></p>
+        <p class="muted">The edit runs in this game only. Studio checks it against the ROM: a matching edit is decomp work, anything else is a mod.</p>
+      </section>
       <section id="mods" class="pad" hidden>
         <div class="row"><h2>Live JavaScript</h2><button id="mod-help" class="link">How to write a mod</button></div>
         <div id="mod-setup" hidden>
@@ -447,7 +464,7 @@
   <form method="dialog" class="row"><h2>Connect a local agent</h2><button>Close</button></form>
   <p>An agent running in this checkout can see the game, play, edit actors, recompile scripts, run live JavaScript mods in QuickJS, export an IPS and return to saved frames. Your battery saves stay untouched.</p>
   <p>After connecting, use <strong>Point it out</strong> to number people or places and sketch moves. Tell your agent to read your marks with <code>studio_direction</code>.</p>
-  <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action.</p>
+  <p>Give an agent this command for its MCP server. The command also works from the project root in a terminal with a JSON action. Without this tab the agent opens its own game; pair here to let it drive yours. The pairing survives a reload of this tab.</p>
   <pre><code id="mcp-command">build/venv/bin/python tools/studio/play/mcp_server.py</code></pre>
   <p>Only connect on a computer you trust. Local programs with access to your project can also drive this session. Press a movement key to interrupt play or disconnect here at any time.</p>
   <div class="row"><button id="copy">Copy command</button><button id="allow">Connect this tab</button></div>

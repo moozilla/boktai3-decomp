@@ -17,9 +17,9 @@ void Hresvelgr_UpdateAlternatingOrbit(struct HresvelgrTravelActor *actor, int ti
         actor->side = (actor->side + 1) & 1;
     }
     if (tick > 119) {
-        SceneVec_SetPolarXZ(&actor->position, (actor->side << 6) | 128, 1280);
-        AddVector(actor->origin, &actor->position);
-        actor->position.y = actor->origin->y;
+        SceneVec_SetPolarXZ(&actor->body.position, (actor->side << 6) | 128, 1280);
+        AddVector(actor->origin, &actor->body.position);
+        actor->body.position.y = actor->origin->y;
         actor->finished = 1;
     }
 }

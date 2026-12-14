@@ -12,7 +12,6 @@ void Projectile_SetScriptProcedure(void *, u32, u16);
 void Projectile_SetTrackingTarget(void *, void *);
 void Projectile_SetBehaviorMode(void *, u16);
 void Projectile_SpawnAtPosition(void *, struct Vec *);
-void Sound_PlaySong(u32);
 static inline void sum(struct Vec *d, struct Vec *a, struct Vec *b)
 {
     d->x = b->x + a->x;

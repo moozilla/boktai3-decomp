@@ -11,7 +11,7 @@ void SceneActors_Initialize(void *, u32, s32, void *, s32);
 void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
 void SceneActors_SetHealthLimits(void *, s32, s32, s32);
 void SceneActors_SetDamageCallback(void *, void *, void *, s32);
-void SceneResource_InitializeHiddenSprite(void *);
+void Ratatosk_InitSprite(void *);
 void Math_SetMotionPosition(void *, void *);
 void *Path_GetDefinition(s32);
 void *Path_GetPointData(void *);
@@ -257,9 +257,9 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         facing = (u8)(((Script_GetValue() << 29) + 0xA0000000u) >> 24);
     }
     if (Script_SeekToKeyword(0x58)) {
-        actor->parameterED2 = Script_GetValue();
+        actor->experienceReward = Script_GetValue();
     } else {
-        actor->parameterED2 = 1000;
+        actor->experienceReward = 1000;
     }
     if (Script_SeekToKeyword(0x74)) {
         actor->contactValue = Script_GetValue();
@@ -270,8 +270,9 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     SceneActors_Initialize(self, id, 4, &sizes, facing);
     self->savedAngle = facing;
     actor->displayResource = 0xFB81;
-    SceneResource_InitializeHiddenSprite(actor);
-    SceneActors_StartUnmirroredAnimation(self, actor->animationData, actor->animation, 7, 1, 0);
+    Ratatosk_InitSprite(actor);
+    SceneActors_StartUnmirroredAnimation(self, &actor->animation, &actor->animationResource, 7, 1,
+                                         0);
 
     self->locked = Script_GetKeywordValue(0x69, 0);
     if (self->locked == 0) {
@@ -303,18 +304,18 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
 
     for (i = 0; i < 16; i++) {
         base = gPaletteBankData + 0x3E40 + i * 0x20;
-        CpuSet(base, actor->paletteBase + i * 0x20, 0x4000008);
+        CpuSet(base, actor->paletteBase + i * 16, 0x4000008);
     }
     for (i = 0; i < 16; i++) {
         base = gPaletteBankData + 0x3E40 + i * 0x20;
-        CpuSet(base, actor->paletteNormal + i * 0x20, 0x4000008);
+        CpuSet(base, actor->paletteNormal + i * 16, 0x4000008);
     }
-    ((u16 *)actor->paletteNormal)[5] = 0x1F;
+    actor->paletteNormal[5] = 0x1F;
     base = gPaletteBankData + 0x3240;
     for (i = 0; i < 16; i++) {
-        CpuSet(base, actor->paletteAlternate + i * 0x20, 0x4000008);
+        CpuSet(base, actor->paletteAlternate + i * 16, 0x4000008);
     }
-    actor->palette = actor->paletteBase;
+    actor->animation.palette = actor->paletteBase;
     actor->blendMode = 0;
     actor->blendBank = 0x1F2;
     actor->blendStep = 0;
@@ -323,11 +324,11 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     self->flags |= 0x10;
 
     if (self->locked == 0) {
-        Ratatosk_StartAction(self, 0, 0, 1);
+        Ratatosk_StartAction(self, RATATOSK_MODE_COMBAT, 0, RATATOSK_ATTACK_FACE_PLAYER);
     } else if (introFlag == 0) {
-        Ratatosk_StartAction(self, 2, 0, 1);
+        Ratatosk_StartAction(self, RATATOSK_MODE_SCRIPTED, 0, RATATOSK_SCRIPTED_IDLE);
     } else {
-        Ratatosk_StartAction(self, 2, 0, 0);
+        Ratatosk_StartAction(self, RATATOSK_MODE_SCRIPTED, 0, RATATOSK_SCRIPTED_STAND);
     }
     actor->invulnerability = 0;
     actor->bodyAttack[0] = attack;
@@ -338,7 +339,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     actor->projectileCount = 3;
     actor->cloneCount = 3;
     actor->duration = 64;
-    actor->savedState = 2;
+    actor->savedAttack = RATATOSK_ATTACK_RELOCATE;
     actor->duration = 128;
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;
     actor->destination = *(Mod(((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 9) + actor->points);
@@ -351,7 +352,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
         camera->followMode = 30;
     }
     SceneActors_SetDamageCallback(self, &actor->hurtCollider, Ratatosk_ApplyDamageReaction, 0);
-    ScaledShadow_InitializeDefault(actor->shadow, &actor->anchor);
+    ScaledShadow_InitializeDefault(&actor->shadow, &actor->animation.position);
     if (self->locked)
         TerrainOverlay_QueueAddActor(&self->body);
     if (self->locked == 0) {

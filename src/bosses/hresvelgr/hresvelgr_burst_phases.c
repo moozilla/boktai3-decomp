@@ -32,11 +32,12 @@ void Hresvelgr_UpdateRecoilBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
     if (frame >= 16 && frame <= 20) {
         u32 angle;
         struct SceneVec *origin;
-        origin = AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1], &actor->position);
+        origin =
+            AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1], &actor->body.position);
         origin->y = actor->origin->y + 0x80;
         angle = ((actor->side << 6) - 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 32 + angle) & 255, 12, 128);
-        ContactPosition_SetPolarOffset(&actor->velocity, actor->side * 64 + 0x80, 28 - frame);
+        ContactPosition_SetPolarOffset(&actor->body.motion, actor->side * 64 + 0x80, 28 - frame);
     }
     if (frame > 50)
         actor->finished = 1;
@@ -60,7 +61,8 @@ void Hresvelgr_UpdateBurstPhase(struct HresvelgrTravelActor *actor, s32 frame)
     if (frame >= 16 && frame <= 19) {
         u32 angle;
         struct SceneVec *origin;
-        origin = AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1], &actor->position);
+        origin =
+            AddReactionVector(&offset, &actor->shotOffsets[actor->side + 1], &actor->body.position);
         origin->y = actor->origin->y + 0x80;
         angle = ((actor->side << 6) - 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 24 + angle) & 255, 12, 128);
@@ -90,11 +92,11 @@ void Hresvelgr_UpdateAdjacentRecoilBurstPhase(struct HresvelgrTravelActor *actor
         u32 angle;
         struct SceneVec *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[(actor->side - 1) & 3],
-                                   &actor->position);
+                                   &actor->body.position);
         origin->y = actor->origin->y + 0x80;
         angle = ((actor->side << 6) + 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 32 + angle) & 255, 12, 128);
-        ContactPosition_SetPolarOffset(&actor->velocity, actor->side * 64 + 0x80, 28 - frame);
+        ContactPosition_SetPolarOffset(&actor->body.motion, actor->side * 64 + 0x80, 28 - frame);
     }
     if (frame > 50)
         actor->finished = 1;
@@ -119,7 +121,7 @@ void Hresvelgr_UpdateAdjacentBurstPhase(struct HresvelgrTravelActor *actor, s32 
         u32 angle;
         struct SceneVec *origin;
         origin = AddReactionVector(&offset, &actor->shotOffsets[(actor->side - 1) & 3],
-                                   &actor->position);
+                                   &actor->body.position);
         origin->y = actor->origin->y + 0x80;
         angle = ((actor->side << 6) + 16) & 255;
         DirectionBurst_Emit(origin, ((frame - 16) * 16 - 24 + angle) & 255, 12, 128);
@@ -169,7 +171,7 @@ void Hresvelgr_UpdateRandomBurstPhase(struct HresvelgrTravelActor *actor, s32 fr
         s32 elapsed;
         s32 count;
         SceneVec_SetPolarXZ(&pos, angles.value[actor->side], 256);
-        AddVectors(&pos, &actor->position, &pos);
+        AddVectors(&pos, &actor->body.position, &pos);
         pos.y = actor->origin->y + 0x80;
         side = self->side;
         count = self->burstCount;
@@ -218,7 +220,7 @@ void Hresvelgr_UpdateAdjacentRandomBurstPhase(struct HresvelgrTravelActor *actor
         s32 count;
         s32 step = -128;
         SceneVec_SetPolarXZ(&pos, angles.value[actor->side], 256);
-        AddVectors(&pos, &actor->position, &pos);
+        AddVectors(&pos, &actor->body.position, &pos);
         pos.y = actor->origin->y + 0x80;
         side = self->side;
         count = self->burstCount;

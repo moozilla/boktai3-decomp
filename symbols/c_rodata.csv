@@ -374,7 +374,7 @@ start,end,unit
 086049CE,086049F4,src/objects/light_fixtures.c
 08604B48,08604B6C,src/effects/bat_flock.c
 08604C64,08604C80,src/effects/floating_item_effect.c
-08604F08,08604FA8,src/bosses/count/SceneActors_TryApplyRequestedState.c
+08604F08,08604FA8,src/bosses/count/Count_StartRequestedMove.c
 08604FA8,0860504C,src/bosses/nidhoggr/duel.c
 0860504C,08605058,src/scene/actor/actor_pool/pooled_actor_controller.c
 08605B5C,08605B68,src/effects/particles/hit_effects/SceneParticlePool_Update.c
@@ -418,7 +418,7 @@ start,end,unit
 0824EB74,0824EBE4,src/monsters/armor/armor_motion.c
 08605058,086055D4,src/npc/manager/scene_actor_lifecycle.c
 08605BC8,08605C18,src/scene/terrain/grid/SceneGrid_TryRandomNearbyPosition.c
-08604D84,08604F08,src/bosses/count/actor_graphics_and_basic_states.c
+08604D84,08604F08,src/bosses/count/count_controller.c
 0824FFDC,082502B4,src/lib/m4a/m4a_tables.c
 0824F274,0824F28C,src/bosses/nidhoggr/Nidhoggr_CreateSeekingAttackEffect.c
 0824F2CC,0824F2E4,src/bosses/nidhoggr/effect_pool.c

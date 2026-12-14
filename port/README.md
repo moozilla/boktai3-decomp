@@ -105,6 +105,13 @@ What's left:
   Some of their individual source files now live inside larger units.
 
 ## Build the C
+
+`port/build_game.py` builds everything; a no-op run takes about 18 s. After an
+edit to a few `src/` files, `port/hot_build.py UNIT EDITED.c` builds a module
+from the cached objects in about a second without touching `src/`, and Studio's
+C hot reload swaps it into a running game (`port/web/hot-swap.mjs`,
+`tools/studio/README.md` "The C loop").
+
 ## Hardware slice
 
 `port/hw/` supplies portable BIOS operations and hardware services; its public

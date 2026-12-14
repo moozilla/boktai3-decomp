@@ -13,14 +13,14 @@ import { lookaheadFight } from '../tactics/lookahead.mjs';
 //   'count-first-half' (tools/pilot/standards.mjs storyLossFights: the evidence and a
 //   per-frame guard that he cannot be damaged): its damage is reported outside the budgets.
 // * Cutscene 39 (story 88 -> 89, Sol Trance learned) and cutscene 40 (story 89 -> 90),
-//   whose step 4 sends the Count kind-4 command 21: SceneActors_DispatchCommands maps it
-//   to phase 13 of the passive mode, SceneActorState_Hold (animation 0x22).
+//   whose step 4 sends the Count kind-4 command 21: Count_DispatchCommands maps it
+//   to phase 13 of the passive mode, CountScript_SpecialPose (animation 0x22).
 // * Story 90, the rematch ("Count ~last stage~"): Django first only keeps clear (the
 //   lookahead with no attack, EVADE frames) while the Count runs through his step table
 //   (charge shots, lunges, the impact hazard and its finish and release), then the
 //   lifeless-town Count tactics with the Sol Trance Django (tactics/count.mjs). His defeat (story 91) starts cutscene 41:
-//   step 1 sends command 10 (phase 8, SceneActorState_AdvanceToState23, animation 0x23)
-//   and step 4 command 18 (phase 20, SceneActorState_PlayAnimation37ThenResume,
+//   step 1 sends command 10 (phase 8, CountScript_Anchored, animation 0x23)
+//   and step 4 command 18 (phase 20, CountScript_Blink,
 //   animation 0x25); it ends with story 92.
 // Reviewed: observer count-action-v1 at the start, on arrival in 6231, at the first input
 // poll that sees each of the three animations and 10 frames later (taken from the per-frame

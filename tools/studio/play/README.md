@@ -18,6 +18,18 @@ inputs in each save. Search for a scene number, place, save name or running
 function. For example, a search for `Vanargand_Update` goes straight to saves
 where that actor is present. Some arrivals are cutscenes.
 
+## Contents
+
+New here? [The quick start](../README.md) has the five-minute version. An agent needs no browser tab: its first tool call opens and pairs one ([Direct an agent](#direct-an-agent)).
+
+* **Start and connect:** [Direct an agent](#direct-an-agent) · [Share an editable scene with your agent](#share-an-editable-scene-with-your-agent) · [Take over from a movie](#take-over-from-a-movie) · [Take over](#take-over)
+* **Point, retry and reproduce:** [Point at what you mean](#point-at-what-you-mean) · [Replay what you just played](#replay-what-you-just-played) · [Replaying a one-poll mistake](#replaying-a-one-poll-mistake) · [Reproduce and test](#reproduce-and-test)
+* **Rooms and placements:** [Try another room without losing your place](#try-another-room-without-losing-your-place) · [Send someone to an entrance](#send-someone-to-an-entrance) · [Find a playable entrance](#find-a-playable-entrance) · [Check the port in many rooms](#check-the-port-in-many-rooms) · [Change a room while playing](#change-a-room-while-playing) · [Find out what changing an item would affect](#find-out-what-changing-an-item-would-affect) · [Direct the same change from an agent](#direct-the-same-change-from-an-agent) · [Edit the action that put a sprite on screen](#edit-the-action-that-put-a-sprite-on-screen) · [Make a drag permanent](#make-a-drag-permanent) · [Change the prize in a chest](#change-the-prize-in-a-chest)
+* **From the game to C:** [Follow a change back to C](#follow-a-change-back-to-c) · [Change the C while the game runs](#change-the-c-while-the-game-runs) · [Replay a single procedure](#replay-a-single-procedure)
+* **Text, story and cutscenes:** [Rewrite the line on the screen](#rewrite-the-line-on-the-screen) · [Direct a story from an agent](#direct-a-story-from-an-agent) · [Turn a paused screen into a scene](#turn-a-paused-screen-into-a-scene) · [Change an actor's path in a cutscene](#change-an-actors-path-in-a-cutscene) · [Score a scene](#score-a-scene)
+* **Gear and the Coffin Bike:** [Race a course without changing the parked game](#race-a-course-without-changing-the-parked-game) · [Give the starting sword a different upgrade](#give-the-starting-sword-a-different-upgrade) · [Try equipment together](#try-equipment-together)
+* **Patches and mods:** [Keep working on a patch](#keep-working-on-a-patch) · [Check the patch on the cartridge game](#check-the-patch-on-the-cartridge-game) · [Try a live JavaScript mod](#try-a-live-javascript-mod)
+
 ## Share an editable scene with your agent
 
 Put a version 1 project with a title in `build/studio/projects/`.
@@ -90,13 +102,30 @@ a few seconds to replay. Request `studio_view` before changing an actor.
 
 ## Direct an agent
 
-Open **Connect agent** in the game and pair the tab. Configure an MCP stdio
-server with the repository as working directory, the command
-`build/venv/bin/python` and the single argument
-`tools/studio/play/mcp_server.py`. A client that runs shell commands can
-use the same tool directly without installing an MCP server.
+Configure an MCP stdio server with the repository as working directory, the
+command `build/venv/bin/python` and the single argument
+`tools/studio/play/mcp_server.py` ([example](../mcp.example.json)). A client
+that runs shell commands can use the same tool directly without installing an
+MCP server.
+
+No tab is needed. With nothing paired, the agent's first call starts Studio
+if nothing answers on `STUDIO_PORT` (default 8642), opens Play and edit in
+headless Chrome ([agent_session.py](agent_session.py)) and pairs that tab
+itself. `studio_session` does the same on purpose: `start` with an optional
+`save`, `status`, `stop`, and `show`, which replays the current take (save,
+inputs and script edits) in a visible window that stays paired, for a person
+to watch and take the keys. Live RAM edits and kept frames stay behind.
+Start with `visible: true` to have the window from the beginning. If the port
+isn't built yet, `start` with `prepare: true` runs **Prepare the game**.
+
+To share your own tab instead, open **Connect agent** in the game and pair
+it. The agent then drives your tab. A pairing survives a reload of its tab,
+a project or bike test ride that reopens Play in the same tab, and a restart
+of Studio. Closing the tab or **Disconnect** ends it. Set
+`STUDIO_AUTOSTART=0` to make the tools wait for your tab.
 
 ```sh
+build/venv/bin/python tools/studio/play/mcp_server.py start 0070.sav
 build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"view","image":false}'
 build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"mark","name":"Before the dodge"}'
 build/venv/bin/python tools/studio/play/mcp_server.py call '{"action":"step","steps":[{"keys":"left","frames":14},{"keys":"up","frames":9},{"frames":6}]}'
@@ -407,6 +436,42 @@ The memory comparison includes effects of nested calls. The field list
 uses known C types, leaving untyped bytes separate. An example's mGBA
 result covers the *recorded* actions with the original scripts. Run
 **Compare** again to check your own inputs or edits.
+
+### Change the C while the game runs
+
+Open the **C** tab, type a function name and choose **Open**. Edit the text and
+choose **Apply in this game**: Studio compiles that one unit, relinks the port
+and swaps the new code into this game at the end of the current frame, then
+returns to the frame you were on. RAM, VRAM, kept frames and the rewind history
+stay. The status line gives the time from edit to running and whether the unit
+still matches the ROM. **Undo C edit** swaps the previous code back at the
+current frame; restoring a kept frame also restores the code it ran with.
+**Export patch** writes the edits as a diff under `build/studio/play/c-exports/`.
+`src/` never changes.
+
+The agent tools are `studio_c`, `studio_apply_c`, `studio_revert_c` and
+`studio_export_c` ([the C loop](../README.md#the-c-loop)). How it works:
+
+* [`port/build_game.py`](../../../port/build_game.py) saves its whole-program
+  view (who defines what, call signatures, code addresses) beside the build.
+  [`port/hot_build.py`](../../../port/hot_build.py) runs stages 1 to 3 of the
+  build for just the edited units against it and relinks every cached object
+  with `--import-memory` (about 0.6 s on an idle Studio; a full no-op
+  `build_game.py` run is 18 s, 11 s of it the whole-program pass).
+* [`port/core/wasm_layout.py`](../../../port/core/wasm_layout.py) refuses a
+  module whose data, BSS symbols, globals or function-pointer table differ:
+  only code may change.
+* [`port/web/hot-swap.mjs`](../../../port/web/hot-swap.mjs) lets the old module
+  finish the frame and stops it when `TaskSystem_RunFrame` returns to
+  `AgbMain`'s loop, where no game function is on the wasm stack. The new
+  instance shares the same memory and re-enters the loop through
+  `port_game_continue`. The director then restores the frame taken before the
+  swap. A swap takes about 25 ms in the worker.
+
+Limits: opening another checkpoint, project or trial boots the unedited game.
+A game stopped inside a nested wait (not back in the main loop by the end of
+the frame) refuses the swap; step a frame and apply again. A swap keeps one
+compiled module per code version, up to eight, for undo and rewind.
 
 ### Race a course without changing the parked game
 

@@ -146,8 +146,8 @@ export const storyLossFights = Object.freeze({
     storyAfter: 88,
     evidence: [
       'Script: proc 6231 at story < 88 schedules, from frame 780, a check every 6 frames of gs[0x28] < gs[0x2a] / 5 (life under a fifth of the maximum); only then does it set the first half\'s end (story 88 via the kneel, cutscene 39). Proc 6226 places the Count with -B 1 (kind, +0x358) and -s 1000.',
-      'Contact damage: SceneActorGraphics_OnDamageContact (the overlay collider\'s callback) sets the cost to 0 when kind == 1 and gPlayers[0]->actionMode != 2; SceneActors_HandleDamageReaction shows 0 likewise. actionMode 2 is the Sol Trance (Player_UpdateAlternateFormCue), learned in cutscene 39, after this fight.',
-      'Other damage in Count_ApplyPendingDamage: the forced hit needs damageGuard (+0x384, 4 at creation, lowered only by breakable_barrier through Count_DecrementBarrierCount) at 0; the effect hit needs SceneActorGraphics_GetEffectState: gPlayerEffectPendingCount (raised only by the Sol Trance transformation and RadialBurstEffect_DrainEnergyAndStartCue) or an area effect covering him.',
+      'Contact damage: Count_OnHit (the overlay collider\'s callback) sets the cost to 0 when kind == 1 and gPlayers[0]->actionMode != 2; Count_OnDamage shows 0 likewise. actionMode 2 is the Sol Trance (Player_UpdateAlternateFormCue), learned in cutscene 39, after this fight.',
+      'Other damage in Count_ApplyPendingDamage: the forced hit needs damageGuard (+0x384, 4 at creation, lowered only by breakable_barrier through Count_DecrementBarrierCount) at 0; the effect hit needs Count_GetSunlight: gPlayerEffectPendingCount (raised only by the Sol Trance transformation and RadialBurstEffect_DrainEnergyAndStartCue) or an area effect covering him.',
       'A health of 0 would run the Count\'s first event script, proc 6228 (story 91), the rematch\'s ending: winning would skip the story, which is why the guard below must hold on every frame.',
     ],
     guard(read) {

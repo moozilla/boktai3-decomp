@@ -3,15 +3,13 @@
 #include "bosses/ratatosk/ratatosk.h"
 #include "engine/video/render.h"
 extern s16 gSineTable[];
-void Collider_SetPosition(void *, void *, u32);
-void Collider_Refresh(void *);
 void ScaledShadow_Disable(void *);
 void ScaledShadow_Enable(void *);
 void Camera_FollowPlayerWithoutCompletion(s32);
 void AnimData_SelectPaletteBank(void *, s32);
 s32 Ratatosk_GetDefaultPaletteIndex(void *);
 void Palette_InterpolateBanks(void *, void *, void *, s32, s32);
-void PaletteEffect_RefreshPalette(void *);
+void Ratatosk_RefreshPalette(void *);
 static inline s32 scale(s32 v)
 {
     return v >= 0 ? v >> 12 : -((-v) >> 12);
@@ -45,7 +43,7 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     struct ContactCollider *collider;
     struct ContactPosition pos;
     s32 base, bank;
-    u8 *palette;
+    u16 *palette;
     s32 zero;
     if (p->invulnerability) {
         Ratatosk_SetFlags(actor, 4);
@@ -59,25 +57,25 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
             collider->flags |= 4;
         else {
             clearColliderFlags(collider, 4);
-            Collider_SetPosition(collider, &p->anchor, 0);
+            Collider_SetPosition(collider, &p->animation.position, 0);
             p->hurtCollider.direction = sprite->direction;
         }
         collider = &p->wideBodyCollider;
         if (flags(actor, 0x800000)) {
             clearColliderFlags(collider, 4);
-            Collider_SetPosition(collider, &p->anchor, 0);
+            Collider_SetPosition(collider, &p->animation.position, 0);
             p->wideBodyCollider.direction = sprite->direction;
         } else
             collider->flags |= 4;
         collider = &p->outerCollider;
         if (flags(actor, 0x800000)) {
-            Collider_SetPosition(collider, &p->anchor, 0);
+            Collider_SetPosition(collider, &p->animation.position, 0);
             p->outerCollider.direction = sprite->direction;
             Collider_Refresh(collider);
         }
         collider = &p->bodyCollider;
         if (!flags(actor, 8)) {
-            Collider_SetPosition(collider, &p->anchor, 0);
+            Collider_SetPosition(collider, &p->animation.position, 0);
             p->bodyCollider.direction = sprite->direction;
             Collider_Refresh(collider);
         }
@@ -85,7 +83,7 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
         if (flags(actor, 0x20000)) {
             polar(&pos, (u8)((actor->facing8 + 5) << 5), 512);
             {
-                struct ContactPosition *v = &pos, *b = &p->anchor;
+                struct ContactPosition *v = &pos, *b = &p->animation.position;
                 v->x += b->x;
                 v->y += b->y;
                 v->z += b->z;
@@ -102,22 +100,22 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     if (flags(actor, 16)) {
         if (!actor->locked)
             CameraTracking_ClearRequests(&p->camera, 1);
-        ((struct AnimSprite *)p->animationData)->flags |= 1;
-        ScaledShadow_Disable(p->shadow);
+        AnimSprite_Hide(&p->animation);
+        ScaledShadow_Disable(&p->shadow);
     } else {
-        ((struct AnimSprite *)p->animationData)->flags &= ~1;
+        AnimSprite_Show(&p->animation);
         if (flags(actor, 0x40000)) {
             if (!actor->locked)
                 CameraTracking_ClearRequests(&p->camera, 1);
-            ((struct AnimSprite *)p->animationData)->flags |= 0x200;
+            (&p->animation)->flags |= 0x200;
         } else {
             if (!actor->locked) {
                 CameraTracking_SetRequests(&p->camera, 1);
                 Camera_FollowPlayerWithoutCompletion(30);
             }
-            ((struct AnimSprite *)p->animationData)->flags &= ~0x200;
+            (&p->animation)->flags &= ~0x200;
         }
-        ScaledShadow_Enable(p->shadow);
+        ScaledShadow_Enable(&p->shadow);
         Ratatosk_SetFlags(actor, 32);
     }
     if (!globalFlags(1)) {
@@ -127,11 +125,11 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     if (!actor->locked && flags(actor, 0x1000000))
         CameraTracking_ClearRequests(&p->camera, 1);
     if (p->flashTimer > 0) {
-        ((struct AnimSprite *)p->animationData)->flags |= 0x200;
+        (&p->animation)->flags |= 0x200;
         p->flashTimer--;
     }
     if (flags(actor, 0x2000000))
-        ScaledShadow_Disable(p->shadow);
+        ScaledShadow_Disable(&p->shadow);
     if (flags(actor, 32))
         p->hurtCollider.flags |= 8;
     else
@@ -139,17 +137,17 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     if (p->hurtCollider.responseValue) {
         p->hurtCollider.responseValue--;
         if ((p->hurtCollider.responseValue >> 2) & 1)
-            ((struct AnimSprite *)p->animationData)->flags |= 1;
+            AnimSprite_Hide(&p->animation);
         else
-            ((struct AnimSprite *)p->animationData)->flags &= ~1;
+            AnimSprite_Show(&p->animation);
     }
     if (p->damageTimer > 0) {
         AnimData_SelectPaletteBank(p->paletteAnimation, 402);
-        p->palette = p->paletteAlternate;
+        p->animation.palette = p->paletteAlternate;
         p->damageTimer--;
     } else {
         AnimData_SelectPaletteBank(p->paletteAnimation, 498);
-        p->palette = palette = p->paletteBase;
+        p->animation.palette = palette = p->paletteBase;
         zero = 0;
         base = Ratatosk_GetDefaultPaletteIndex(p);
         bank = p->blendBank;
@@ -165,7 +163,7 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
                 Palette_InterpolateBanks(palette, gPaletteBankData + base * 32,
                                          gPaletteBankData + bank * 32, p->blendStep, p->blendShift);
             } else
-                PaletteEffect_RefreshPalette(p);
+                Ratatosk_RefreshPalette(p);
         } else if (p->blendMode == 3) {
             Palette_InterpolateBanks(palette, gPaletteBankData + base * 32,
                                      gPaletteBankData + bank * 32, p->blendStep, p->blendShift);
@@ -212,7 +210,7 @@ void Ratatosk_UpdateCollidersAndPalette(struct Ratatosk *p)
     actor->contactAttack = 0;
     actor->contactFlags = 0;
     p->unknownCBC = 0;
-    p->unknownCC0 = 0;
+    p->frontContact = 0;
     if (!actor->locked)
         CameraTracking_Update(&p->camera);
 }

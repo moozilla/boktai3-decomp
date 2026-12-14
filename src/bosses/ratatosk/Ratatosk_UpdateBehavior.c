@@ -9,7 +9,6 @@ static void (*sRatatoskBehaviorHandlers[])(struct Ratatosk *) = {
     Ratatosk_UpdateInactiveMode,
     Ratatosk_UpdateScriptedMode,
 };
-void Callback_InvokeActor(void *, void *);
 
 void Ratatosk_UpdateBehavior(struct Ratatosk *p)
 {

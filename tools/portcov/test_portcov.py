@@ -56,7 +56,7 @@ class LedgerTests(unittest.TestCase):
                                   env={**os.environ, 'PYTHONHASHSEED': str(seed)}).stdout for seed in range(6)}
         self.assertEqual(len(outputs), 1)
         source = Path('port/build_game.py').read_text()
-        self.assertIn('for fn in sorted(replaced.get(name, ())):', source)
+        self.assertRegex(source, r'for fn in sorted\((\w+\.)?replaced\.get\(name, \(\)\)\):')
 
     def test_reuse_needs_the_same_module_and_entered_code(self):
         from port.build_game import ir_digests

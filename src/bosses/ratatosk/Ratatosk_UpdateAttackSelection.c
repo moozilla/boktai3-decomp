@@ -6,34 +6,37 @@
 struct ChoiceTable {
     s32 entries[1][4];
 };
-static const struct ChoiceTable sRatatoskAttackChoicesA = {{{3, 5, -1, 0}}};
-static const struct ChoiceTable sRatatoskAttackChoicesB = {{{4, 7, -1, 0}}};
-static const struct ChoiceTable sRatatoskAttackChoicesC = {{{11, 11, 6, -1}}};
-void AnimationActor_ProcessKeys(struct Ratatosk *);
-void PreviewActor_UpdateHeading(struct Ratatosk *);
-void Ratatosk_UpdateDirectionalTrigger(struct Ratatosk *);
-void AnimationActor_UpdateProjectileSequence(struct Ratatosk *);
-void Ratatosk_UpdateCloneAttack(struct Ratatosk *);
-void Ratatosk_UpdatePlayerOrbitAttack(struct Ratatosk *);
+static const struct ChoiceTable sRatatoskAttackChoicesA = {
+    {{RATATOSK_ATTACK_HOMING_RING, RATATOSK_ATTACK_PUPPETEER, -1, 0}}};
+static const struct ChoiceTable sRatatoskAttackChoicesB = {
+    {{RATATOSK_ATTACK_SHADOW_PUPPETEER, RATATOSK_ATTACK_CHAKRAM, -1, 0}}};
+static const struct ChoiceTable sRatatoskAttackChoicesC = {
+    {{RATATOSK_ATTACK_REPEATED_RETREAT, RATATOSK_ATTACK_REPEATED_RETREAT, RATATOSK_ATTACK_SUN_ORB,
+      -1}}};
+void Ratatosk_UpdateDebugMoveViewer(struct Ratatosk *);
+void Ratatosk_UpdateFacePlayer(struct Ratatosk *);
+void Ratatosk_UpdateRelocate(struct Ratatosk *);
+void Ratatosk_UpdateHomingRingAttack(struct Ratatosk *);
+void Ratatosk_UpdateShadowPuppeteer(struct Ratatosk *);
+void Ratatosk_UpdatePuppeteer(struct Ratatosk *);
 void Ratatosk_UpdateSunOrbPlacement(struct Ratatosk *);
-void AnimationActor_UpdateRepeatedAttack(struct Ratatosk *);
+void Ratatosk_UpdateChakramAttack(struct Ratatosk *);
 void Ratatosk_UpdateSunOrbRelocation(struct Ratatosk *);
-void SceneSong_EnterAndWait(struct Ratatosk *);
+void Ratatosk_UpdateTaunt(struct Ratatosk *);
 void Ratatosk_UpdateRetreatSequence(struct Ratatosk *);
 void Ratatosk_UpdateRepeatedRetreat(struct Ratatosk *);
 static void (*sRatatoskAttackHandlers[])(struct Ratatosk *) = {
-    AnimationActor_ProcessKeys,        PreviewActor_UpdateHeading,
-    Ratatosk_UpdateDirectionalTrigger, AnimationActor_UpdateProjectileSequence,
-    Ratatosk_UpdateCloneAttack,        Ratatosk_UpdatePlayerOrbitAttack,
-    Ratatosk_UpdateSunOrbPlacement,    AnimationActor_UpdateRepeatedAttack,
-    Ratatosk_UpdateSunOrbRelocation,   SceneSong_EnterAndWait,
-    Ratatosk_UpdateRetreatSequence,    Ratatosk_UpdateRepeatedRetreat,
+    Ratatosk_UpdateDebugMoveViewer,  Ratatosk_UpdateFacePlayer,
+    Ratatosk_UpdateRelocate,         Ratatosk_UpdateHomingRingAttack,
+    Ratatosk_UpdateShadowPuppeteer,  Ratatosk_UpdatePuppeteer,
+    Ratatosk_UpdateSunOrbPlacement,  Ratatosk_UpdateChakramAttack,
+    Ratatosk_UpdateSunOrbRelocation, Ratatosk_UpdateTaunt,
+    Ratatosk_UpdateRetreatSequence,  Ratatosk_UpdateRepeatedRetreat,
 };
-u8 Callback_InvokeActor(void *, void *);
 struct ContactPosition *Player_GetEffectivePosition(s32);
 void Ratatosk_BeginInterruptState(void *);
 void Sound_StopSong(u32);
-void PaletteEffect_RefreshPalette(void *);
+void Ratatosk_RefreshPalette(void *);
 struct ContactPosition *Ratatosk_GetRandomMovementPoint(void *);
 void Ratatosk_GetPlayerOffsetFarthestFromSelf(void *, void *);
 void SunOrb_FadeOutAll(s32);
@@ -48,16 +51,16 @@ static inline s32 randomByte(void)
 }
 static inline void snapshot(struct Ratatosk *p, struct Ratatosk *q)
 {
-    p->savedPhase = p->actionCounter;
-    p->savedTime = q->callbackFrame;
-    p->savedState = q->actionPhase;
+    p->savedCounter = p->actionCounter;
+    p->savedFrame = q->callbackFrame;
+    p->savedAttack = q->actionPhase;
     p->savedSequence = p->sequence;
 }
-static inline void snapshotWithState(struct Ratatosk *p, struct Ratatosk *q, u32 *savedState)
+static inline void snapshotWithState(struct Ratatosk *p, struct Ratatosk *q, u32 *savedAttack)
 {
-    p->savedPhase = p->actionCounter;
-    p->savedTime = q->callbackFrame;
-    *savedState = q->actionPhase;
+    p->savedCounter = p->actionCounter;
+    p->savedFrame = q->callbackFrame;
+    *savedAttack = q->actionPhase;
     p->savedSequence = p->sequence;
 }
 static inline void choose(struct Ratatosk *p, struct Ratatosk *q, struct ChoiceTable *choices)
@@ -75,82 +78,84 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
 {
     struct Ratatosk *q = p;
     struct ChoiceTable choices;
-    u32 *savedState;
+    u32 *savedAttack;
     Callback_InvokeActor(p, sRatatoskAttackHandlers[p->actionPhase]);
-    if (flags(p, 0x100000) && p->actionPhase == 6 && !p->interruptLock) {
+    if (flags(p, 0x100000) && p->actionPhase == RATATOSK_ATTACK_SUN_ORB && !p->interruptLock) {
         struct ContactPosition *player = Player_GetEffectivePosition(0);
-        struct ContactPosition *anchor = &p->anchor;
+        struct ContactPosition *anchor = &p->animation.position;
         s32 dx = player->x - anchor->x;
         s32 dz = player->z - anchor->z;
         if (dx * dx + dz * dz <= 0x3ffff)
             Ratatosk_BeginInterruptState(p);
     }
     if (!flags(q, 2) && !(q->flags & 1) && !p->pendingAttack) {
-        if (q->flags & 0x400000 && p->healthPhase > 0 && q->actionPhase != 4 &&
-            q->actionPhase != 5) {
-            if (q->actionPhase != 6 || p->hasOrb == 1) {
+        if (q->flags & 0x400000 && p->healthPhase > 0 &&
+            q->actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER &&
+            q->actionPhase != RATATOSK_ATTACK_PUPPETEER) {
+            if (q->actionPhase != RATATOSK_ATTACK_SUN_ORB || p->hasOrb == 1) {
                 snapshot(p, q);
-                Ratatosk_EnterPhase(q, 10);
+                Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RETREAT);
                 Sound_StopSong(0x570);
             } else
                 Ratatosk_BeginInterruptState(p);
         }
-        if (flags(q, 0x200000) && p->healthPhase > 0 && q->actionPhase != 4 &&
-            q->actionPhase != 5) {
-            if (q->actionPhase != 6 || p->hasOrb == 1) {
+        if (flags(q, 0x200000) && p->healthPhase > 0 &&
+            q->actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER &&
+            q->actionPhase != RATATOSK_ATTACK_PUPPETEER) {
+            if (q->actionPhase != RATATOSK_ATTACK_SUN_ORB || p->hasOrb == 1) {
                 snapshot(p, q);
-                Ratatosk_EnterPhase(q, 9);
+                Ratatosk_EnterPhase(q, RATATOSK_ATTACK_TAUNT);
                 Sound_StopSong(0x570);
             } else
                 Ratatosk_BeginInterruptState(p);
         }
     }
     if (p->sequenceDone) {
-        PaletteEffect_RefreshPalette(p);
+        Ratatosk_RefreshPalette(p);
         p->gate = 0;
         if (p->healthPhase == 0) {
-            if (q->actionPhase == 2) {
+            if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {
                 choices = sRatatoskAttackChoicesA;
                 choose(p, q, &choices);
-            } else if (q->actionPhase == 1) {
+            } else if (q->actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
                 if (p->interval != 60)
                     p->duration = 32;
-                if (randomByte() > 128 && p->savedState != 3)
-                    Ratatosk_EnterPhase(q, p->savedState);
+                if (randomByte() > 128 && p->savedAttack != RATATOSK_ATTACK_HOMING_RING)
+                    Ratatosk_EnterPhase(q, p->savedAttack);
                 else {
                     p->destination = *Ratatosk_GetRandomMovementPoint(p);
-                    Ratatosk_EnterPhase(q, 2);
+                    Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RELOCATE);
                 }
                 snapshot(p, q);
             } else {
                 p->duration = 128;
                 snapshot(p, q);
                 p->destination = *Ratatosk_GetRandomMovementPoint(p);
-                Ratatosk_EnterPhase(q, 2);
+                Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RELOCATE);
             }
         } else if (p->healthPhase == 1) {
-            if (q->actionPhase == 2) {
+            if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {
                 choices = sRatatoskAttackChoicesB;
                 choose(p, q, &choices);
-            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedState = &p->savedState) == 6 &&
+            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedAttack = &p->savedAttack) == 6 &&
                        p->hasOrb == 0) {
-                snapshotWithState(p, q, savedState);
-                Ratatosk_EnterPhase(q, 6);
+                snapshotWithState(p, q, savedAttack);
+                Ratatosk_EnterPhase(q, RATATOSK_ATTACK_SUN_ORB);
             } else {
                 SunOrb_FadeOutAll(p->sunOrbs);
-                if (q->actionPhase == 1) {
+                if (q->actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
                     if (p->pendingAttack) {
                         p->duration = 32;
                         snapshot(p, q);
-                        Ratatosk_EnterPhase(q, 6);
+                        Ratatosk_EnterPhase(q, RATATOSK_ATTACK_SUN_ORB);
                         p->pendingAttack = 0;
                     } else {
                         p->duration = 32;
                         if (randomByte() > 128)
-                            Ratatosk_EnterPhase(q, p->savedState);
+                            Ratatosk_EnterPhase(q, p->savedAttack);
                         else {
                             p->destination = *Ratatosk_GetRandomMovementPoint(p);
-                            Ratatosk_EnterPhase(q, 2);
+                            Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RELOCATE);
                         }
                         snapshot(p, q);
                     }
@@ -158,35 +163,35 @@ void Ratatosk_UpdateAttackSelection(struct Ratatosk *p)
                     p->duration = 64;
                     snapshot(p, q);
                     Ratatosk_GetPlayerOffsetFarthestFromSelf(p, &p->destination);
-                    Ratatosk_EnterPhase(q, 2);
+                    Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RELOCATE);
                 }
             }
         } else {
-            if (q->actionPhase == 2) {
+            if (q->actionPhase == RATATOSK_ATTACK_RELOCATE) {
                 choices = sRatatoskAttackChoicesC;
                 choose(p, q, &choices);
-            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedState = &p->savedState) == 6 &&
+            } else if ((u8)(q->actionPhase - 8) <= 2 && *(savedAttack = &p->savedAttack) == 6 &&
                        p->hasOrb == 0) {
-                snapshotWithState(p, q, savedState);
-                Ratatosk_EnterPhase(q, 6);
-            } else if (q->actionPhase == 1) {
+                snapshotWithState(p, q, savedAttack);
+                Ratatosk_EnterPhase(q, RATATOSK_ATTACK_SUN_ORB);
+            } else if (q->actionPhase == RATATOSK_ATTACK_FACE_PLAYER) {
                 if (p->pendingAttack) {
                     p->duration = 32;
                     snapshot(p, q);
-                    Ratatosk_EnterPhase(q, 6);
+                    Ratatosk_EnterPhase(q, RATATOSK_ATTACK_SUN_ORB);
                     p->pendingAttack = 0;
                 } else {
                     p->duration = 32;
-                    savedState = &p->savedState;
-                    Ratatosk_EnterPhase(q, *savedState);
-                    snapshotWithState(p, q, savedState);
+                    savedAttack = &p->savedAttack;
+                    Ratatosk_EnterPhase(q, *savedAttack);
+                    snapshotWithState(p, q, savedAttack);
                 }
             } else {
                 SunOrb_FadeOutAll(p->sunOrbs);
                 p->duration = 64;
                 snapshot(p, q);
                 Ratatosk_GetPlayerOffsetFarthestFromSelf(p, &p->destination);
-                Ratatosk_EnterPhase(q, 2);
+                Ratatosk_EnterPhase(q, RATATOSK_ATTACK_RELOCATE);
             }
         }
         p->sequenceDone = 0;

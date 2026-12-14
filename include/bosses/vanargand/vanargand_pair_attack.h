@@ -34,7 +34,7 @@ void Vanargand_StopBackdropFade(struct ScreenPaletteTransition *fade);
  * Vanargand_EnterRequestedState installs it next frame from sVanargandStateHandlers and the
  * handler runs every frame through stateCallback, with its own phase and timer. A state sets
  * finished when it is done; the action layer below reads that. Names follow what each handler
- * does (docs/bosses/VANARGAND.md); none was checked against the game's own names. */
+ * does (docs/bosses/vanargand.md); none was checked against the game's own names. */
 enum VanargandState {
     VANARGAND_STATE_NONE,
     VANARGAND_STATE_IDLE,             /* Vanargand_Idle */

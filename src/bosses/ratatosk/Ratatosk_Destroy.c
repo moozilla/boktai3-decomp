@@ -1,7 +1,6 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
 
-void Task_Kill(void *);
 void ScaledShadow_Destroy(void *);
 void Collider_Remove(void *);
 u32 Ratatosk_RemoveAnimation(struct Ratatosk *);
@@ -21,7 +20,7 @@ u32 Ratatosk_Destroy(struct Ratatosk *p)
         Task_Kill(p->sceneProjectiles);
     if (p->sunOrbs)
         Task_Kill(p->sunOrbs);
-    ScaledShadow_Destroy(p->shadow);
+    ScaledShadow_Destroy(&p->shadow);
     Collider_Remove(&p->hurtCollider);
     Ratatosk_RemoveAnimation(p);
     SceneActors_Destroy(p);

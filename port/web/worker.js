@@ -13,12 +13,13 @@
 //   5 keys pressed since the last frame (a tap shorter than a frame still counts)
 // Audio ring (`audio`): Int32 [write, read, rate], then Float32 stereo data.
 import { runGame } from './run-game.mjs';
+import { createHotSwap } from './hot-swap.mjs';
 
 const FRAME_MS = 1000 / (16777216 / 280896);
 let ex, memory, control, audioHead, audioData, audioFrames;
 let started = 0, solar = -1, lastSave = 0;
 let director = null, framebuffer = 0, comparisonSurface = 0;
-let g = null, mailbox = null, mailBytes = null;
+let g = null, mailbox = null, mailBytes = null, hot = null;
 const studio = { watches: [], watchEvery: 10, inspect: false, subtitles: false, subtitleHooks: [] };
 
 function cstr(ptr) {
@@ -63,17 +64,21 @@ function redraw(n, visible) {
 const imports = { env: {
   frame(ptr, n) {
     let scripted = 0;
-    if (g) {
-      scripted = g.frame(n);
-      if (!director) serveMailbox();
-      studioFrame(n);
+    // The first frame after a code swap (or a swap that found no frame boundary)
+    // goes back to the frame the swap started from (hot-swap.mjs).
+    if (!hot?.frame()) {
+      if (g) {
+        scripted = g.frame(n);
+        if (!director) serveMailbox();
+        studioFrame(n);
+      }
+      if (director) {
+        framebuffer = ptr;
+        if (director.showFrame) present(ptr, n);
+        director.tick(n);
+        serveMailbox();
+      } else present(ptr, n);
     }
-    if (director) {
-      framebuffer = ptr;
-      if (director.showFrame) present(ptr, n);
-      director.tick(n);
-      serveMailbox();
-    } else present(ptr, n);
     if (!director && n % 60 === 0) setClock();
     if (!director && ex.port_game_save_dirty() && n - lastSave > 30) {
       lastSave = n;
@@ -81,9 +86,10 @@ const imports = { env: {
       postMessage({ type: 'save', data }, [data.buffer]);
     }
     // Studio commands must work at the exact frame a person paused on.
-    while (Atomics.load(control, 2)) {
+    // A code swap runs the rest of this frame paused or not (hot-swap.mjs).
+    while (Atomics.load(control, 2) && !hot?.running) {
       if (g) serveMailbox();
-      if (Atomics.load(control, 2)) Atomics.wait(control, 4, 0, 50);
+      if (Atomics.load(control, 2) && !hot?.running) Atomics.wait(control, 4, 0, 50);
     }
     // A restore or a new held input can arrive during the paused wait.
     if (director) n = g.frameNo;
@@ -117,6 +123,7 @@ const imports = { env: {
   },
   hook(kind, address) {
     if (g) g.dispatch(kind, address);
+    hot?.hook(kind, address);
     // a soft reset reached from a host call must unwind the whole stack (run-game.mjs)
     if (ex?.port_game_reset_pending?.()) throw new WebAssembly.RuntimeError('soft reset (SWI 0) from a host call');
   },
@@ -135,7 +142,8 @@ onmessage = async (event) => {
   }
   try {
     const { instance } = await WebAssembly.instantiate(wasm, imports);
-    ex = instance.exports;
+    // A plain object, so a code swap can replace the functions everyone holds (hot-swap.mjs).
+    ex = { ...instance.exports };
     memory = ex.memory;
     if (ex.port_memory_init() !== 0) throw new Error('memory init failed');
     new Uint8Array(memory.buffer, 0x08000000, rom.byteLength).set(new Uint8Array(rom));
@@ -157,7 +165,8 @@ onmessage = async (event) => {
         try { runMod = await (await import('./js/entry.mjs')).loadRuntime(); }
         catch (e) { console.warn('Could not load the optional JavaScript runtime', e); }
       }
-      director = createDirector({ g, ex, tools: studio.actorTools, control, runMod,
+      hot = createHotSwap({ ex, g, imports });
+      director = createDirector({ g, ex, hot, tools: studio.actorTools, control, runMod,
         redraw, send: m => postMessage(m), initialScripts: event.data.scripts, initialWatch: event.data.watch,
         free: event.data.free, course: event.data.course, project: event.data.project, timer: event.data.timer, startSave: !!saveSize });
       ex.port_game_set_solar(solar = director.solarLevel());
@@ -166,7 +175,7 @@ onmessage = async (event) => {
     } else setClock();
     started = performance.now();
     postMessage({ type: 'started' });
-    const result = runGame(ex, saveSize);
+    const result = runGame(ex, saveSize, hot ? error => hot.swap(error) : undefined);
     postMessage({ type: 'fatal', text: `port_game_run returned ${result}` });
   } catch (e) {
     postMessage({ type: 'fatal', text: String(e && e.stack || e) });

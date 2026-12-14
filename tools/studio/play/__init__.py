@@ -34,9 +34,9 @@ ASSETS = {"js/entry.mjs": CACHE / "js/entry.mjs",
           "mods.mjs": HERE / "mods.mjs", "examples.mjs": HERE / "examples.mjs",
           "compare.mjs": HERE / "compare.mjs", "placement.mjs": HERE / "placement.mjs",
           "game.wasm": WASM, "rom.gba": ROM, "types.json": TYPES,
-          "agent/gameapi.mjs": PORT / "agent/gameapi.mjs"}
+          "agent/gameapi.mjs": PORT / "agent/gameapi.mjs", "hotc.mjs": HERE / "hotc.mjs"}
 for name in ("worker.js", "director.mjs", "call-watch.mjs", "live-scripts.mjs", "live-english.mjs", "live-text.mjs", "live-mods.mjs", "mod-layer.mjs",
-             "room-events.mjs", "input-take.mjs", "poll-log.mjs", "solar-timer.mjs", "project-input.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "audio.js"):
+             "room-events.mjs", "input-take.mjs", "poll-log.mjs", "solar-timer.mjs", "project-input.mjs", "actor.mjs", "rewind.mjs", "live-actors.mjs", "run-game.mjs", "hot-swap.mjs", "audio.js"):
     ASSETS[name] = WEB / name
 _LOCK = threading.Lock()
 _progress = {"busy": False}
@@ -114,6 +114,10 @@ def route(h, method):
             from . import scripts
             scripts.route(h, local_page)
             return True
+        if h.path.startswith("/api/play/c/"):
+            from . import hotc
+            hotc.route(h, local_page)
+            return True
         if h.path.startswith("/api/play/agent/"):
             from . import bridge
             bridge.route(h, local_page)
@@ -150,6 +154,12 @@ def route(h, method):
             h.send(404, {"error": "This project is missing. Build it first or use Open project."})
         else:
             h.send(200, project)
+    elif re.fullmatch(r"/play/hot/(?:base|[0-9a-f]{16})\.wasm", h.path):
+        from . import hotc
+        try:
+            serve(hotc.wasm_path(h.path[10:-5]))
+        except ValueError as exc:
+            h.send(404, {"error": str(exc)})
     elif h.path.startswith("/play/movie/"):
         from . import movie
         movie.fetch(h)

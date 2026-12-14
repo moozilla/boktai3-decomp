@@ -174,5 +174,5 @@ waking Django) and the tutorial.
   scarf in the wind (`windblown_v2`), and the player is hidden and placed
   between fades (`hide`, `place`).
 * Still unknown: Vanargand's commands 51–62 (the scene-actor dispatcher,
-  `SceneActors_DispatchCommands`, ignores them) and most NPC
+  `Count_DispatchCommands`, ignores them) and most NPC
   commands.

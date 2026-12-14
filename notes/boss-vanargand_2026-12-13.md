@@ -25,7 +25,7 @@ Branch `claude/wk-boss-vanargand` (pushed, no PR). Every unit in the slice match
   `sVanargandAttackRows` are named and commented. The script parameters are named from their
   keywords (`bodyAttack`, `phaseThresholds`, `phaseScripts`, `stage`, ...). Half fields:
   `hitBearing`, `damageShift`, `specialDefense`, `burstKind`.
-* `docs/bosses/VANARGAND.md` explains the fight.
+* `docs/bosses/vanargand.md` explains the fight.
 
 Next, in order:
 

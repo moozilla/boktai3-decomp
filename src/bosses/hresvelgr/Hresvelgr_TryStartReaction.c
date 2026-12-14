@@ -3,7 +3,7 @@
 
 // confidence=low: prioritizes defeat, recovery, and interrupted charge reactions.
 void Hresvelgr_PlayDefeatSequence(void *);
-void Hresvelgr_UpdateOscillatingMotionBurst(void *);
+void Hresvelgr_UpdateFlinch(void *);
 void Hresvelgr_UpdateTimedPose(void *);
 void Hresvelgr_UpdateMotionPhase(void *);
 
@@ -12,7 +12,7 @@ s32 Hresvelgr_TryStartReaction(struct HresvelgrTravelActor *p)
     struct HresvelgrTravelActor *q = p;
     if (p->health <= 0 && p->vulnerable) {
         Hresvelgr_SetFlags(p, 2);
-        Hresvelgr_SetActionAnimation(p, 38);
+        Hresvelgr_SetActionAnimation(p, HRESVELGR_MOVE_DEFEAT);
     }
     p->vulnerable = 0;
     if (Hresvelgr_TestFlags(p, 2)) {
@@ -23,7 +23,7 @@ s32 Hresvelgr_TryStartReaction(struct HresvelgrTravelActor *p)
     if (p->flags & 1) {
         q->savedPhase = p->actionPhase;
         Hresvelgr_StartAction(p, 1, 0, 0);
-        Hresvelgr_StartReaction(p, Hresvelgr_UpdateOscillatingMotionBurst, 34);
+        Hresvelgr_StartReaction(p, Hresvelgr_UpdateFlinch, 34);
         return 1;
     }
     if (p->flags & 0x10000000) {

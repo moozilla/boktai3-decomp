@@ -27,10 +27,10 @@ void Camera_SetOffset(s32, void *);
 void SceneActors_EmitRandomBursts(void *);
 void Sabata_UpdateSequencePalette(void *);
 
-void Sabata_UpdatePresentation(struct SabataActorState *p)
+void Sabata_UpdatePresentation(struct Sabata *p)
 {
-    struct SabataActorState *q = p;
-    struct SceneActorBody *sprite = &p->body;
+    struct Sabata *q = p;
+    struct SceneActorBody *sprite = &p->base.body;
     u32 *flags;
     struct ContactCollider *collider;
     u8 *grounded;
@@ -38,13 +38,13 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
     u32 val;
     SceneActors_UpdateEffects(p);
     SceneActors_UpdateConvergingParticles(p);
-    if (p->controlPhase == 10) {
-        if (q->effectDuration > 0)
-            q->effectDuration--;
+    if (p->base.actionState == 10) {
+        if (q->base.effectParameter > 0)
+            q->base.effectParameter--;
     } else
-        q->effectDuration = 0;
+        q->base.effectParameter = 0;
     v = q->contactHoldoff;
-    flags = &p->flags;
+    flags = &p->base.actionFlags;
     if (v) {
         WordFlags_Set(4, flags);
         q->contactHoldoff--;
@@ -73,7 +73,7 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
     ProximityVolume_DispatchUpdate(q->proximityVolume);
     q->transitionBlocked = SabataPosition_SaveSelectedPoint(q);
     if (WordFlags_Test(flags, 0x200000))
-        SabataFrost_StartEmission(q->frostEmitter, &p->body.position);
+        SabataFrost_StartEmission(q->frostEmitter, &p->base.body.position);
     else
         SabataFrost_StopEmission(q->frostEmitter);
     if (WordFlags_Test(flags, 0x10)) {
@@ -81,17 +81,17 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
         ActorShadow_Disable(q->shadow);
         CameraTracking_ClearRequests(&q->camera, 1);
         ContactCollider_ClearFlags(&q->bodyCollider, 8);
-        grounded = &p->special;
+        grounded = &p->base.locked;
     } else if (*flags & 0x40000) {
         fade(&q->graphics);
         ActorShadow_Disable(q->shadow);
         CameraTracking_ClearRequests(&q->camera, 1);
         ContactCollider_ClearFlags(&q->bodyCollider, 8);
-        grounded = &p->special;
+        grounded = &p->base.locked;
     } else {
         unfade(&q->graphics);
-        val = p->special;
-        grounded = &p->special;
+        val = p->base.locked;
+        grounded = &p->base.locked;
         // concession-ok(duplicate-branches): the ROM keeps the special test (cmp/beq at 0817FBBC) and both arms, so the original had separate arms for a special and a normal landing that came to the same calls
         if (val) {
             ActorShadow_Enable(q->shadow);
@@ -131,15 +131,15 @@ void Sabata_UpdatePresentation(struct SabataActorState *p)
     } else if (q->paletteMode)
         Sabata_UpdateSequencePalette(q);
     if (!*grounded) {
-        if (p->controlPhase == 0xb)
+        if (p->base.actionState == 0xb)
             Camera_SetOffset(0xf, &q->graphics.position);
         else
             CameraTracking_Update(&q->camera);
     } else
         Camera_SetOffset(0x1e, &q->graphics.position);
-    if (*grounded && q->emitBursts && !(p->presentationFrames & 0xf))
+    if (*grounded && q->emitBursts && !(p->base.effectTimer & 0xf))
         SceneActors_EmitRandomBursts(q);
-    p->rewardMask = 0;
-    p->contactAttributes = 0;
-    p->presentationFrames++;
+    p->base.hitStatRewardFlags = 0;
+    p->base.hitReactionFlags = 0;
+    p->base.effectTimer++;
 }
