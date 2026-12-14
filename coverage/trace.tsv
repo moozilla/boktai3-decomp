@@ -3663,7 +3663,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 080AB54C	080AB54C	original	src/monsters/centipede/Centipede_RecordVisitedRoute.c	Centipede_RecordVisitedRoute	none
 080AB57C	080AB57C	original	src/monsters/centipede/Centipede_EnterReactionIdle.c	Centipede_EnterReactionIdle	none
 080AB604	080AB604	original	src/monsters/centipede/Centipede_TrySpotFacedTarget.c	Centipede_TrySpotFacedTarget	none
-080AB6F4	080AB6F4	original	src/monsters/centipede/Tentacle_FireSecondaryAttack.c	Tentacle_FireSecondaryAttack	none
+080AB6F4	080AB6F4	original	src/monsters/centipede/Centipede_UpdateHeadAttack.c	Centipede_UpdateHeadAttack	none
 080AB7BC	080AB7BC	original	src/monsters/centipede/Centipede_UpdateSegmentColliders.c	Centipede_UpdateSegmentColliders	none
 080AB968	080AB968	original	src/monsters/centipede/Centipede_UpdateRetraction.c	Centipede_UpdateRetraction	none
 080ABAAC	080ABAAC	original	src/monsters/centipede/Centipede_InitStateHandlers.c	Centipede_InitStateHandlers	none

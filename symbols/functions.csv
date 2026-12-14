@@ -3665,7 +3665,7 @@ addr,name,mode,confidence,source,notes
 080AB54C,Centipede_RecordVisitedRoute,thumb,low,src-alias,Writes an identifier into route history and advances the index modulo four; interpretation is tentative
 080AB57C,Centipede_EnterReactionIdle,thumb,low,src-alias,the centipede's reactionGate: enters state (0; 2; 0) with SceneActorControl_OnIdle; control kind 16 (low)
 080AB604,Centipede_TrySpotFacedTarget,thumb,low,src-alias,tracking flag 2 set; target in range (doubled in control kind 39); in the faced quarter and within 0x1FF vertically: points wanderDirection away from the target; sets wanderAttempts to 14 and returns 1 (low)
-080AB6F4,Tentacle_FireSecondaryAttack,thumb,low,src-alias,
+080AB6F4,Centipede_UpdateHeadAttack,thumb,low,src-alias,each frame: the head's attack collider (colliderB) uses attack slot 1 with flag 0x100 clear during an attack (motion flag 0x100); else slot 0 with the flag set; the same choice Centipede_UpdateSegmentColliders makes per segment
 080AB7BC,Centipede_UpdateSegmentColliders,thumb,low,src-alias,
 080AB968,Centipede_UpdateRetraction,thumb,low,src-alias,
 080ABAAC,Centipede_InitStateHandlers,thumb,low,src-alias,Assigns the actor dispatch table used by its update callback

@@ -2,7 +2,7 @@
 #include "monsters/centipede/centipede_body.h"
 
 void Centipede_UpdateSegmentColliders(struct RoomActor *);
-void Tentacle_FireSecondaryAttack(struct ChaseActor *);
+void Centipede_UpdateHeadAttack(struct ChaseActor *);
 void Centipede_UpdateRecoveryPace(struct ChaseActor *);
 void Centipede_HideRemovedSegments(struct TentacleBody *);
 void Centipede_ShiftSegmentTrail(struct ChaseActor *);
@@ -13,7 +13,7 @@ void Centipede_ResolveBlockedMovement(struct ChaseActor *);
 s32 Centipede_UpdateComponents(struct TentacleBody *body)
 {
     Centipede_UpdateSegmentColliders((void *)body);
-    Tentacle_FireSecondaryAttack((void *)body);
+    Centipede_UpdateHeadAttack((void *)body);
     Centipede_UpdateRecoveryPace((void *)body);
     Centipede_HideRemovedSegments(body);
     Centipede_ShiftSegmentTrail((void *)body);
