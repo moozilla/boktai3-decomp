@@ -3770,8 +3770,8 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 080B4044	080B4044	original	src/monsters/vorn/vorn_common.c	Vorn_UpdateActionTimers	none
 080B4134	080B4134	original	src/monsters/vorn/vorn_common.c	Vorn_SendMessage	none
 080B416C	080B416C	original	src/monsters/vorn/vorn_common.c	Vorn_BroadcastPosition	none
-080B41A0	080B41A0	original	src/monsters/vorn/vorn_common.c	Vorn_LatchForeignPosition	none
-080B4200	080B4200	original	src/monsters/vorn/vorn_common.c	Vorn_ClearForeignPosition	none
+080B41A0	080B41A0	original	src/monsters/vorn/vorn_common.c	Vorn_OnOtherVornEvading	none
+080B4200	080B4200	original	src/monsters/vorn/vorn_common.c	Vorn_OnOtherVornEvadeEnd	none
 080B4260	080B4260	original	src/monsters/vorn/vorn_common.c	Vorn_RestoreControlAfterItemLaunch	none
 080B4330	080B4330	original	src/monsters/vorn/vorn_common.c	Vorn_InitActionTable	none
 080B4340	080B4340	original	src/monsters/vorn/vorn_common.c	Vorn_OnUpdate	none

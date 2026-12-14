@@ -162,7 +162,7 @@ u8 SceneActorReaction_BeginContactResponse(struct ChaseActor *);
 
 // confidence=low: restores route control and movement after an action completes.
 
-void Vorn_UpdateSideStepEnd(struct ChaseActor *actor)
+void Vorn_WaitForSideStep(struct ChaseActor *actor)
 {
     struct Vorn *context = actor->base.context;
     struct SceneActorChaseGroup *group = &context->chase.group;
@@ -235,7 +235,7 @@ void Vorn_UpdateUphillRun(struct ChaseActor *actor)
     SceneActorTurn_ApplyActorDuration(actor);
     if ((NavMesh_ConsumeProbeEvent(group->route)) == 0) {
         if (SceneActorBehavior_AccelerateTowardDescriptor(actor, group->route, 32, 32, speed)) {
-            Chase_SetBehavior(actor, VORN_ACTION_SIDE_STEP_END);
+            Chase_SetBehavior(actor, VORN_ACTION_SIDE_STEP);
             SceneActorChase_SetControl(actor, actor->base.onStanding, 0);
             MonsterInit_SetMotionControl(actor, Vorn_UpdateSideStep, 38);
             actor->base.animationDurationScale = 64;
@@ -403,7 +403,7 @@ static void (*sVornActionHandlers[])(struct ChaseActor *) = {
     Vorn_UpdateRunRoute,
     Vorn_UpdateRunTurn,
     Vorn_UpdateRestAnimation,
-    Vorn_UpdateSideStepEnd,
+    Vorn_WaitForSideStep,
     Vorn_UpdateUphillRun,
     Vorn_UpdateUphillTurn,
     Vorn_UpdateRetreatRun,

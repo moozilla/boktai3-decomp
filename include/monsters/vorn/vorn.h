@@ -26,7 +26,7 @@ enum VornAction {
     VORN_ACTION_RUN_ROUTE = 15,       /* Vorn_UpdateRunRoute: flee or evade along a route */
     VORN_ACTION_RUN_TURN,             /* Vorn_UpdateRunTurn */
     VORN_ACTION_REST_ANIMATION,       /* Vorn_UpdateRestAnimation */
-    VORN_ACTION_SIDE_STEP_END,        /* Vorn_UpdateSideStepEnd */
+    VORN_ACTION_SIDE_STEP,            /* Vorn_WaitForSideStep: 240 frames after the uphill run */
     VORN_ACTION_UPHILL_RUN,           /* Vorn_UpdateUphillRun */
     VORN_ACTION_UPHILL_TURN,          /* Vorn_UpdateUphillTurn */
     VORN_ACTION_RETREAT_RUN,          /* Vorn_UpdateRetreatRun */

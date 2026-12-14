@@ -3712,7 +3712,7 @@ addr,name,mode,confidence,source,notes
 080AFBF4,Vorn_UpdateRestAnimation,thumb,low,src-alias,Action 17: play the rest animation after a random delay; then flee again
 080AFD88,Vorn_UpdateRunRoute,thumb,low,src-alias,Action 15: run along the route; at the end set VORN_RUN_AT_REST; on a corner action 16
 080AFEF0,Vorn_UpdateRunTurn,thumb,low,src-alias,Action 16: turn at a corner; then back to action 15
-080B0038,Vorn_UpdateSideStepEnd,thumb,low,src-alias,Action 18: when the side step ends; clear VORN_RUN_UPHILL and return to the patrol route
+080B0038,Vorn_WaitForSideStep,thumb,low,src-alias,Action 18: waits for the side step (240 frames; measured standing still) then clears VORN_RUN_UPHILL and returns to the patrol route
 080B01A4,Vorn_UpdateUphillRun,thumb,low,src-alias,Action 19: run to the uphill detour's point; then side-step (action 18)
 080B03BC,Vorn_UpdateUphillTurn,thumb,low,src-alias,Action 20: turn at a corner of the uphill detour; then back to action 19
 080B04F4,Vorn_UpdateRetreatRun,thumb,low,src-alias,Action 21: run to the retreat cell; on a corner action 22
@@ -3772,8 +3772,8 @@ addr,name,mode,confidence,source,notes
 080B4044,Vorn_UpdateActionTimers,thumb,low,src-alias,Updates the shared cooldown and three timers and sets an actor flag for selected actions
 080B4134,Vorn_SendMessage,thumb,low,src-alias,
 080B416C,Vorn_BroadcastPosition,thumb,low,src-alias,Sends message 6 with the actor position to category 25 and records that it was sent
-080B41A0,Vorn_LatchForeignPosition,thumb,low,src-alias,
-080B4200,Vorn_ClearForeignPosition,thumb,low,src-alias,
+080B41A0,Vorn_OnOtherVornEvading,thumb,low,src-alias,Category message 6 from another Vorn: sets otherVornEvading
+080B4200,Vorn_OnOtherVornEvadeEnd,thumb,low,src-alias,Category message 7 from another Vorn: clears otherVornEvading
 080B4260,Vorn_ScriptedTakeSolarFruit,thumb,low,src-alias,Scripted command 9: take the Solar Fruit from the bag; then return to the script
 080B4330,Vorn_InitActionTable,thumb,low,src-alias,Installs the ROM table at actor offset 0x29C; action table interpretation is tentative
 080B4340,Vorn_OnUpdate,thumb,low,src-alias,

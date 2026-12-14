@@ -283,7 +283,7 @@ checking in order: with item, evading, retreating.
 | 15 | `Vorn_UpdateRunRoute` | run along the flee or evade route; at a corner go to 16; at the end set `AT_REST` |
 | 16 | `Vorn_UpdateRunTurn` | turn at a corner, back to 15 |
 | 17 | `Vorn_UpdateRestAnimation` | rest animation after 10–41 frames (`Vorn_PlayDelayedRestAnimation`), then flee again |
-| 18 | `Vorn_UpdateSideStepEnd` | end of the uphill side step; back to patrol |
+| 18 | `Vorn_WaitForSideStep` | the side step after the uphill detour: waits for `Vorn_UpdateSideStep` (`sideStepDuration`, 240 frames), then back to patrol |
 | 19 / 20 | `Vorn_UpdateUphillRun` / `Vorn_UpdateUphillTurn` | uphill detour to `uphillPosition`, then side step (`Vorn_UpdateSideStep`) |
 | 21 / 22 | `Vorn_UpdateRetreatRun` / `Vorn_UpdateRetreatTurn` | run to the retreat cell |
 | 23 | `Vorn_UpdateFaceAfterRetreat` | face the player, then `Vorn_UpdateHoldRange` |
@@ -301,13 +301,26 @@ Controls while stopped:
 
 * While evading, a Vorn sends category message 6 (`Vorn_BroadcastPosition`); it sends
   message 7 when the evade ends (`Vorn_SendMessage`). `evadeAnnounced` tracks this.
-* Other Vorns latch `otherVornEvading` (`Vorn_LatchForeignPosition`,
-  `Vorn_ClearForeignPosition`). When hit, such a Vorn retreats instead of evading
+* Other Vorns latch `otherVornEvading` (`Vorn_OnOtherVornEvading`,
+  `Vorn_OnOtherVornEvadeEnd`). When hit, such a Vorn retreats instead of evading
   (`Vorn_SelectHitRecovery`).
 * The evading Vorn calls out with sound 0x1CF every 60 frames, and drops a stimulus at the
   player (`Vorn_TickSound`, `evadeCallTimer`).
 * When it is the only living actor: every 240 frames, a 96/256 chance to run
   `lastActorScript` (`Vorn_TryLastActorScript` → `Vorn_UpdateLastActorScript`, frame 14).
+
+#### Measured
+
+Recipe `pilot-white-forest-vorn-dark-fang` (scene 4043) cut where the Vorn appears, then the
+player stood still for 4,000 frames; `pilot-vorn-3984-fight` for hits (`probemem` on
+`Vorn_OnRender`). Patrol is state 0 phase 0 behaviors 0, 1, 2, 6 and 7 (route advance and
+completion). Twice the Vorn took the detour on its own: `runFlags` `UPHILL` (8) set with
+behaviors 19/20 for 330-370 frames (x 1,961 -> 2,769; the ground stayed at y 256, so "uphill" is
+the script's name for the route, not a measured slope), then behavior 18 for 242 frames standing
+still (control 0x26), then `UPHILL` cleared and patrol resumed. A sword hit set `EVADING` (4),
+ran behaviors 15/16 under control 0x25 (`Vorn_UpdateEvadeWatch`), and `AT_REST` (2) was added at
+the route's end. The theft (grab, `stolenItem`, eating) did not happen in these runs and is
+unmeasured.
 
 #### Numbers a modder would change
 
@@ -318,7 +331,7 @@ Controls while stopped:
 | Grab cooldown 120 | `Vorn_UpdateGrab` |
 | Rest animation: every 120 frames, 66/256 chance | `Vorn_TryRestAnimation` |
 | Uphill tries: every 120 frames, 66/256 chance | `Vorn_TryUphillRoute` |
-| Side step: 160 units for 240 frames | `Vorn_UpdateSideStep` |
+| Side step: 240 frames, facing 0x40, a destination 160 units along x (measured: the Vorn stood still) | `Vorn_UpdateSideStep` |
 | Spoiled-food item ids | `enum VornItem` |
 
 #### Unknowns

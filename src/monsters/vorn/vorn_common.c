@@ -1458,7 +1458,7 @@ void Vorn_BroadcastPosition(struct ChaseActor *actor)
 
 // confidence=low: category messages six/seven toggle the foreign-position notification latch.
 
-void Vorn_LatchForeignPosition(struct RoomActor *actor, const u16 *message)
+void Vorn_OnOtherVornEvading(struct RoomActor *actor, const u16 *message)
 {
     if (!SceneActorPlacement_IsUnavailable(actor)) {
         if (message[1] != actor->body.id) {
@@ -1470,7 +1470,7 @@ void Vorn_LatchForeignPosition(struct RoomActor *actor, const u16 *message)
 
 // confidence=low: category messages six/seven toggle the foreign-position notification latch.
 
-void Vorn_ClearForeignPosition(struct RoomActor *actor, const u16 *message)
+void Vorn_OnOtherVornEvadeEnd(struct RoomActor *actor, const u16 *message)
 {
     if (!SceneActorPlacement_IsUnavailable(actor)) {
         if (message[1] != actor->body.id) {
@@ -1607,8 +1607,8 @@ static void (*sVornScriptCommands[])() = {
     SceneActorPlacement_ResumeResetControl,
     SceneActorScript_ApplyRouteStartCommand,
     SceneActorScript_ApplyTargetResetCommand,
-    Vorn_LatchForeignPosition,
-    Vorn_ClearForeignPosition,
+    Vorn_OnOtherVornEvading,
+    Vorn_OnOtherVornEvadeEnd,
 };
 
 static inline void VornInit_BeginBehavior(struct ChaseActor *actor, u32 behavior)
