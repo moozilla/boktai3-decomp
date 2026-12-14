@@ -250,6 +250,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [docs/subsystems/npc.md](../docs/subsystems/npc.md) | NPCs: the scene actor, story characters, Kuro and Otenko | #npc #actors #scene #scripts #animation #subsystems | 16 |
 | [docs/subsystems/player.md](../docs/subsystems/player.md) | The player: Django's actor, movement, attacks, damage and the trance gauge | #player #actors #structs #trance #subsystems | 16 |
 | [docs/subsystems/scene.md](../docs/subsystems/scene.md) | The scene: room actors, collision, terrain and the managers every room runs | #scene #scene-actors #collision #terrain #subsystems | 26 |
+| [docs/subsystems/ui.md](../docs/subsystems/ui.md) | UI: how a menu screen is built and driven | #ui #menus #shop #title #structs #subsystems #modding | 10 |
 | [docs/history/2026-10-12.md](../docs/history/2026-10-12.md) | Handoff history: 2026-10-12 | #actors #animation #assets #hardware #inventory #library #menu #panel #particles #scene #scripts #sound #text #tooling #wireless | 49 |
 | [docs/history/2026-10-13.md](../docs/history/2026-10-13.md) | Handoff history: 2026-10-13 | #actors #assets #inventory #menu #particles #scene #scripts #text #tooling #wireless | 13 |
 | [docs/history/2026-10-14.md](../docs/history/2026-10-14.md) | Handoff history: 2026-10-14 | #actors #animation #assets #hud #inventory #library #menu #panel #particles #scene #scripts #sound #tether #text #tooling #wireless | 83 |
@@ -292,13 +293,13 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [gcl/examples/vanargand.md](../gcl/examples/vanargand.md) | Change the arrival point in Vanargand's arena | *#scripts #scene* | 3 |
 | [gcl/examples/wanted.md](../gcl/examples/wanted.md) | Make a White Forest hunt pay out a fixed accessory |  | 4 |
 | [notes/actor-contact-target-draft.md](../notes/actor-contact-target-draft.md) | Contact target and damage update | #scene-actors #matching | 1 |
-| [notes/actor-controller-init-round9.md](../notes/actor-controller-init-round9.md) | TutorialOtenko_Init | *#assets* | 0 |
+| [notes/actor-controller-init-round9.md](../notes/actor-controller-init-round9.md) | TutorialOtenko_InitializeController | *#assets* | 0 |
 | [notes/actor-damage-particle-bursts.md](../notes/actor-damage-particle-bursts.md) | Hit reaction particle bursts | #scene-actors #matching | 1 |
 | [notes/actor-glyph-trail_2026-11-01.md](../notes/actor-glyph-trail_2026-11-01.md) | Actor glyph trail | *#actors* | 0 |
-| [notes/actor-interaction-child-recovery.md](../notes/actor-interaction-child-recovery.md) | TutorialOtenko_PlaceMarkerFromScript | *#scripts #assets* | 1 |
+| [notes/actor-interaction-child-recovery.md](../notes/actor-interaction-child-recovery.md) | TutorialOtenko_ConfigureInteractionChildFromScript | *#scripts #assets* | 1 |
 | [notes/actor-marker-launch-fragments_2026-11-01.md](../notes/actor-marker-launch-fragments_2026-11-01.md) | ActorMarker_LaunchFragments (08181514) | #matching #actor-marker #compiler | 1 |
-| [notes/actor-move-toward-target-round9.md](../notes/actor-move-toward-target-round9.md) | TutorialOtenko_WalkToTarget | *#animation #assets* | 0 |
-| [notes/actor-region-children-round9.md](../notes/actor-region-children-round9.md) | TutorialOtenko_UpdateMarkers | *#assets* | 0 |
+| [notes/actor-move-toward-target-round9.md](../notes/actor-move-toward-target-round9.md) | TutorialOtenko_MoveTowardTarget | *#animation #assets* | 0 |
+| [notes/actor-region-children-round9.md](../notes/actor-region-children-round9.md) | TutorialOtenko_UpdateRegionChildren | *#assets* | 0 |
 | [notes/actor_animation_controller.md](../notes/actor_animation_controller.md) | Actor animation controller (081E34D0-081EAB64) | *#actors #animation #assets #tooling* | 8 |
 | [notes/actor_graphics_and_basic_states.md](../notes/actor_graphics_and_basic_states.md) | Actor graphics and basic states (08021EA8-08024F2C) | #actors #animation | 8 |
 | [notes/after_count_2026-12-12.md](../notes/after_count_2026-12-12.md) | The conversations after the Count retreats | *#scripts #text* | 6 |
@@ -689,6 +690,7 @@ Addresses are their own tags: write them as 8-digit hex, ranges as `A–B`.
 | [notes/read-player_2026-12-14.md](../notes/read-player_2026-12-14.md) | read-player, 2026-12-14 | *#scene #tooling* | 10 |
 | [notes/read-scene2_2026-12-14.md](../notes/read-scene2_2026-12-14.md) | Lane read-scene2, 2026-12-14 | *#scene* | 5 |
 | [notes/read-scene_2026-12-13.md](../notes/read-scene_2026-12-13.md) | Lane read-scene, 2026-12-13 | *#scene* | 6 |
+| [notes/read-ui_2026-12-14.md](../notes/read-ui_2026-12-14.md) | read-ui: structures, names and a subsystem doc for src/ui (2026-12-14) | #readability #ui #shop #title #structs | 5 |
 | [notes/readability-census_2026-12-13.md](../notes/readability-census_2026-12-13.md) | Readability census, 2026-12-13 | #process #phase3 #review #tooling | 12 |
 | [notes/real-scene-fixtures_2026-12-02.md](../notes/real-scene-fixtures_2026-12-02.md) | Real-scene port coverage fixtures | #port #coverage #scripts #actors #menu | 44 |
 | [notes/recipes-a_2026-12-07.md](../notes/recipes-a_2026-12-07.md) | Coffin Bike recipes: samples that show each credited function's effect, 2026-12-07 | #port #coverage #audit | 11 |
