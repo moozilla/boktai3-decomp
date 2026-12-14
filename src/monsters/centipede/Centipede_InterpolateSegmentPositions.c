@@ -24,7 +24,7 @@ void Centipede_InterpolateSegmentPositions(struct ChaseActor *actor, struct Cont
     for (index = first; index < last; index++) {
         MovementCurve_InterpolatePosition(&output, &start, &end, zero, step * (sample + 1), 1,
                                           zero);
-        trail->segments[index].position = output;
+        trail->segments[index].sprite.position = output;
         sample++;
     }
 }

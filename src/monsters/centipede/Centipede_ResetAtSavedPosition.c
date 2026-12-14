@@ -7,7 +7,7 @@
 void Centipede_ResetRouteHistory(void *);
 void Centipede_ResetSegmentPositions(void *, struct ContactPosition *);
 void Centipede_SelectWanderRoute(void *);
-void ActorTrail_ResetAtSavedPosition(struct ChaseActor *actor)
+void Centipede_ResetAtSavedPosition(struct ChaseActor *actor)
 {
     struct TentacleBody *trail = actor->base.context;
     struct ContactPosition *saved;
@@ -23,7 +23,7 @@ void ActorTrail_ResetAtSavedPosition(struct ChaseActor *actor)
         trail->wanderDirection = 3 & value;
     }
     trail->spin = 0;
-    trail->unknown8F4 = 0;
+    trail->pulseSoundDelay = 0;
     saved = &trail->savedPosition;
     if (!actor->base.drawableKind)
         *(struct ContactPosition *)(actor->base.drawable + 0x1C) = *saved;

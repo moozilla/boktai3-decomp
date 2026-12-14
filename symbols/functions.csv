@@ -3596,7 +3596,7 @@ addr,name,mode,confidence,source,notes
 080A5FBC,CentipedeBody_UpdateInactiveState,thumb,low,decomp,Empty state handler; inactive role is tentative
 080A5FC0,CentipedeBody_UpdateTimedAction,thumb,low,decomp,Starts animation 7 and advances action flags at frames 40 and 120
 080A6030,CentipedeBody_UpdateHiddenTransition,thumb,low,src-alias,State callback that hides graphics and shadow before transitioning to animation 9 after frame 26
-080A60E0,ActorTrail_RestoreSavedState,thumb,low,src-alias,
+080A60E0,Centipede_UpdateReappear,thumb,low,src-alias,control after the hidden transition: shows the body again; plays sound 0xEE at animation 3 frame 4; then restores the saved control snapshot at savedPosition with full health (low)
 080A6294,CentipedeBody_UpdateAnimationEleven,thumb,low,decomp,Starts directional animation 11 and completes when ready
 080A62DC,CentipedeBody_UpdateSpreadWindup,thumb,low,src-alias,
 080A65A8,CentipedeBody_UpdateSpreadRelease,thumb,low,src-alias,
@@ -3611,7 +3611,7 @@ addr,name,mode,confidence,source,notes
 080A79E8,CentipedeBody_UpdateRetreat,thumb,low,src-alias,
 080A7C84,CentipedeBody_UpdatePursuit,thumb,low,src-alias,
 080A7F60,CentipedeBody_UpdateSpiral,thumb,low,src-alias,
-080A8144,SceneActorPlacement_UpdateFlaggedResponse,thumb,low,src-alias,
+080A8144,CentipedeBody_UpdateSpreadWander,thumb,low,src-alias,behavior: on entry starts CentipedeBody_UpdateSpreadWindup (kind 38) with status 0x100000 and sound 0x19B; then wanders between cells until the contact query or step end (low)
 080A8280,CentipedeBody_ReturnToCellCenter,thumb,low,src-alias,
 080A85BC,Centipede_UpdateKnockbackSlide,thumb,low,src-alias,
 080A8750,Centipede_UpdateKnockback,thumb,low,src-alias,
@@ -3625,26 +3625,26 @@ addr,name,mode,confidence,source,notes
 080A915C,CentipedeBody_ResetDirectionalAnimations,thumb,low,src-alias,
 080A9374,CentipedeBody_UpdateSegmentMotion,thumb,low,src-alias,Applies a shared motion helper to each enabled segment using parameters 10 and 30; motion interpretation is tentative
 080A93F4,CentipedeBody_RestartSegmentAnimations,thumb,low,src-alias,
-080A95F8,SpritePool_FlagEntries,thumb,low,src-alias,
+080A95F8,Centipede_HideRemovedSegments,thumb,low,src-alias,sets sprite.flags to 1 on every removed segment each frame (low)
 080A964C,CentipedeBody_RemoveSegmentSprites,thumb,low,src-alias,Removes every sprite in the actor-owned segment array
 080A9688,Centipede_UpdateSegmentHeadings,thumb,low,src-alias,Points each active segment toward the preceding segment; actor identity is tentative
 080A9738,Centipede_ResetOscillation,thumb,low,src-alias,Resets the oscillation offset to zero and its direction to positive
-080A975C,SpritePool_ConsumeStateFlag,thumb,low,src-alias,
+080A975C,Centipede_ReleaseMarkedSegmentBody,thumb,low,src-alias,clears attackFlags bit 0 and takes the marked segment's body off the terrain overlay and the body list (CentipedeBody_Destroy; low)
 080A97AC,Centipede_TargetMarkedSegment,thumb,low,src-alias,Finds the first segment with flag four and when state bit 0 is set copies its position and makes it the target
 080A985C,Centipede_ActivateMarkedSegment,thumb,low,src-alias,Finds the first segment with flag four and activates its associated object
 080A9910,Centipede_UpdateOscillation,thumb,low,src-alias,Advances the signed offset and reverses direction at either limit
 080A9970,Centipede_InitSegmentUpdateState,thumb,low,src-alias,Sets the segment update control byte to one; interpretation is tentative
 080A9988,Centipede_ShiftSegmentTrail,thumb,low,src-alias,Every few ticks passes each active segment position to the next segment's previous-position slot starting from the owner object position
-080A9AA0,ActorTrail_ApplyAngularOffsets,thumb,low,src-alias,
+080A9AA0,Centipede_SwaySegments,thumb,low,src-alias,adds a sine of each trailing segment's swayAngle to its offset (y; or x and z); then steps the angle
 080A9BD8,Centipede_InterpolateSegmentPositions,thumb,low,src-alias,
 080A9DB0,Centipede_UpdateSegmentPositions,thumb,low,src-alias,
 080AA024,Centipede_ResetSegmentPositions,thumb,low,src-alias,Copies the supplied position into both position fields of every segment
 080AA078,Centipede_InitCollision,thumb,low,src-alias,Initializes the actor body and attack colliders with their respective callbacks
-080AA10C,ActorTrail_ResetAtSavedPosition,thumb,low,src-alias,
+080AA10C,Centipede_ResetAtSavedPosition,thumb,low,src-alias,puts the centipede and its segments back at savedPosition; picks a random wander direction and a route
 080AA240,Centipede_UpdateSegmentWave,thumb,low,src-alias,Tentative: offset the head and alternating segments and interpolate the segments between them.
 080AA4B8,Centipede_ClearAlternateTrailFollowers,thumb,low,src-alias,Tentative: clear trail following for every other non-removed segment.
-080AA524,ActorTrail_RemoveLastSegment,thumb,low,src-alias,
-080AA5D8,ActorTrail_RemoveAllSegments,thumb,low,src-alias,
+080AA524,Centipede_RemoveLastSegment,thumb,low,src-alias,removes the last segment that is neither REMOVED nor MARKED while more than two remain; returns 1 if one went
+080AA5D8,Centipede_RemoveAllSegments,thumb,low,src-alias,removes every remaining segment (collider; REMOVED; spark burst); defeat
 080AA688,Centipede_RemoveSegmentColliders,thumb,low,src-alias,
 080AA724,Centipede_AdvanceMotionPhase,thumb,low,src-alias,Adds four to the motion phase when the supplied condition is true
 080AA744,Centipede_ScatterSegmentOffsets,thumb,low,src-alias,
@@ -3659,13 +3659,13 @@ addr,name,mode,confidence,source,notes
 080AB010,Centipede_OnResolveVariantValue,thumb,low,src-alias,Actor callback that returns a four-entry variant lookup when the resource condition permits
 080AB04C,Centipede_ResolveBlockedMovement,thumb,low,src-alias,
 080AB294,Centipede_SpawnSparkBurst,thumb,low,src-alias,
-080AB408,ActorTrail_UpdateTimedScale,thumb,low,src-alias,
+080AB408,Centipede_UpdateRecoveryPace,thumb,low,src-alias,animation pace while hitReactionTimer runs: 1/3 speed with a pulse sound every period; 1/2 in the last frames; full otherwise
 080AB4E0,Centipede_ResetRouteHistory,thumb,low,src-alias,Fills six history slots with the current route identifier and resets the write index; interpretation is tentative
 080AB51C,Centipede_HasVisitedRoute,thumb,low,src-alias,Tests whether the supplied identifier appears in the six route history slots; interpretation is tentative
 080AB54C,Centipede_RecordVisitedRoute,thumb,low,src-alias,Writes an identifier into route history and advances the index modulo four; interpretation is tentative
-080AB57C,SceneActor_ResetQueuedState,thumb,low,src-alias,
-080AB604,SceneActor_TryRequestFacingReaction,thumb,low,src-alias,
-080AB6F4,Tentacle_FireSecondaryAttack,thumb,low,src-alias,
+080AB57C,Centipede_EnterReactionIdle,thumb,low,src-alias,the centipede's reactionGate: enters state (0; 2; 0) with SceneActorControl_OnIdle; control kind 16 (low)
+080AB604,Centipede_TrySpotFacedTarget,thumb,low,src-alias,tracking flag 2 set; target in range (doubled in control kind 39); in the faced quarter and within 0x1FF vertically: points wanderDirection away from the target; sets wanderAttempts to 14 and returns 1 (low)
+080AB6F4,Centipede_UpdateHeadAttack,thumb,low,src-alias,each frame: the head's attack collider (colliderB) uses attack slot 1 with flag 0x100 clear during an attack (motion flag 0x100); else slot 0 with the flag set; the same choice Centipede_UpdateSegmentColliders makes per segment
 080AB7BC,Centipede_UpdateSegmentColliders,thumb,low,src-alias,
 080AB968,Centipede_UpdateRetraction,thumb,low,src-alias,
 080ABAAC,Centipede_InitStateHandlers,thumb,low,src-alias,Assigns the actor dispatch table used by its update callback

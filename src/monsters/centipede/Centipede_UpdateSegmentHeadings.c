@@ -16,9 +16,9 @@ void Centipede_UpdateSegmentHeadings(struct RoomActor *actor)
     s32 i;
     for (i = 0; i < context->segmentCount; i++) {
         if (!TentacleSegment_HasStatus(&context->segments[i].animation, TENTACLE_SEGMENT_REMOVED)) {
-            VecSub(&d, &prev, &context->segments[i].position);
+            VecSub(&d, &prev, &context->segments[i].sprite.position);
             context->segments[i].animation.direction = Math_Atan2(d.x, d.z);
-            prev = context->segments[i].position;
+            prev = context->segments[i].sprite.position;
         }
     }
 }

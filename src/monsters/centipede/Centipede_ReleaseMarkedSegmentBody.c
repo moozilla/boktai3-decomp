@@ -11,7 +11,7 @@ static inline u8 TestMask(u16 *flags, u32 mask)
     return FALSE;
 }
 
-void SpritePool_ConsumeStateFlag(struct ChaseActor *actor)
+void Centipede_ReleaseMarkedSegmentBody(struct ChaseActor *actor)
 {
     struct TentacleBody *state = (void *)SceneActorControl_GetState(actor);
     u32 mask = 1;

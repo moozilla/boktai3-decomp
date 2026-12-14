@@ -4,19 +4,14 @@
 #include "scene/collision/contact_collider.h"
 #include "monsters/centipede/centipede_body.h"
 
-// confidence=low: inferred from segment state and collider updates.
+/* Each frame: move every remaining segment's body collider to the segment, and its attack
+ * collider too while the player is within 0x100 horizontally. While motion flag 0x100 (an
+ * attack in progress) is set the attack collider's flag 0x100 is cleared and attack slot 1
+ * applies, else the flag is set and slot 0 applies. The walk keeps one byte pointer per
+ * member and both spellings of the attack collider (position + 0x2C and segments + offset):
+ * a plain segments[index] loop does not match (tried 2026-12-13). */
 
-struct TentacleActor {
-    u8 pad0[0x9c];
-    s16 health;
-    u8 pad1[0x2d0 - 0x9e];
-    u32 flags2D0;
-    u16 motionFlags;
-    u8 pad2[0x3d0 - 0x2d6];
-    u8 *context;
-};
-
-static inline u32 HasMotionFlag(struct TentacleActor *a, u32 m)
+static inline u32 HasMotionFlag(struct RoomActor *a, u32 m)
 {
     return a->motionFlags & m;
 }
@@ -32,10 +27,10 @@ static inline u8 SegmentFlagSet(u32 m, u8 *a)
     return FALSE;
 }
 
-static inline u8 ActorUnavailable(struct TentacleActor *p)
+static inline u8 Centipede_IsUnavailable(struct RoomActor *p)
 {
     if (p != NULL) {
-        if (HasMotionFlag(p, 0x40) || HasStatusFlag(0x20000, &p->flags2D0))
+        if (HasMotionFlag(p, 0x40) || HasStatusFlag(ROOM_ACTOR_STATUS_INACTIVE, &p->statusFlags))
             return TRUE;
         if (p->health > 0)
             return FALSE;
@@ -44,39 +39,32 @@ static inline u8 ActorUnavailable(struct TentacleActor *p)
     return FALSE;
 }
 
-static inline void SetAttack(void *collider, u8 *p, s32 variant)
+static inline void Centipede_SetSegmentAttack(void *collider, struct RoomActor *actor, s32 slot)
 {
-    u8 *q = p + 0xb4 + variant;
-    u32 a = *(u16 *)q;
-    u32 b;
-    u32 c;
-    u32 d;
-    q += 8;
-    b = *(u16 *)q;
-    q += variant ? 0x12 : 0x10;
-    c = *(u32 *)q;
-    q -= variant ? 0xa : 8;
-    d = *(u16 *)q;
-    Collider_SetAttackProperties(collider, a, b, 0, c, d);
+    u32 first = actor->attacks.first[slot];
+    u32 second = actor->attacks.second[slot];
+    u32 flags = actor->attacks.flags[slot];
+    u32 parameter = actor->attacks.parameter[slot];
+    Collider_SetAttackProperties(collider, first, second, 0, flags, parameter);
 }
 
-void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
+void Centipede_UpdateSegmentColliders(struct RoomActor *actor)
 {
-    struct TentacleBody *trail = (struct TentacleBody *)actor->context;
+    struct TentacleBody *trail = actor->context;
     s32 index;
     struct ContactPosition delta;
     struct ContactPosition *distance;
     u8 *position, *attackCollider, *contactCollider, *flags;
     s32 offset;
 
-    if (ActorUnavailable(actor))
+    if (Centipede_IsUnavailable(actor))
         return;
     index = 0;
     if (index >= trail->segmentCount)
         return;
     distance = &delta;
     attackCollider = (u8 *)&trail->segments[0].attackCollider;
-    position = (u8 *)&trail->segments[0].position;
+    position = (u8 *)&trail->segments[0].sprite.position;
     contactCollider = (u8 *)&trail->segments[0].bodyCollider;
     offset = 0;
     flags = &trail->segments[0].animation.status;
@@ -105,7 +93,7 @@ void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
                         u32 mask = 0x100;
                         ((struct ContactCollider *)(position + 0x2C))->flags &= ~mask;
                     }
-                    SetAttack(attackCollider, (u8 *)actor, 2);
+                    Centipede_SetSegmentAttack(attackCollider, actor, 1);
                 } else {
                     {
                         struct ContactCollider *f =
@@ -113,7 +101,7 @@ void Centipede_UpdateSegmentColliders(struct TentacleActor *actor)
                                  ->attackCollider;
                         f->flags |= 0x100;
                     }
-                    SetAttack(attackCollider, (u8 *)actor, 0);
+                    Centipede_SetSegmentAttack(attackCollider, actor, 0);
                 }
             }
         }

@@ -2,6 +2,7 @@
 #define GUARD_MONSTERS_CENTIPEDE_CENTIPEDE_SEGMENT_ANIMATION_H
 
 #include "engine/video/display_sequence.h"
+#include "engine/video/sprite.h"
 #include "scene/collision/contact_collider.h"
 
 enum TentacleSegmentStatus {
@@ -16,17 +17,18 @@ struct TentacleSegmentAnimation {
     u8 direction, status;
 };
 
+/* One body segment of the Tentacle (the centipede): its own sprite and graphics, laid out as
+ * a monster's drawable begins (struct SceneActorAnimationSequenceDrawable), an attack and a
+ * body collider, and its animation. sprite.position is the segment's position. */
 struct TentacleAnimationSegment {
-    u32 flags;
-    u8 unknown4[0xC];
-    u16 frame;
-    u8 unknown12[0x1C - 0x12];
-    struct ContactPosition position;
-    u8 unknown24[0x48 - 0x24];
+    struct DisplaySequenceSprite sprite;
+    struct SpriteRenderResource graphics; /* AnimData_Load fills it */
     struct ContactCollider attackCollider, bodyCollider;
     struct TentacleSegmentAnimation animation;
     u8 impulseHeading;
-    u8 unknown109[0xB];
+    u8 wavePhase;  /* sine index of the sideways wave (Centipede_UpdateSegmentWave) */
+    u8 swayAngle;  /* sine index of the sway (Centipede_SwaySegments); 0x18 apart at creation */
+    u8 unknown10B[9];
     struct ContactPosition targetPosition;
     struct ContactPosition offset;
     void *owner; /* the centipede that owns the segment */
@@ -40,28 +42,6 @@ static inline u8 TentacleSegment_HasStatus(struct TentacleSegmentAnimation *anim
     if (mask & animation->status)
         return 1;
     return 0;
-}
-
-struct TentacleBodyAnimationView {
-    u8 unknown0[0x2C2];
-    u16 speed;
-    u32 profileMode;
-    u8 unknown2C8[0x308 - 0x2C8];
-    u32 profileId;
-    u8 unknown30C[0x3D4 - 0x30C];
-    struct TentacleAnimationSegment segments[4];
-    u8 unknown874;
-    u8 spin;
-    u8 unknown876[0x8DA - 0x876];
-    s16 segmentCount;
-    u8 unknown8DC[0x8E6 - 0x8DC];
-    u16 releaseFrame; /* Spread release begins after this frame. */
-};
-
-static inline void *TentacleSegment_ScriptAt(struct TentacleBodyAnimationView *body, s32 offset)
-{
-    void **script = &body->segments[0].animation.script;
-    return *(void **)((u8 *)script + offset);
 }
 
 #endif

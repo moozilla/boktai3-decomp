@@ -6,8 +6,7 @@
 #include "engine/video/display_sequence_inline.h"
 #include "monsters/scene_actor_init_group.h"
 #include "monsters/scene_actor_init_graphics.h"
-void *Heap_Alloc(u32);
-void Memory_Clear(void *, u32);
+#include "monsters/centipede/centipede_body.h"
 void SceneActorRegistry_SetObjectContext(void *, void *, s32, s32);
 void Centipede_InitProfile(void *);
 void SceneActorReaction_OnEnemyDefault(void);
@@ -16,35 +15,19 @@ void SceneActorReaction_SinkAndRemove(void);
 void SceneActorScript_OnCommand(void *actor, const u16 *command);
 void AnimData_SelectPaletteBank(void *, s32);
 void SceneActorPlacement_HideActor(void *, s32);
-void SceneActorAnimation_SelectDirectionalEntry(void *, s32);
-void Anim_Step(void *, void *);
 void SceneActorBehavior_InstallCallbackTables(void *);
 void SceneActorBehavior_InitializeShadow(void *);
 void SceneActorTerrain_ReadScriptParameters(void *);
 u8 SceneActorRegistry_LinkActor(void *);
 
 extern SceneActorCommandHandler gMonsterBaseScriptCommands[];
-struct TentacleActor {
-    struct ChaseActor base;
-    u8 unknown624[0x2AC];
-    u16 flags;
-    u8 unknown8D2[0x14];
-    u16 interval8E6;
-    u8 unknown8E8[0x44];
-    struct ContactPosition savedPosition;
-};
 void Centipede_OnUpdate(void *);
 u32 Centipede_OnResolveVariantValue(void *);
-void CentipedeBody_OnIdleState(void *);
-void CentipedeBody_UpdateAttackWindup(void *);
-void CentipedeBody_ResetDirectionalPose(void *);
 void CentipedeBody_ConvergeReactionMotion(void *);
 void CentipedeBody_UpdateDefeat(void *);
-void CentipedeBody_UpdateHiddenTransition(void *);
 void Centipede_RecoverFromSegmentLoss(void *);
-void ActorTrail_ResetAtSavedPosition(void *);
-void SceneActor_ResetQueuedState(void *);
-s32 SceneActor_TryRequestFacingReaction(void *);
+void Centipede_EnterReactionIdle(void *);
+s32 Centipede_TrySpotFacedTarget(void *);
 void Centipede_ScatterSegmentOffsets(void *);
 void Centipede_InitPlayerReference(void *);
 void CentipedeBody_Destroy(void *);
@@ -59,21 +42,21 @@ void Centipede_ResetSegmentPositions(void *, void *);
 void Centipede_InitSegmentColliders(void *);
 void Centipede_ActivateMarkedSegment(void *);
 
-static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill)
+static inline void MonsterInit_InitializeBody(struct ChaseActor *actor, u32 *fill)
 {
-    struct SceneActorBody *body = &arg0->base.body;
+    struct SceneActorBody *body = &actor->base.body;
     struct ContactPosition origin;
     s32 mode, secondLimit, firstLimit;
     s32 scriptVariant;
-    arg0->base.behaviorFlags = 0;
-    arg0->base.statusFlags = 0;
-    arg0->base.enabled = 0;
-    arg0->base.bounceTenths = 8;
-    arg0->base.placementFlags = MonsterInit_ReadKeywordHalfword(0x4D, 0);
+    actor->base.behaviorFlags = 0;
+    actor->base.statusFlags = 0;
+    actor->base.enabled = 0;
+    actor->base.bounceTenths = 8;
+    actor->base.placementFlags = MonsterInit_ReadKeywordHalfword(0x4D, 0);
     MonsterInit_ClearPosition(fill, &origin);
     mode = Script_GetKeywordValue(0x4E, 0);
 
-    MonsterInit_ReadTargeting(&MonsterInit_ReadAttacks(arg0)->base.tracking);
+    MonsterInit_ReadTargeting(&MonsterInit_ReadAttacks(actor)->base.tracking);
 
     if (Script_SeekToKeyword(0x6C)) {
         firstLimit = MonsterInit_ReadWord(0x12C);
@@ -84,36 +67,36 @@ static inline void MonsterInit_InitializeBody(struct ChaseActor *arg0, u32 *fill
     }
 
     if (Script_GetKeywordValue(0x62, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x200);
-    arg0->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
-    arg0->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
+        MonsterInit_SetStatusFlags(actor, 0x200);
+    actor->base.findScript = MonsterInit_ReadKeywordHalfword(0x46, 0);
+    actor->base.scriptId = MonsterInit_ReadKeywordHalfword(0x52, 0);
 
     if (Script_SeekToKeyword(0x41)) {
-        MonsterInit_SetInitialHealth(arg0, MonsterInit_ReadHalfword(0));
-        arg0->base.field9E = MonsterInit_ReadByte(0);
-        arg0->base.defense = MonsterInit_ReadByte(0);
-        arg0->base.contactReward = MonsterInit_ReadByte(0);
-        arg0->base.fieldA2 = MonsterInit_ReadHalfword(0);
-        arg0->base.fieldA4 = MonsterInit_ReadHalfword(0);
+        MonsterInit_SetInitialHealth(actor, MonsterInit_ReadHalfword(0));
+        actor->base.field9E = MonsterInit_ReadByte(0);
+        actor->base.defense = MonsterInit_ReadByte(0);
+        actor->base.contactReward = MonsterInit_ReadByte(0);
+        actor->base.fieldA2 = MonsterInit_ReadHalfword(0);
+        actor->base.fieldA4 = MonsterInit_ReadHalfword(0);
     }
 
-    MonsterInit_InitializeHealth(arg0, MonsterInit_GetInitialHealth(arg0), firstLimit, secondLimit);
+    MonsterInit_InitializeHealth(actor, MonsterInit_GetInitialHealth(actor), firstLimit, secondLimit);
 
     if (Script_SeekToKeyword(0x58)) {
-        arg0->base.experience = MonsterInit_ReadWord(0);
-        arg0->base.fieldA1 = MonsterInit_ReadByte(0);
+        actor->base.experience = MonsterInit_ReadWord(0);
+        actor->base.fieldA1 = MonsterInit_ReadByte(0);
     }
-    arg0->base.hudKind = MonsterInit_ReadKeywordHalfword(0x4B, 2);
+    actor->base.hudKind = MonsterInit_ReadKeywordHalfword(0x4B, 2);
     scriptVariant = (s16)Script_GetKeywordValue(0x56, -1);
     if ((s16)scriptVariant < 0)
         scriptVariant = 0xFFFF;
-    arg0->base.hudLabel = scriptVariant;
+    actor->base.hudLabel = scriptVariant;
     if (Script_GetKeywordValue(0x48, 0))
-        MonsterInit_SetStatusFlags(arg0, 0x800);
+        MonsterInit_SetStatusFlags(actor, 0x800);
 
-    SceneBody_Init(body, mode, &origin, 0, 4, arg0);
-    SceneBody_SetSprite(body, arg0->base.drawableKind ? 0 : arg0->base.drawable);
-    SceneBody_SetMovementProbe(body, arg0->base.movementProbe, 0x40, 0x40);
+    SceneBody_Init(body, mode, &origin, 0, 4, actor);
+    SceneBody_SetSprite(body, actor->base.drawableKind ? 0 : actor->base.drawable);
+    SceneBody_SetMovementProbe(body, actor->base.movementProbe, 0x40, 0x40);
 }
 static inline void Tentacle_ReadPalette(struct ChaseActor *actor, u16 base, u16 alternate)
 {
@@ -167,10 +150,10 @@ static inline void Tentacle_InstallCompletionCallbacks(struct ChaseActor *actor)
 
 static inline void Tentacle_InstallRoutes(struct ChaseActor *actor)
 {
-    actor->base.routeReset = ActorTrail_ResetAtSavedPosition;
-    actor->base.reactionGate = SceneActor_ResetQueuedState;
+    actor->base.routeReset = Centipede_ResetAtSavedPosition;
+    actor->base.reactionGate = Centipede_EnterReactionIdle;
     MonsterInit_WriteCallback(&actor->base.contactQuery.opaque,
-                              SceneActor_TryRequestFacingReaction);
+                              Centipede_TrySpotFacedTarget);
     actor->base.onLanding = Centipede_ScatterSegmentOffsets;
 }
 
@@ -183,13 +166,13 @@ static inline void Tentacle_EnableInitialFlags(struct ChaseActor *actor)
 }
 s32 Centipede_Init(void *object)
 {
-    struct TentacleActor *tentacle = object;
-    struct ChaseActor *actor = &tentacle->base;
+    struct TentacleBody *tentacle = object;
+    struct ChaseActor *actor = object;
     /* concession-ok(const-local): the ROM writes 0 to one stack word (sp+0x10) and passes it as the fixed CpuSet source for both 8-byte position clears; per-call CpuFill32 temporaries get separate slots, so the original declared this single fill word. */
     u32 zero;
-    struct ContactPosition tmp;
+    struct ContactPosition spriteOrigin;
     u32 flag;
-    tentacle->flags = 0;
+    tentacle->attackFlags = 0;
     SceneActorRegistry_SetObjectContext(actor, actor, 0, 0);
     MonsterInit_SetCategory(actor, MONSTER_CATEGORY_TENTACLE);
     Centipede_InitProfile(actor);
@@ -208,11 +191,11 @@ s32 Centipede_Init(void *object)
         actor->base.drawable = Heap_Alloc(0x80);
         Memory_Clear(actor->base.drawable, 0x80);
         heap = MonsterInit_Drawable(actor);
-        MonsterInit_ClearPosition(&zero, &tmp);
+        MonsterInit_ClearPosition(&zero, &spriteOrigin);
         res = ScriptProc_Start(0xCB05, 0xD636);
         *(struct DisplayResourceHeader *)heap = *(struct DisplayResourceHeader *)res;
         ResourceHeader_Relocate(heap, res);
-        AnimSprite_InitLinked(heap + 0x20, heap, 0, 0, 2, 2, 0x3C, &tmp);
+        AnimSprite_InitLinked(heap + 0x20, heap, 0, 0, 2, 2, 0x3C, &spriteOrigin);
         actor->base.animationIndex = 0xFF;
     }
     MonsterInit_InitializeBody(actor, &zero);
@@ -236,7 +219,7 @@ s32 Centipede_Init(void *object)
     }
 
     if (Script_SeekToKeyword(0x50))
-        tentacle->interval8E6 = Script_GetPc() ? Script_GetValue() : 300;
+        tentacle->releaseFrame = Script_GetPc() ? Script_GetValue() : 300;
     Centipede_ResetRouteHistory(actor);
     Tentacle_ReadPalette(actor, 0x22A, 0x192);
     Centipede_InitCollision(actor);
@@ -265,7 +248,7 @@ s32 Centipede_Init(void *object)
         MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~0x100);
     if (Script_GetKeywordValue(0x53, 0) != 0 || !MonsterInit_IsInCurrentRegion(actor))
         SceneActorPlacement_HideActor(actor, 0);
-    SceneActorAnimation_SelectDirectionalEntry(actor, 0);
+    SceneActorAnimation_SelectDirectionalEntry(&actor->base, 0);
     if (MonsterInit_GetDrawableKind(actor) == 0)
         DisplaySequence_Step(actor->base.drawable);
     else

@@ -61,10 +61,9 @@ static inline void Select(struct RoomActor *actor, u32 selection, u32 variant, u
 }
 
 s32 Mod(s32, s32);
-void CentipedeBody_GetDirectionFrame(u16, u32 *, u32 *);
 void CentipedeBody_ResetDirectionalAnimations(void *, s32);
 void CentipedeBody_UpdateSegmentMotion(void *, s32);
-void ActorTrail_RemoveAllSegments(void *);
+void Centipede_RemoveAllSegments(void *);
 void Centipede_SpawnSparkBurst(struct ContactPosition *);
 
 void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
@@ -98,7 +97,7 @@ void CentipedeBody_UpdateDefeat(struct ChaseActor *actor, s32 frame)
     if (!Sprite_BlinkUntilExpired(actor->base.drawable, frame, 10, 30))
         return;
     actor->base.stepDone = 1;
-    ActorTrail_RemoveAllSegments(actor);
+    Centipede_RemoveAllSegments(actor);
     Centipede_SpawnSparkBurst(&actor->base.body.position);
     if (!(Flags_MaskedWord(0x400, &actor->base.behaviorFlags)))
         SceneActorBehavior_CallDropScript(&actor->base);
