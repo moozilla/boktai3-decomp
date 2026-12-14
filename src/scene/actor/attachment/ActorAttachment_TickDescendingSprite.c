@@ -28,7 +28,7 @@ void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *slot)
         }
         if (ended) {
             s32 id;
-            slot->flags31 = 0;
+            slot->followMode = 0;
             id = slot->slotId;
             manager->occupiedMask &= ~(1 << id);
             sprite->flags |= 1;
@@ -36,7 +36,7 @@ void ActorAttachment_TickDescendingSprite(struct ActorAttachmentSlotView *slot)
             slot->update = NULL;
             slot->counters[0] = 0;
             Sprite_Remove(sprite);
-            slot->active48 = 0;
+            slot->spriteLinked = 0;
             slot->slotId = -1;
         } else {
             sprite->flags &= ~1;

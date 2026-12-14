@@ -83,7 +83,7 @@ ActorAttachment_CreateSinglePartSlot(u8 frame, struct ContactPosition *anchor, v
         return NULL;
     slot->frame = frame;
     slot->action = action;
-    slot->flags31 = 1;
+    slot->followMode = 1;
     slot->kind = 2;
     slot->unknown34 = 0;
     slot->update = update;
@@ -104,6 +104,6 @@ ActorAttachment_CreateSinglePartSlot(u8 frame, struct ContactPosition *anchor, v
     slot->anchor = anchor;
     parts->position = *anchor;
     slot->partMask = 1;
-    slot->active48 = 0;
+    slot->spriteLinked = 0;
     return slot;
 }

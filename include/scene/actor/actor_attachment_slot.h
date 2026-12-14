@@ -14,7 +14,7 @@ struct ActorAttachmentSlot {
     u8 unknown0[0x24];
     u32 unknown24;
     u8 unknown28[9];
-    u8 flags31, flags32;
+    u8 followMode, flags32;
     u8 unknown33[3];
     u8 status[3], secondaryStatus[3];
     u8 unknown3C;

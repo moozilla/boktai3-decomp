@@ -84,7 +84,7 @@ ActorAttachment_CreateMeterPartsSlot(u8 frame, struct ContactPosition *anchor, v
     slot->frame = frame;
     slot->action = action;
     slot->value = value;
-    slot->flags31 = 1;
+    slot->followMode = 1;
     slot->kind = 3;
     slot->unknown34 = 0;
     slot->update = update;
@@ -101,7 +101,7 @@ ActorAttachment_CreateMeterPartsSlot(u8 frame, struct ContactPosition *anchor, v
     slot->resourceKind = 3;
     slot->anchor = anchor;
     slot->partMask = 0;
-    slot->active48 = 0;
+    slot->spriteLinked = 0;
     slot->source = source;
     slot->followActor = follow;
     for (partIndex = 0; partIndex < partCount; partIndex++) {

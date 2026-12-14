@@ -91,13 +91,13 @@ ActorAttachment_CreateValueSpriteSlot(u8 frame, struct ContactPosition *anchor, 
     if (!slot)
         return NULL;
     slot->frame = frame;
-    slot->flags31 = 1;
+    slot->followMode = 1;
     slot->position.y = y;
     slot->action = action;
     slot->position.z = z;
     slot->position.pad = z;
     slot->thresholds[0] = Div(count, 5);
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     slot->followActor = follow;
     slot->value = value;
     found = FALSE;
@@ -116,7 +116,7 @@ ActorAttachment_CreateValueSpriteSlot(u8 frame, struct ContactPosition *anchor, 
     slot->anchor = anchor;
     slot->source = source;
     ActorAttachment_SetupSprite(manager, slot, anchor);
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     if (!(gEngineFlags & 0x100) && emitBurst == 1) {
         Mod(ParticleRandom_ReadDirectSample((const u16 *)RANDOM_TABLE_ADDR), 3);
         for (i = 0; i < 3; i++) {

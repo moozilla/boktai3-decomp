@@ -66,7 +66,7 @@ void ActorAttachment_TickDetachedParts(struct ActorAttachmentSlotView *slot)
         }
         if (complete > 2) {
             s32 id;
-            slot->flags31 = 0;
+            slot->followMode = 0;
             id = slot->slotId;
             manager->occupiedMask &= ~(1 << id);
             slot->update = NULL;

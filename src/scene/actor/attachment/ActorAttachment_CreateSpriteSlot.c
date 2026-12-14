@@ -40,7 +40,7 @@ ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void 
         return NULL;
     slot->followActor = follow;
     slot->frame = frame;
-    slot->flags31 = 1;
+    slot->followMode = 1;
     slot->kind = 0;
     slot->action = action;
     slot->unknown34 = 0;
@@ -54,7 +54,7 @@ ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void 
         slot->resourceKind = 6;
     else
         slot->resourceKind = 0;
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     slot->anchor = anchor;
     slot->source = source;
     zOffset = 0;
@@ -96,6 +96,6 @@ ActorAttachment_CreateSpriteSlot(u8 frame, struct ContactPosition *anchor, void 
     Anim_SetSequence(&slot->sequences[0], sequence, slot->frame, 0, 0);
     sprite = &slot->sprite;
     sprite->position = *anchor;
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     return slot;
 }

@@ -24,7 +24,7 @@ u8 ActorAttachment_TickRemoval(void *owner, void *slotInput)
             }
             slot->unknown24 = 0;
             slot->unknown4C = 0;
-            slot->flags31 = 0;
+            slot->followMode = 0;
             sprite->flags |= 1;
             id = slot->slotId;
             ((struct ActorAttachmentOwner *)owner)->occupiedSlots &= ~(1 << id);

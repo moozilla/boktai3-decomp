@@ -40,12 +40,12 @@ ActorAttachment_CreateAlternateSpriteSlot(struct ContactPosition *anchor, void *
     if (!slot)
         return NULL;
     slot->frame = 6;
-    slot->flags31 = 1;
+    slot->followMode = 1;
     slot->position.y = y;
     slot->action = action;
     slot->position.z = z;
     slot->position.pad = z;
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     slot->unknown34 = 0;
     slot->update = update;
     slot->resourceKind = 5;
@@ -92,6 +92,6 @@ ActorAttachment_CreateAlternateSpriteSlot(struct ContactPosition *anchor, void *
     Anim_SetSequence(&slot->sequences[0], sequence, slot->frame, 0, 0);
     sprite = &slot->sprite;
     sprite->position = *anchor;
-    slot->active48 = 1;
+    slot->spriteLinked = 1;
     return slot;
 }

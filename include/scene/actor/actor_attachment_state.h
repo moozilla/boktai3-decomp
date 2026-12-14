@@ -32,14 +32,17 @@ struct ActorAttachmentSlotView {
     struct ContactPosition offset;
     void *update;
     struct ContactPosition position; /* pad at 2E is the observed projected Y. */
-    u8 frame, flags31, flags, action;
+    u8 frame;
+    u8 followMode; /* 1: ActorAttachment_UpdateFollowingOffset tracks followActor each frame; 0: none */
+    u8 flags, action;
     u16 unknown34; /* Signed vertical accumulator in full-sprite updates. */
     u8 status[3], phase[3];
     u8 partMask;
     s8 slotId;
     u8 kind, resourceKind;
     s16 timer, thresholds[3];
-    u8 active48, unknown49[3];
+    u8 spriteLinked; /* sprite is in the display list (Sprite_Remove on release) */
+    u8 unknown49[3];
     s16 *value;
     s32 counters[3];
     void *source;
