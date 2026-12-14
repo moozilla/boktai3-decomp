@@ -7,6 +7,6 @@ void Ratatosk_BeginInterruptState(struct Ratatosk *p)
     p->savedTime = p->callbackFrame;
     p->savedState = p->actionPhase;
     p->savedSequence = p->sequence;
-    Ratatosk_EnterPhase(p, 8);
+    Ratatosk_EnterPhase(p, RATATOSK_ATTACK_SUN_ORB_RELOCATION);
     Sound_StopSong(0x570);
 }

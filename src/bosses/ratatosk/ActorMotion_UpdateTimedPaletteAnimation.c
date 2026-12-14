@@ -23,13 +23,13 @@ void ActorMotion_UpdateTimedPaletteAnimation(struct Ratatosk *p, s32 frame)
     p->actionFinished = 1;
     PaletteEffect_RefreshPalette(q);
 updateFlags:
-    if (p->actionPhase == 4) {
+    if (p->actionPhase == RATATOSK_ATTACK_SHADOW_PUPPETEER) {
         Player_ClearScriptToggle();
         Ratatosk_SetFlags(p, 8);
         p->flags |= 16;
     }
     Ratatosk_SetFlags(p, 0x100000);
-    if (p->actionPhase != 4)
+    if (p->actionPhase != RATATOSK_ATTACK_SHADOW_PUPPETEER)
         p->flags |= 64;
     Ratatosk_SetFlags(p, 0x1000000);
     Callback_InvokeActor(p, p->actionTryUpdate);

@@ -1,4 +1,4 @@
-// Probe (play27): Ratatosk's orbit attack (attack phase 5, Ratatosk_UpdatePlayerOrbitAttack) with
+// Probe (play27): Ratatosk's orbit attack (attack phase 5, Ratatosk_UpdatePuppeteer) with
 // Django caught. Bank 0065 (5965, story 170): the first-volley segment, then no attack. When a
 // volley shot hits him (hitTimer +0xe74 > 0), the orbit pulls him to the midpoint in tether mode
 // 0x19; turning the D-pad advances his facing-change counter (Player +0x4f4), and once it has

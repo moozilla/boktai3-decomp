@@ -15,7 +15,7 @@ void Ratatosk_UpdateAnimatedPosition(struct Ratatosk *p)
 {
     struct Ratatosk *actor = p;
     struct SceneActorBody *body = &p->body;
-    p->actionAnimation = 0;
+    p->actionAnimation = RATATOSK_MOVE_NONE;
     Ratatosk_DispatchSceneCommands(p);
     Obj_StepPosition(body);
     if (Mod(p->callbackFrame, 30) == 0) {

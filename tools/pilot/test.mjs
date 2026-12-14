@@ -536,7 +536,7 @@ test('Ratatosk exposes both openings through the first health threshold', {
       assert.equal(boss().maxLife, 4040);
       assert.equal(boss().life, 3296);
       assert.equal(boss().phase, 2);
-      assert.equal(boss().tell, 'Ratatosk_UpdateDirectionalTrigger');
+      assert.equal(boss().tell, 'Ratatosk_UpdateRelocate');
       assert.equal(p.summary().connected, 6);
       assert.equal(p.summary().attackAreaFrames, 0);
       assert.equal(p.life, 372);

@@ -1984,7 +1984,7 @@
    "blob": "c2438146010f084c123de1aae06e5f3f334b6741",
    "content": "5172ee350b226b29f4cf8896c12993f05b555a2dd6bdc2abafa314c2edff6168",
    "notShown": [
-    "Ratatosk_UpdateTimedState16"
+    "Ratatosk_UpdateFlinch"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -1992,7 +1992,7 @@
   "pilot-ratatosk-dark-fang-reaction": {
    "blob": "664e2389ea90b078333558e800476a6f24c9cdc6",
    "content": "887ce94f80a93a992159c428e36fe3d73739008da2dd1d579f3935293af51747",
-   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,316 agreed. Bank 0065 on the unchanged battery: the first volley, transformWhenSafe, Dark Fang via lookaheadFight until three bites put Ratatosk in inactive state 2. Damage 0. Policy drain 3 / +129 under row 23 (b): the take has 1 drain gain (+38, life capped at 410) against 3 connected Dark Fang strikes; no other class. 9 strikes, 9 connected. Partial: pass, ROM match, 1,316 agreed; 1 newly agreed. Stub: Ratatosk_UpdateTimedState16 shown (outcome:animation@2055, 492 hits).",
+   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,316 agreed. Bank 0065 on the unchanged battery: the first volley, transformWhenSafe, Dark Fang via lookaheadFight until three bites put Ratatosk in inactive state 2. Damage 0. Policy drain 3 / +129 under row 23 (b): the take has 1 drain gain (+38, life capped at 410) against 3 connected Dark Fang strikes; no other class. 9 strikes, 9 connected. Partial: pass, ROM match, 1,316 agreed; 1 newly agreed. Stub: Ratatosk_UpdateFlinch shown (outcome:animation@2055, 492 hits).",
    "verdict": "pass"
   },
   "pilot-ratatosk-first-volley": {
@@ -3900,26 +3900,26 @@
     "Ratatosk_FireTrackingShot",
     "Ratatosk_PlayAttachmentEffect",
     "Ratatosk_UpdateDecayingShake",
-    "Ratatosk_UpdateTriggerState35",
-    "SceneActor_BeginConditionalAnimation8",
-    "SceneActor_UpdateAnimation15Cycle",
-    "SceneActor_UpdateAnimation7Timer",
-    "SceneActor_UpdateAnimationDTimer",
-    "SceneActor_UpdateState13Then29Command",
-    "SceneActor_UpdateState15Command",
-    "SceneActor_UpdateState26Command",
-    "SceneActor_UpdateState27Command",
-    "SceneActor_UpdateState28AndReturnCommand",
-    "SceneActor_UpdateState2Command",
-    "SceneActor_UpdateState30AndRestartCommand",
-    "SceneActor_UpdateState32Command",
-    "SceneActor_UpdateState33Command",
-    "SceneActor_UpdateState34Command",
-    "SceneActor_UpdateState3Command",
+    "Ratatosk_CommandWhipSpin",
+    "Ratatosk_MoveRaiseRing",
+    "Ratatosk_MoveTwirl",
+    "Ratatosk_MoveLash",
+    "Ratatosk_MoveChakramPoseShort",
+    "Ratatosk_CommandVanishThenStand",
+    "Ratatosk_CommandDefeat",
+    "Ratatosk_CommandLash",
+    "Ratatosk_CommandRaiseRing",
+    "Ratatosk_CommandTwirlThenIdle",
+    "Ratatosk_CommandIdleEightWay",
+    "Ratatosk_CommandFadeShakeThenIdle",
+    "Ratatosk_CommandChakramPose",
+    "Ratatosk_CommandHurtPose",
+    "Ratatosk_CommandChakramPoseShort",
+    "Ratatosk_CommandStretch",
     "SceneActors_FireTrackingProjectileSpread",
-    "SceneActors_UpdateOrbitingParticleAnimation",
-    "SceneActors_UpdateTimedAnimationReset",
-    "SceneActors_UpdateTimedDirectionalAnimation"
+    "Ratatosk_MoveWhipSpinCutscene",
+    "Ratatosk_MoveHurtPose",
+    "Ratatosk_MoveChakramPose"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

@@ -9500,9 +9500,9 @@ addr,name,mode,confidence,source,notes
 081F34F0,Ratatosk_GetSelectedTargetIndex,thumb,low,src-alias,Returns the signed target index at offset 0xE4E used by target interaction logic
 081F3508,Ratatosk_UpdateDirectionalAnimation,thumb,low,src-alias,
 081F3618,Ratatosk_UpdateEightDirectionAnimation,thumb,low,src-alias,
-081F3720,SceneActorAnimation_UpdateSwoopMotion,thumb,low,src-alias,
-081F3960,SceneActorAnimation_UpdateSwoopApproach,thumb,low,src-alias,
-081F3AE4,SceneActorAnimation_UpdateDiveApproach,thumb,low,src-alias,
+081F3720,Ratatosk_MoveStretch,thumb,low,src-alias,
+081F3960,Ratatosk_MoveDash,thumb,low,src-alias,
+081F3AE4,Ratatosk_MoveDashFourWay,thumb,low,src-alias,
 081F3C68,Ratatosk_UpdateRadialSummonAttack,thumb,low,src-alias,
 081F4184,Ratatosk_UpdateTimedAttack,thumb,low,src-alias,
 081F423C,ActorMotion_UpdateTimedPaletteAnimation,thumb,low,src-alias,
@@ -9520,19 +9520,19 @@ addr,name,mode,confidence,source,notes
 081F56F0,Ratatosk_UpdateLongTimedPose,thumb,low,src-alias,
 081F5748,Ratatosk_UpdateTimedPose,thumb,low,src-alias,
 081F57DC,Ratatosk_UpdateTimedPoseVariant,thumb,low,src-alias,
-081F5870,SceneActor_BeginTimedAnimation,thumb,low,src-alias,
+081F5870,Ratatosk_MoveStandTranslucent,thumb,low,src-alias,
 081F5910,Ratatosk_UpdateReactionAnimation,thumb,low,src-alias,
-081F5A64,SceneActor_UpdateAnimation33Timer,thumb,low,src-alias,
-081F5AE4,SceneActor_UpdateAnimation7Timer,thumb,low,src-alias,
-081F5B74,SceneActor_BeginConditionalAnimation8,thumb,low,src-alias,
-081F5CAC,SceneActor_UpdateAnimation15Cycle,thumb,low,src-alias,
-081F5D6C,SceneActor_UpdateAnimation0Timer,thumb,low,src-alias,
+081F5A64,Ratatosk_MoveGestureShort,thumb,low,src-alias,
+081F5AE4,Ratatosk_MoveLash,thumb,low,src-alias,
+081F5B74,Ratatosk_MoveRaiseRing,thumb,low,src-alias,
+081F5CAC,Ratatosk_MoveTwirl,thumb,low,src-alias,
+081F5D6C,Ratatosk_MoveStand,thumb,low,src-alias,
 081F5E60,Ratatosk_UpdateDecayingShake,thumb,low,src-alias,
-081F5F28,SceneActors_UpdateSpawnShake,thumb,low,src-alias,
-081F5FEC,SceneActors_UpdateTimedDirectionalAnimation,thumb,low,src-alias,
-081F6078,SceneActors_UpdateTimedAnimationReset,thumb,low,src-alias,
-081F612C,SceneActor_UpdateAnimationDTimer,thumb,low,src-alias,
-081F61A0,SceneActors_UpdateOrbitingParticleAnimation,thumb,low,src-alias,
+081F5F28,Ratatosk_MoveShake,thumb,low,src-alias,
+081F5FEC,Ratatosk_MoveChakramPose,thumb,low,src-alias,
+081F6078,Ratatosk_MoveHurtPose,thumb,low,src-alias,
+081F612C,Ratatosk_MoveChakramPoseShort,thumb,low,src-alias,
+081F61A0,Ratatosk_MoveWhipSpinCutscene,thumb,low,src-alias,
 081F62A8,Ratatosk_UpdateTurnToSavedAngle,thumb,low,src-alias,
 081F63C4,Ratatosk_RunStateCallback,thumb,low,src-alias,Delegates Ratatosk state execution to SceneActors_RunStateCallback
 081F63D0,Ratatosk_InitRequestedState,thumb,low,src-alias,Validates the requested state and installs its table callback while resetting state entry fields
@@ -9541,50 +9541,50 @@ addr,name,mode,confidence,source,notes
 081F6894,Ratatosk_FireTrackingShot,thumb,low,src-alias,
 081F6A14,Ratatosk_PlayAttachmentEffect,thumb,low,src-alias,
 081F6B90,Ratatosk_DispatchSceneCommands,thumb,low,src-alias,
-081F71D8,SceneActor_UpdateState29Command,thumb,low,src-alias,Tentative actor command callback; requests state 29 on entry and consumes the pending trigger
-081F721C,SceneActor_UpdateState1Command,thumb,low,src-alias,Tentative actor command callback; requests state 1 on entry and advances the command timer
-081F7260,SceneActor_UpdateState2Command,thumb,low,src-alias,Tentative actor command callback; requests state 2 on entry and consumes the pending trigger
-081F72A4,SceneActor_UpdateState3Command,thumb,low,src-alias,Tentative actor command callback; requests state 3 on entry and consumes the pending trigger
-081F72E8,SceneActor_UpdateDirectionalTrigger,thumb,low,src-alias,
-081F7390,SceneActor_UpdateState18Command,thumb,low,src-alias,Tentative actor command callback; requests state 18 and waits for completion before consuming the trigger
-081F73E0,SceneActor_UpdateState15Command,thumb,low,src-alias,Tentative actor command callback; requests state 15 and advances its timer until completion
-081F7430,SceneActor_UpdateState21Command,thumb,low,src-alias,Tentative actor command callback; requests state 21 and consumes the trigger when complete
-081F7480,SceneActor_UpdateState26Command,thumb,low,src-alias,Tentative actor command callback; requests state 26 and waits for its completion flag
-081F74D0,SceneActor_UpdateState27Command,thumb,low,src-alias,Tentative actor command callback; requests state 27 on entry and immediately consumes the trigger
-081F7514,SceneActor_UpdateState28AndReturnCommand,thumb,low,src-alias,Tentative actor command callback; requests state 28 then returns to state 1 on completion
-081F756C,SceneActor_UpdateState24AndConditionalReturnCommand,thumb,low,src-alias,Tentative actor command callback; requests state 24 and returns to state 1 only when the far signed field is zero
-081F75D8,SceneActor_UpdateState22Command,thumb,low,src-alias,Tentative actor command callback; requests state 22 and waits for completion before consuming the trigger
-081F7628,SceneActor_UpdateState13Then29Command,thumb,low,src-alias,Tentative actor command callback; requests state 13 then switches to state 29 on completion
-081F7680,SceneActor_UpdateState14AndReturnCommand,thumb,low,src-alias,Tentative actor command callback; requests state 14 then returns to state 1 on completion
-081F76D8,SceneActor_UpdateState28Command,thumb,low,src-alias,Tentative actor command callback; requests state 28 and consumes the trigger on completion without requesting another state
-081F7728,SceneActor_UpdateState30AndRestartCommand,thumb,low,src-alias,Tentative actor command callback; requests state 30 then restarts command mode 2 with subcommand 1
-081F77A4,SceneActor_UpdateState31AndRestartCommand,thumb,low,src-alias,Tentative actor command callback; requests state 31 then restarts command mode 2 with subcommand 0
-081F7810,SceneActor_UpdateState32Command,thumb,low,src-alias,Tentative actor command callback; requests state 32 and advances its timer until completion
-081F7860,SceneActor_UpdateState33Command,thumb,low,src-alias,Tentative actor command callback; requests state 33 and consumes the trigger on completion
-081F78B0,SceneActor_UpdateState34Command,thumb,low,src-alias,Tentative actor command callback; requests state 34 and waits for completion without advancing the command timer
-081F78F4,Ratatosk_UpdateTriggerState35,thumb,low,src-alias,Selects state 0x23 on entry and consumes the pending trigger when signaled
-081F7938,Ratatosk_UpdateTriggerState36,thumb,low,src-alias,Selects state 0x24 on entry and consumes the pending trigger when signaled
+081F71D8,Ratatosk_CommandStand,thumb,low,src-alias,Tentative actor command callback; requests state 29 on entry and consumes the pending trigger
+081F721C,Ratatosk_CommandIdle,thumb,low,src-alias,Tentative actor command callback; requests state 1 on entry and advances the command timer
+081F7260,Ratatosk_CommandIdleEightWay,thumb,low,src-alias,Tentative actor command callback; requests state 2 on entry and consumes the pending trigger
+081F72A4,Ratatosk_CommandStretch,thumb,low,src-alias,Tentative actor command callback; requests state 3 on entry and consumes the pending trigger
+081F72E8,Ratatosk_CommandDash,thumb,low,src-alias,
+081F7390,Ratatosk_CommandKnockback,thumb,low,src-alias,Tentative actor command callback; requests state 18 and waits for completion before consuming the trigger
+081F73E0,Ratatosk_CommandDefeat,thumb,low,src-alias,Tentative actor command callback; requests state 15 and advances its timer until completion
+081F7430,Ratatosk_CommandPose,thumb,low,src-alias,Tentative actor command callback; requests state 21 and consumes the trigger when complete
+081F7480,Ratatosk_CommandLash,thumb,low,src-alias,Tentative actor command callback; requests state 26 and waits for its completion flag
+081F74D0,Ratatosk_CommandRaiseRing,thumb,low,src-alias,Tentative actor command callback; requests state 27 on entry and immediately consumes the trigger
+081F7514,Ratatosk_CommandTwirlThenIdle,thumb,low,src-alias,Tentative actor command callback; requests state 28 then returns to state 1 on completion
+081F756C,Ratatosk_CommandGesture,thumb,low,src-alias,Tentative actor command callback; requests state 24 and returns to state 1 only when the far signed field is zero
+081F75D8,Ratatosk_CommandPoseVariant,thumb,low,src-alias,Tentative actor command callback; requests state 22 and waits for completion before consuming the trigger
+081F7628,Ratatosk_CommandVanishThenStand,thumb,low,src-alias,Tentative actor command callback; requests state 13 then switches to state 29 on completion
+081F7680,Ratatosk_CommandAppearThenIdle,thumb,low,src-alias,Tentative actor command callback; requests state 14 then returns to state 1 on completion
+081F76D8,Ratatosk_CommandTwirl,thumb,low,src-alias,Tentative actor command callback; requests state 28 and consumes the trigger on completion without requesting another state
+081F7728,Ratatosk_CommandFadeShakeThenIdle,thumb,low,src-alias,Tentative actor command callback; requests state 30 then restarts command mode 2 with subcommand 1
+081F77A4,Ratatosk_CommandShakeThenStand,thumb,low,src-alias,Tentative actor command callback; requests state 31 then restarts command mode 2 with subcommand 0
+081F7810,Ratatosk_CommandChakramPose,thumb,low,src-alias,Tentative actor command callback; requests state 32 and advances its timer until completion
+081F7860,Ratatosk_CommandHurtPose,thumb,low,src-alias,Tentative actor command callback; requests state 33 and consumes the trigger on completion
+081F78B0,Ratatosk_CommandChakramPoseShort,thumb,low,src-alias,Tentative actor command callback; requests state 34 and waits for completion without advancing the command timer
+081F78F4,Ratatosk_CommandWhipSpin,thumb,low,src-alias,Selects state 0x23 on entry and consumes the pending trigger when signaled
+081F7938,Ratatosk_CommandTurn,thumb,low,src-alias,Selects state 0x24 on entry and consumes the pending trigger when signaled
 081F797C,Ratatosk_UpdateScriptedState,thumb,low,src-alias,Dispatches the substate through the scripted-mode table; mode interpretation tentative
 081F7998,Ratatosk_BeginInterruptState,thumb,low,src-alias,Saves current behavior fields and enters substate 8 while stopping sound 0x570; interruption interpretation tentative
 081F79F8,Ratatosk_ProcessDefeatState,thumb,low,src-alias,
-081F7AA4,AnimationActor_ProcessKeys,thumb,low,src-alias,
-081F7B74,PreviewActor_UpdateHeading,thumb,low,src-alias,
-081F7C08,Ratatosk_UpdateDirectionalTrigger,thumb,low,src-alias,
-081F7CAC,AnimationActor_UpdateProjectileSequence,thumb,low,src-alias,
-081F7DAC,Ratatosk_UpdateCloneAttack,thumb,low,src-alias,
-081F7FD0,Ratatosk_UpdatePlayerOrbitAttack,thumb,low,src-alias,
+081F7AA4,Ratatosk_UpdateDebugMoveViewer,thumb,low,src-alias,
+081F7B74,Ratatosk_UpdateFacePlayer,thumb,low,src-alias,
+081F7C08,Ratatosk_UpdateRelocate,thumb,low,src-alias,
+081F7CAC,Ratatosk_UpdateHomingRingAttack,thumb,low,src-alias,
+081F7DAC,Ratatosk_UpdateShadowPuppeteer,thumb,low,src-alias,
+081F7FD0,Ratatosk_UpdatePuppeteer,thumb,low,src-alias,
 081F84E4,Ratatosk_UpdateArenaCheckedSequence,thumb,low,src-alias,Consumes activation; selects an arena-checked animation sequence based on sun-orb manager status; and advances completion and timers.
 081F8600,Ratatosk_UpdateSunOrbPlacement,thumb,low,src-alias,
-081F88A0,AnimationActor_UpdateRepeatedAttack,thumb,low,src-alias,
+081F88A0,Ratatosk_UpdateChakramAttack,thumb,low,src-alias,
 081F8988,Ratatosk_UpdateSunOrbRelocation,thumb,low,src-alias,
-081F8C6C,SceneSong_EnterAndWait,thumb,low,src-alias,
+081F8C6C,Ratatosk_UpdateTaunt,thumb,low,src-alias,
 081F8CBC,Ratatosk_UpdateRetreatSequence,thumb,low,src-alias,
 081F8EA4,Ratatosk_UpdateRepeatedRetreat,thumb,low,src-alias,
-081F9144,Ratatosk_UpdateTimedState16,thumb,low,src-alias,Selects state 0x10 on entry and increments the state timer
-081F917C,Ratatosk_UpdateRestartState17,thumb,low,src-alias,Selects state 0x11 and restarts behavior mode and timer when signaled
-081F91D8,Ratatosk_UpdateFlagWaitState18,thumb,low,src-alias,Selects state 0x12 and restarts behavior when flag bit zero clears; otherwise advances the timer
-081F9244,Ratatosk_UpdateWaitTimer,thumb,low,src-alias,Consumes the entry flag and increments the state timer
-081F9268,SceneEffect_EnterAndRestart,thumb,low,src-alias,
+081F9144,Ratatosk_UpdateFlinch,thumb,low,src-alias,Selects state 0x10 on entry and increments the state timer
+081F917C,Ratatosk_UpdateFlinchRecovery,thumb,low,src-alias,Selects state 0x11 and restarts behavior mode and timer when signaled
+081F91D8,Ratatosk_UpdateHeldKnockback,thumb,low,src-alias,Selects state 0x12 and restarts behavior when flag bit zero clears; otherwise advances the timer
+081F9244,Ratatosk_UpdateInactiveWait,thumb,low,src-alias,Consumes the entry flag and increments the state timer
+081F9268,Ratatosk_UpdateStatusEffect,thumb,low,src-alias,
 081F92C8,Ratatosk_UpdateAttackSelection,thumb,low,src-alias,
 081F9B38,Ratatosk_UpdateInactiveState,thumb,low,src-alias,Dispatches the five-entry alternate substate table; inactive interpretation tentative
 081F9B54,Ratatosk_UpdateCombatMode,thumb,low,src-alias,Checks global suspension and defeat handling before dispatching combat behavior; combat interpretation tentative

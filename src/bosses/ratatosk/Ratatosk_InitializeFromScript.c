@@ -324,11 +324,11 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     self->flags |= 0x10;
 
     if (self->locked == 0) {
-        Ratatosk_StartAction(self, 0, 0, 1);
+        Ratatosk_StartAction(self, RATATOSK_MODE_COMBAT, 0, RATATOSK_ATTACK_FACE_PLAYER);
     } else if (introFlag == 0) {
-        Ratatosk_StartAction(self, 2, 0, 1);
+        Ratatosk_StartAction(self, RATATOSK_MODE_SCRIPTED, 0, RATATOSK_SCRIPTED_IDLE);
     } else {
-        Ratatosk_StartAction(self, 2, 0, 0);
+        Ratatosk_StartAction(self, RATATOSK_MODE_SCRIPTED, 0, RATATOSK_SCRIPTED_STAND);
     }
     actor->invulnerability = 0;
     actor->bodyAttack[0] = attack;
@@ -339,7 +339,7 @@ s32 Ratatosk_InitializeFromScript(struct Ratatosk *actor, u32 id)
     actor->projectileCount = 3;
     actor->cloneCount = 3;
     actor->duration = 64;
-    actor->savedState = 2;
+    actor->savedState = RATATOSK_ATTACK_RELOCATE;
     actor->duration = 128;
     gRandomIndex = (gRandomIndex + 1) & 0x3FF;
     actor->destination = *(Mod(((u16 *)RANDOM_TABLE_ADDR)[gRandomIndex], 9) + actor->points);

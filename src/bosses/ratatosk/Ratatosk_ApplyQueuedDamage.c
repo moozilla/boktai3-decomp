@@ -48,7 +48,7 @@ s32 Ratatosk_ApplyQueuedDamage(struct Ratatosk *p)
         p2->healthPhase = 2;
     if (oldPhase != p2->healthPhase) {
         p2->destination = *Ratatosk_GetRandomMovementPoint(p2);
-        p2->savedState = 2;
+        p2->savedState = RATATOSK_ATTACK_RELOCATE;
     }
     if (damage > 0) {
         if (Ratatosk_TestFlags(p, 16) || p2->interruptLock > 0) {

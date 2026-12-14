@@ -41,20 +41,20 @@ void Ratatosk_UpdateRetreatSequence(struct Ratatosk *p)
         }
         p->destination = best;
         p->duration = 16;
-        actor->actionAnimation = 4;
+        actor->actionAnimation = RATATOSK_MOVE_DASH;
         p->sequence = 0;
     }
     switch (p->sequence) {
         case 0:
             if (actor->actionFinished) {
                 p->interval = 30;
-                Ratatosk_SetAnimation(actor, 1);
+                Ratatosk_SetAnimation(actor, RATATOSK_MOVE_IDLE);
                 p->sequence = 1;
             }
             break;
         case 1:
             if (actor->actionFinished) {
-                Ratatosk_SetAnimation(actor, 7);
+                Ratatosk_SetAnimation(actor, RATATOSK_MOVE_WHIP);
                 p->sequence = 2;
             }
             break;
@@ -66,7 +66,7 @@ void Ratatosk_UpdateRetreatSequence(struct Ratatosk *p)
                     p->destination = *point;
                     p->duration = 64;
                 }
-                Ratatosk_SetAnimation(actor, 4);
+                Ratatosk_SetAnimation(actor, RATATOSK_MOVE_DASH);
                 p->sequence = 3;
             }
             break;

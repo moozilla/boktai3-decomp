@@ -120,11 +120,11 @@ export function enemies(g) {
       if (a.health <= 0 || (a.flags & 2)) continue;
       // sRatatoskAttackHandlers is a static table of Ratatosk_UpdateAttackSelection.c (no
       // symbol on the port): its entries by name, in source order.
-      const handlers = ['AnimationActor_ProcessKeys', 'PreviewActor_UpdateHeading',
-        'Ratatosk_UpdateDirectionalTrigger', 'AnimationActor_UpdateProjectileSequence',
-        'Ratatosk_UpdateCloneAttack', 'Ratatosk_UpdatePlayerOrbitAttack',
-        'Ratatosk_UpdateSunOrbPlacement', 'AnimationActor_UpdateRepeatedAttack',
-        'Ratatosk_UpdateSunOrbRelocation', 'SceneSong_EnterAndWait',
+      const handlers = ['Ratatosk_UpdateDebugMoveViewer', 'Ratatosk_UpdateFacePlayer',
+        'Ratatosk_UpdateRelocate', 'Ratatosk_UpdateHomingRingAttack',
+        'Ratatosk_UpdateShadowPuppeteer', 'Ratatosk_UpdatePuppeteer',
+        'Ratatosk_UpdateSunOrbPlacement', 'Ratatosk_UpdateChakramAttack',
+        'Ratatosk_UpdateSunOrbRelocation', 'Ratatosk_UpdateTaunt',
         'Ratatosk_UpdateRetreatSequence', 'Ratatosk_UpdateRepeatedRetreat'];
       const callback = a.actionState === 18 || a.actionPhase >= 17 ? a.actionCallback :
         handlers[a.actionPhase] ? g.addr(handlers[a.actionPhase]) : 0;

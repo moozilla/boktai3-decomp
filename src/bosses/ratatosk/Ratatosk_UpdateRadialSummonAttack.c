@@ -111,7 +111,7 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
     if (p->actionChanged) {
         p->actionChanged = 0;
         SceneActors_StartDirectionalAnimation(p, &p->animation, &p->animationResource, 7, 2, 3, 4);
-        if (p->actionPhase == 3)
+        if (p->actionPhase == RATATOSK_ATTACK_HOMING_RING)
             Sound_PlaySong(0x55a);
         else
             Sound_PlaySong(0x557);
@@ -119,7 +119,7 @@ void Ratatosk_UpdateRadialSummonAttack(struct Ratatosk *p, s32 tick)
     if (tick == 13)
         Sound_PlaySong(0x565);
     if (tick > 56) {
-        if (p->actionPhase == 3) {
+        if (p->actionPhase == RATATOSK_ATTACK_HOMING_RING) {
             u8 angle = randomA();
             u16 pattern = randomB();
             s32 i;

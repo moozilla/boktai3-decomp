@@ -1,52 +1,52 @@
 #include "global.h"
 #include "bosses/ratatosk/ratatosk.h"
-void SceneActor_UpdateState29Command(void *);
-void SceneActor_UpdateState1Command(void *);
-void SceneActor_UpdateState2Command(void *);
-void SceneActor_UpdateState3Command(void *);
-void SceneActor_UpdateDirectionalTrigger(struct Ratatosk *p);
-void SceneActor_UpdateState18Command(void *);
-void SceneActor_UpdateState15Command(void *);
-void SceneActor_UpdateState21Command(void *);
-void SceneActor_UpdateState26Command(void *);
-void SceneActor_UpdateState27Command(void *);
-void SceneActor_UpdateState28AndReturnCommand(void *);
-void SceneActor_UpdateState24AndConditionalReturnCommand(void *);
-void SceneActor_UpdateState22Command(void *);
-void SceneActor_UpdateState13Then29Command(void *);
-void SceneActor_UpdateState14AndReturnCommand(void *);
-void SceneActor_UpdateState28Command(void *);
-void SceneActor_UpdateState30AndRestartCommand(void *);
-void SceneActor_UpdateState31AndRestartCommand(void *);
-void SceneActor_UpdateState32Command(void *);
-void SceneActor_UpdateState33Command(void *);
-void SceneActor_UpdateState34Command(void *);
-void Ratatosk_UpdateTriggerState35(void *);
-void Ratatosk_UpdateTriggerState36(void *);
+void Ratatosk_CommandStand(void *);
+void Ratatosk_CommandIdle(void *);
+void Ratatosk_CommandIdleEightWay(void *);
+void Ratatosk_CommandStretch(void *);
+void Ratatosk_CommandDash(struct Ratatosk *p);
+void Ratatosk_CommandKnockback(void *);
+void Ratatosk_CommandDefeat(void *);
+void Ratatosk_CommandPose(void *);
+void Ratatosk_CommandLash(void *);
+void Ratatosk_CommandRaiseRing(void *);
+void Ratatosk_CommandTwirlThenIdle(void *);
+void Ratatosk_CommandGesture(void *);
+void Ratatosk_CommandPoseVariant(void *);
+void Ratatosk_CommandVanishThenStand(void *);
+void Ratatosk_CommandAppearThenIdle(void *);
+void Ratatosk_CommandTwirl(void *);
+void Ratatosk_CommandFadeShakeThenIdle(void *);
+void Ratatosk_CommandShakeThenStand(void *);
+void Ratatosk_CommandChakramPose(void *);
+void Ratatosk_CommandHurtPose(void *);
+void Ratatosk_CommandChakramPoseShort(void *);
+void Ratatosk_CommandWhipSpin(void *);
+void Ratatosk_CommandTurn(void *);
 static void *sRatatoskScriptedStateHandlers[] = {
-    SceneActor_UpdateState29Command,
-    SceneActor_UpdateState1Command,
-    SceneActor_UpdateState2Command,
-    SceneActor_UpdateState3Command,
-    SceneActor_UpdateDirectionalTrigger,
-    SceneActor_UpdateState18Command,
-    SceneActor_UpdateState15Command,
-    SceneActor_UpdateState21Command,
-    SceneActor_UpdateState26Command,
-    SceneActor_UpdateState27Command,
-    SceneActor_UpdateState28AndReturnCommand,
-    SceneActor_UpdateState24AndConditionalReturnCommand,
-    SceneActor_UpdateState22Command,
-    SceneActor_UpdateState13Then29Command,
-    SceneActor_UpdateState14AndReturnCommand,
-    SceneActor_UpdateState28Command,
-    SceneActor_UpdateState30AndRestartCommand,
-    SceneActor_UpdateState31AndRestartCommand,
-    SceneActor_UpdateState32Command,
-    SceneActor_UpdateState33Command,
-    SceneActor_UpdateState34Command,
-    Ratatosk_UpdateTriggerState35,
-    Ratatosk_UpdateTriggerState36,
+    Ratatosk_CommandStand,
+    Ratatosk_CommandIdle,
+    Ratatosk_CommandIdleEightWay,
+    Ratatosk_CommandStretch,
+    Ratatosk_CommandDash,
+    Ratatosk_CommandKnockback,
+    Ratatosk_CommandDefeat,
+    Ratatosk_CommandPose,
+    Ratatosk_CommandLash,
+    Ratatosk_CommandRaiseRing,
+    Ratatosk_CommandTwirlThenIdle,
+    Ratatosk_CommandGesture,
+    Ratatosk_CommandPoseVariant,
+    Ratatosk_CommandVanishThenStand,
+    Ratatosk_CommandAppearThenIdle,
+    Ratatosk_CommandTwirl,
+    Ratatosk_CommandFadeShakeThenIdle,
+    Ratatosk_CommandShakeThenStand,
+    Ratatosk_CommandChakramPose,
+    Ratatosk_CommandHurtPose,
+    Ratatosk_CommandChakramPoseShort,
+    Ratatosk_CommandWhipSpin,
+    Ratatosk_CommandTurn,
 };
 void Ratatosk_UpdateScriptedState(struct Ratatosk *p)
 {

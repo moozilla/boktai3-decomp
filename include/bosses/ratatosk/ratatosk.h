@@ -220,6 +220,113 @@ struct Ratatosk {
 
 typedef char RatatoskSizeCheck[sizeof(struct Ratatosk) == 0xF30 ? 1 : -1];
 
+/* actionMode: which table Ratatosk_UpdateBehavior runs. */
+enum RatatoskMode {
+    RATATOSK_MODE_COMBAT, /* Ratatosk_UpdateCombatMode: attack selection, enum RatatoskAttack */
+    RATATOSK_MODE_INACTIVE, /* Ratatosk_UpdateInactiveMode: held, flinching, enum RatatoskInactivePhase */
+    RATATOSK_MODE_SCRIPTED, /* Ratatosk_UpdateScriptedMode: scene commands, enum RatatoskScriptedPhase */
+};
+
+/* actionPhase in combat mode: the attack handlers of Ratatosk_UpdateAttackSelection. The names of
+ * attacks 4, 5 and 7 are the in-game hint text's (script 979: "Shadow Puppeteer", "Puppeteer",
+ * "Chakram"). */
+enum RatatoskAttack {
+    RATATOSK_ATTACK_DEBUG_VIEWER,       /* R cycles the moves, L dashes; never selected in play */
+    RATATOSK_ATTACK_FACE_PLAYER,        /* stand facing the player for one idle loop */
+    RATATOSK_ATTACK_RELOCATE,           /* stretch up, dash to `destination` */
+    RATATOSK_ATTACK_HOMING_RING,        /* lash: a ring of homing projectiles around the player */
+    RATATOSK_ATTACK_SHADOW_PUPPETEER,   /* player clones around the player, Ratatosk hides */
+    RATATOSK_ATTACK_PUPPETEER,          /* pull the player in, then the whip */
+    RATATOSK_ATTACK_SUN_ORB,            /* raise a sun orb at the point nearest the player */
+    RATATOSK_ATTACK_CHAKRAM,            /* dash away, throw the chakram three times */
+    RATATOSK_ATTACK_SUN_ORB_RELOCATION, /* move the sun orb */
+    RATATOSK_ATTACK_TAUNT,              /* whip spin (flag 0x200000) */
+    RATATOSK_ATTACK_RETREAT,            /* jump beside the player, whip, flee (flag 0x400000) */
+    RATATOSK_ATTACK_REPEATED_RETREAT,   /* the retreat, repeated */
+};
+
+/* actionPhase in inactive mode (Ratatosk_UpdateInactiveState). */
+enum RatatoskInactivePhase {
+    RATATOSK_INACTIVE_HELD,            /* knocked back while flag 1 stays set */
+    RATATOSK_INACTIVE_WAIT,            /* nothing; count frames */
+    RATATOSK_INACTIVE_FLINCH,          /* the flinch move */
+    RATATOSK_INACTIVE_FLINCH_RECOVERY, /* recover, then back to combat */
+    RATATOSK_INACTIVE_EFFECT,          /* a 120-frame status effect, then back to combat */
+};
+
+/* actionPhase in scripted mode (Ratatosk_UpdateScriptedState): each plays one move and
+ * acknowledges the scene command that chose it (Ratatosk_DispatchSceneCommands maps the
+ * command kinds onto these). */
+enum RatatoskScriptedPhase {
+    RATATOSK_SCRIPTED_STAND,
+    RATATOSK_SCRIPTED_IDLE,
+    RATATOSK_SCRIPTED_IDLE_EIGHT_WAY,
+    RATATOSK_SCRIPTED_STRETCH,
+    RATATOSK_SCRIPTED_DASH,
+    RATATOSK_SCRIPTED_KNOCKBACK,
+    RATATOSK_SCRIPTED_DEFEAT,
+    RATATOSK_SCRIPTED_POSE,
+    RATATOSK_SCRIPTED_LASH,
+    RATATOSK_SCRIPTED_RAISE_RING,
+    RATATOSK_SCRIPTED_TWIRL_THEN_IDLE,
+    RATATOSK_SCRIPTED_GESTURE,
+    RATATOSK_SCRIPTED_POSE_VARIANT,
+    RATATOSK_SCRIPTED_VANISH_THEN_STAND,
+    RATATOSK_SCRIPTED_APPEAR_THEN_IDLE,
+    RATATOSK_SCRIPTED_TWIRL,
+    RATATOSK_SCRIPTED_FADE_SHAKE_THEN_IDLE,
+    RATATOSK_SCRIPTED_SHAKE_THEN_STAND,
+    RATATOSK_SCRIPTED_CHAKRAM_POSE,
+    RATATOSK_SCRIPTED_HURT_POSE,
+    RATATOSK_SCRIPTED_CHAKRAM_POSE_SHORT,
+    RATATOSK_SCRIPTED_WHIP_SPIN,
+    RATATOSK_SCRIPTED_TURN,
+};
+
+/* actionAnimation / actionState: the moves of sRatatoskReactionHandlers
+ * (Ratatosk_InitRequestedState). A move picks the sprite sequence of resource FB81 and runs
+ * until it sets actionFinished. Names come from what each handler does and from the sequence
+ * it shows (build a contact sheet with tools/assets/sprites.py). */
+enum RatatoskMove {
+    RATATOSK_MOVE_NONE,
+    RATATOSK_MOVE_IDLE,             /* sequence 0, four-way */
+    RATATOSK_MOVE_IDLE_EIGHT_WAY,   /* sequence 2 */
+    RATATOSK_MOVE_STRETCH,          /* toggle scaleMode: grow tall or shrink back */
+    RATATOSK_MOVE_DASH,             /* to `destination` in `duration` frames, afterimages */
+    RATATOSK_MOVE_DASH_FOUR_WAY,    /* the same with sequence 20 */
+    RATATOSK_MOVE_SUMMON_LASH,      /* sequence 7: homing ring or clones at frame 57 */
+    RATATOSK_MOVE_WHIP,             /* sequence 9: the Dark Whip */
+    RATATOSK_MOVE_RAISE_RING_FLASH, /* sequence 8 with a palette flash */
+    RATATOSK_MOVE_VOLLEY,           /* sequences 17-20: thrown orbs */
+    RATATOSK_MOVE_CHAKRAM,          /* sequence 13: a homing chakram throw */
+    RATATOSK_MOVE_SUN_ORB_SUMMON,   /* sequence 15 */
+    RATATOSK_MOVE_SUN_ORB_RAISE,    /* sequence 16 */
+    RATATOSK_MOVE_VANISH,
+    RATATOSK_MOVE_APPEAR,
+    RATATOSK_MOVE_DEFEAT,
+    RATATOSK_MOVE_FLINCH, /* sequence 29 */
+    RATATOSK_MOVE_FLINCH_RECOVERY,
+    RATATOSK_MOVE_KNOCKBACK,
+    RATATOSK_MOVE_WHIP_SPIN,    /* sequence 31 with particles */
+    RATATOSK_MOVE_GESTURE_LONG, /* sequence 33, 120 frames */
+    RATATOSK_MOVE_POSE,         /* sequence 32, 60 frames */
+    RATATOSK_MOVE_POSE_VARIANT,
+    RATATOSK_MOVE_STAND_TRANSLUCENT, /* sequence 32, flag 0x40000 */
+    RATATOSK_MOVE_GESTURE,           /* sequences 33-35 by stateParameter */
+    RATATOSK_MOVE_GESTURE_SHORT,     /* sequence 33, 16 frames */
+    RATATOSK_MOVE_LASH,              /* sequence 7 without the summon */
+    RATATOSK_MOVE_RAISE_RING,        /* sequence 8 */
+    RATATOSK_MOVE_TWIRL,             /* sequences 15 and 16 */
+    RATATOSK_MOVE_STAND,             /* sequence 0 */
+    RATATOSK_MOVE_FADE_SHAKE,
+    RATATOSK_MOVE_SHAKE,
+    RATATOSK_MOVE_CHAKRAM_POSE,       /* sequence 13 */
+    RATATOSK_MOVE_HURT_POSE,          /* sequences 26 and 17 */
+    RATATOSK_MOVE_CHAKRAM_POSE_SHORT, /* sequence 13 */
+    RATATOSK_MOVE_WHIP_SPIN_CUTSCENE, /* sequence 31 */
+    RATATOSK_MOVE_TURN,               /* turn to savedAngle */
+};
+
 /* The StateActor recovery-pipeline operations (include/bosses/state_actor_action_entry.h) on
  * this type. */
 static inline u8 Ratatosk_ConsumeActionEntry(struct Ratatosk *actor)
