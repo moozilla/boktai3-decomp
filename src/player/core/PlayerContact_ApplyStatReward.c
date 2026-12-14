@@ -13,7 +13,7 @@ void PlayerContact_ApplyStatReward(struct ContactCollider *a, struct ContactColl
                                    struct Player *p)
 {
     s32 value, gain;
-    if (p->kind != 1)
+    if (p->kind != PLAYER_KIND_CONTROLLED)
         return;
     if (ContactCollider_TestFlags(a, 0x200)) {
         if (!(b->responseFlags & 1))

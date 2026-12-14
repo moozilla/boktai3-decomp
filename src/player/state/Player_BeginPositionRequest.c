@@ -11,7 +11,7 @@ s32 Player_BeginPositionRequest(struct Player *p, struct ContactPosition *positi
                                 s32 parameter, s32 immediate, s32 request, u32 option)
 {
     s32 result;
-    if (p->kind != 1 || Player_ReadStatusBits(&p->statusFlags, 0x40000))
+    if (p->kind != PLAYER_KIND_CONTROLLED || Player_ReadStatusBits(&p->statusFlags, 0x40000))
         return -1;
     if (p->state != 0x18)
         PlayerAction_BeginMode24(p);

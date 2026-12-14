@@ -17,7 +17,7 @@ below (it takes minutes).
 | | clean | minor | hard |
 |---|---|---|---|
 | before (origin/main c7db, `readability.py src/player`) | 427 | 268 | 79 |
-| after (this branch) | 449 | 258 | 67 |
+| after (this branch) | 475 | 232 | 67 |
 
 `concessions.py --summary`: 3 errors, 5,006 warnings before (origin/main c7db, measured in an
 export of that tree) and after; `src/player include/player`: 0 errors, 194 warnings before and
@@ -68,6 +68,10 @@ warnings that the one vector type and the embedded body removed).
 11. **`Player_BeginDefeat`** (was `Player_EnterKindFour`), **`Player_ApplyFrameDamage`** (was
     `PlayerContact_ApplyTerrainDamage`), **`Player_EnterState`** (was `ActorSequence_Begin`) with
     `stateEntered` (was `unk45C`). Defeat and the Judgment revival measured.
+12. **`enum PlayerKind`** (1 controlled, 2 scripted, 4 defeated; all three measured) in 34
+    files; **`Player_BeginScriptedControl`** (was `Player_EnterKindTwo`, 53 callers) and its
+    `scripted*` members (were `kindTwo*`). The port-coverage recipes and observer follow the
+    `state`/`statePhase` and `scripted*` renames (`judged.py --check` passes).
 
 ## Measurements (all with `tools/emu/harness`, scripts in my build dir, not committed)
 

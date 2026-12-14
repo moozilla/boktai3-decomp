@@ -25,7 +25,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
         if (p->actionMode != PLAYER_MODE_SOL_TRANCE) {
-            if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == 2)
+            if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == PLAYER_KIND_SCRIPTED)
                 p->tranceTime = 4000;
             p->auxiliarySprite[0].sprite.position.y = 450 + (u16)gGameState->positionY;
             p->auxiliarySprite[0].sprite.position.pad = 1;
@@ -37,14 +37,14 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             p->unk432[0] = 0;
             p->unk432[1] = 1;
         }
-        if (p->tranceCharge > 999 && !(gEngineFlags & 0x1000) && p->kind != 2) {
+        if (p->tranceCharge > 999 && !(gEngineFlags & 0x1000) && p->kind != PLAYER_KIND_SCRIPTED) {
             p->actionEighteenParameter = 0x16E;
             p->actionEighteenDuration = 0;
             p->actionEighteenEnabled = 1;
         } else
             p->actionEighteenEnabled = 0;
         Sound_PlaySong(0x306);
-        if (p->tranceCharge <= 999 && !(gEngineFlags & 0x1000) && p->kind != 2)
+        if (p->tranceCharge <= 999 && !(gEngineFlags & 0x1000) && p->kind != PLAYER_KIND_SCRIPTED)
             p->auxiliarySprite[0].sprite.flags |= 1;
         else {
             p->auxiliarySprite[0].sprite.flags &= ~1;
@@ -92,7 +92,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             v.x = 0;
             v.y = 0;
             v.z = 15;
-            if (p->actionEighteenEnabled || p->kind == 2)
+            if (p->actionEighteenEnabled || p->kind == PLAYER_KIND_SCRIPTED)
                 ActorAttachment_Create(p, 0, &v, 50, 50, 1);
             else
                 ActorAttachment_Create(p, 0, &v, 50, 50, 0);
@@ -107,8 +107,8 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             }
             p->effectOffsetZ = 15;
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 8), 64, 1)) {
-                if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == 2 ||
-                    p->actionMode == PLAYER_MODE_SOL_TRANCE) {
+                if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) ||
+                    p->kind == PLAYER_KIND_SCRIPTED || p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                     if (p->actionMode != PLAYER_MODE_SOL_TRANCE) {
                         Sound_PlaySong(0x4F3);
                         Player_EmitQueuedEffects(p);
@@ -166,7 +166,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             } else {
                 if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                     Player_UpdateFacingSide(p);
-                    if (p->kind != 2) {
+                    if (p->kind != PLAYER_KIND_SCRIPTED) {
                         Player_EnterState(p, 0, 0);
                     } else {
                         p->modeChangePending = 1;
@@ -187,7 +187,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
             p->actionEighteenDuration = 0;
             if (++p->stateFrame > 29) {
                 Player_UpdateFacingSide(p);
-                if (p->kind != 2)
+                if (p->kind != PLAYER_KIND_SCRIPTED)
                     Player_EnterState(p, 0, 0);
                 else {
                     p->modeChangePending = 1;
@@ -199,7 +199,7 @@ void Player_UpdateAlternateFormCue(struct Player *p)
                     PlayerCue_EnterStandUpdate(p);
                     p->pendingAnimationTrigger = 1;
                 }
-                if (p->kindTwoState == 2)
+                if (p->scriptedCueResult == 2)
                     PlayerCue_AcknowledgePendingTrigger(p);
             }
             break;

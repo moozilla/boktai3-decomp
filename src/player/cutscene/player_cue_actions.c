@@ -35,7 +35,7 @@ void PlayerCue_EnterStandUpdate(struct Player *player)
 
 void ScriptActor_EnableCompletionScript(struct Player *player)
 {
-    player->kindTwoState = 1;
+    player->scriptedCueResult = 1;
 }
 
 void ScriptActor_CallCompletionScript(struct Player *player)
@@ -50,7 +50,7 @@ void ScriptActor_CallCompletionScript(struct Player *player)
 
 void PlayerCue_BeginAcknowledgement(struct Player *player)
 {
-    player->kindTwoState = 2;
+    player->scriptedCueResult = 2;
     player->cueAcknowledgementPending = 1;
 }
 
@@ -64,9 +64,9 @@ void PlayerCue_AcknowledgePendingTrigger(struct Player *player)
 
 void PlayerCue_CompleteAction(struct Player *player)
 {
-    if (player->kindTwoState == 1)
+    if (player->scriptedCueResult == 1)
         ScriptActor_CallCompletionScript(player);
-    else if (player->kindTwoState == 2)
+    else if (player->scriptedCueResult == 2)
         PlayerCue_AcknowledgePendingTrigger(player);
 }
 

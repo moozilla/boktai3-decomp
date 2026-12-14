@@ -16,9 +16,9 @@ void Player_UpdateChargeMotion(struct Player *p)
     if (Player_ConsumeStateEntry(p)) {
         Player_StopActionSounds(p);
         if (p->positionResetCounter) {
-            p->kindTwoAttachmentDescriptor = 3;
-            p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                p->kindTwoAttachment, &p->body, 3, 0, &p->positionResetTimer,
+            p->scriptedAttachmentDescriptor = 3;
+            p->scriptedAttachment = ActorAttachment_UpdateFromDescriptor(
+                p->scriptedAttachment, &p->body, 3, 0, &p->positionResetTimer,
                 (s16)p->positionResetTimer, 0x96, 0xE6);
             Player_SetPendingCallback(p, Player_OnChargeMotionExit);
         }
@@ -44,8 +44,8 @@ void Player_UpdateChargeMotion(struct Player *p)
             } else {
                 p->positionResetTimer = 0;
                 Player_SetActionPhase(p, 2);
-                p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                    p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 0x7F, 0, 0, 0,
+                p->scriptedAttachment = ActorAttachment_UpdateFromDescriptor(
+                    p->scriptedAttachment, &p->body, p->scriptedAttachmentDescriptor, 0x7F, 0, 0, 0,
                     0);
                 if (p->positionResetCounter == 1 && !(gEngineFlags & 0x1000))
                     Player_SetPositionResetDuration(p, 90);

@@ -7,7 +7,7 @@ void DamageNumberDisplay_Show(void *, int, int, void *, void *, int);
 
 void Player_RestoreHealthFromContact(struct Player *p, s32 amount)
 {
-    if (p->kind == 1) {
+    if (p->kind == PLAYER_KIND_CONTROLLED) {
         s32 heal = Div(amount * 5 * 4, 100);
         if (heal <= 0)
             heal = 1;

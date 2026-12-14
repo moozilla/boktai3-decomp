@@ -782,10 +782,10 @@ void SceneActor_UpdateVisualEffects(struct Player *p)
         void *context = p->directionalEffect;
         Callback_InvokeActor(context, *callback);
     }
-    if (p->kindTwoAttachmentCounter) {
-        if (--p->kindTwoAttachmentCounter == 0)
-            p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 127, 0, 0, 0, 80);
+    if (p->scriptedAttachmentCounter) {
+        if (--p->scriptedAttachmentCounter == 0)
+            p->scriptedAttachment = ActorAttachment_UpdateFromDescriptor(
+                p->scriptedAttachment, &p->body, p->scriptedAttachmentDescriptor, 127, 0, 0, 0, 80);
     }
     if (p->state == 38 || p->state == 12) {
         p->effectPosition.x = p->secondaryAnimation.position.x + p->effectOffsetX;

@@ -739,7 +739,7 @@ void Player_UpdateOrbitingEffect(struct Player *player)
 {
     if (player->orbitingEffect.active) {
         s32 angle;
-        if (player->kind != 1 || !player->scriptStatus[1]) {
+        if (player->kind != PLAYER_KIND_CONTROLLED || !player->scriptStatus[1]) {
             player->orbitingEffect.sprite.flags |= 1;
             player->orbitingEffect.active = 0;
             return;
@@ -752,7 +752,7 @@ void Player_UpdateOrbitingEffect(struct Player *player)
         player->orbitingEffect.sprite.position.coordinates.z =
             player->body.position.z - scale12(56 * gSineTable[(angle + 64) & 255]);
         player->orbitingEffect.ticks++;
-    } else if (player->kind == 1 && player->scriptStatus[1]) {
+    } else if (player->kind == PLAYER_KIND_CONTROLLED && player->scriptStatus[1]) {
         player->orbitingEffect.sprite.position.coordinates = player->body.position;
         player->orbitingEffect.sprite.position.coordinates.x += 56;
         player->orbitingEffect.sprite.position.coordinates.y += 350;

@@ -55,7 +55,7 @@ s32 ScriptActor_GetFacingFromScript(void)
 
 u32 PlayerCue_IsStateFour(void)
 {
-    if (gPlayers[0] == NULL || gPlayers[0]->kind != 4)
+    if (gPlayers[0] == NULL || gPlayers[0]->kind != PLAYER_KIND_DEFEATED)
         return 0;
     return 1;
 }

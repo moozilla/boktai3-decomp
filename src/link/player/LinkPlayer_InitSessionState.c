@@ -15,7 +15,7 @@ void Player_InitializeInputHistory(struct Player *);
 s32 LinkPlayer_InitSessionState(struct Player *p)
 {
     p->actionConfig = LinkPlayer_GetSessionPlayerData(p);
-    p->kind = 1;
+    p->kind = PLAYER_KIND_CONTROLLED;
     *(u32 *)&gGameState->counters628[0] = 0;
     gGameState->counters628[1] = 0;
     *(u16 *)&gGameState->rainnotActive = 0;

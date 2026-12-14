@@ -22,7 +22,7 @@ void Player_BeginDefeat(struct Player *p)
         p->heading = p->facing >> 1;
         p->side = 0;
     }
-    p->kind = 4;
+    p->kind = PLAYER_KIND_DEFEATED;
     p->statePhase = 0;
     p->stateFrame = 0;
     p->positionResetValue = 0;

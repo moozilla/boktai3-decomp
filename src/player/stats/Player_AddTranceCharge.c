@@ -18,7 +18,7 @@ static inline s32 HasFlag(struct Player *p, u32 mask)
 
 void Player_AddTranceCharge(struct Player *p, s32 amount)
 {
-    if (p->kind == 1 && p->actionMode == PLAYER_MODE_NORMAL) {
+    if (p->kind == PLAYER_KIND_CONTROLLED && p->actionMode == PLAYER_MODE_NORMAL) {
         if (!(HasFlag(p, 0x2000) && HasFlag(p, 0x4000))) {
             if (HasFlag(p, 0x2000))
                 amount *= 2;

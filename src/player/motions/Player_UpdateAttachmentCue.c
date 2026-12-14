@@ -21,10 +21,10 @@ void Player_UpdateAttachmentCue(struct Player *p)
                 if (gTetherActor && gGameState->unk5AA == 9)
                     song = 0x3F6;
                 Sound_PlaySong(song);
-                p->kindTwoAttachmentDescriptor = 0;
-                p->kindTwoAttachmentCounter = 0;
-                p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-                    p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 1, 0, 0, 0,
+                p->scriptedAttachmentDescriptor = 0;
+                p->scriptedAttachmentCounter = 0;
+                p->scriptedAttachment = ActorAttachment_UpdateFromDescriptor(
+                    p->scriptedAttachment, &p->body, p->scriptedAttachmentDescriptor, 1, 0, 0, 0,
                     0x50);
                 Sound_PlaySong(0x1B1);
                 if (gTetherActor) {

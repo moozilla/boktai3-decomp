@@ -16,7 +16,7 @@ void Trap_UpdateProbeContacts(void *);
 s32 Player_UpdateLinkCore(struct Player *p)
 {
     Player_ResetActionState(p);
-    if (p->kind == 1) {
+    if (p->kind == PLAYER_KIND_CONTROLLED) {
         if (Player_ApplyTerrainDamage(p))
             LinkPlayer_ResetToIdleState(p);
         else

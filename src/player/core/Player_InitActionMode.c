@@ -26,7 +26,7 @@ s32 Player_InitActionMode(struct Player *p)
 {
     s32 i;
 
-    p->kind = 1;
+    p->kind = PLAYER_KIND_CONTROLLED;
     p->tranceUnlimited = 0;
     if (Script_SeekToKeyword('k')) {
         p->actionMode = Script_GetValue();

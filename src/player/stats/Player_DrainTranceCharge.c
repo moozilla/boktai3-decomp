@@ -4,7 +4,7 @@
 
 void Player_DrainTranceCharge(struct Player *p, s32 amount)
 {
-    if (p->kind == 1 && p->actionMode == PLAYER_MODE_NORMAL) {
+    if (p->kind == PLAYER_KIND_CONTROLLED && p->actionMode == PLAYER_MODE_NORMAL) {
         if (p->tranceCharge <= amount)
             p->tranceCharge = 0;
         else

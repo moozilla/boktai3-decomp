@@ -27,7 +27,7 @@ static inline u32 TestModeFlags(u32 mask)
 void Player_UpdateFormChangeCue(struct Player *p)
 {
     if (Player_ConsumeStateEntry(p)) {
-        if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == 2) {
+        if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == PLAYER_KIND_SCRIPTED) {
             p->actionEighteenParameter = 0x16F;
             p->actionEighteenDuration = 0;
             p->actionEighteenEnabled = 1;
@@ -35,7 +35,8 @@ void Player_UpdateFormChangeCue(struct Player *p)
             p->actionEighteenEnabled = 0;
         Sound_PlaySong(0x306);
         if (p->actionMode != PLAYER_MODE_DARK_TRANCE) {
-            if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) || p->kind == 2) {
+            if (p->tranceCharge > 999 || (gEngineFlags & 0x1000) ||
+                p->kind == PLAYER_KIND_SCRIPTED) {
                 p->unk432[0] = 1;
                 p->unk432[1] = 1;
             }
@@ -70,7 +71,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
             v.x = 0;
             v.y = 0;
             v.z = 15;
-            if (p->actionEighteenEnabled || p->kind == 2)
+            if (p->actionEighteenEnabled || p->kind == PLAYER_KIND_SCRIPTED)
                 ActorAttachment_Create(p, 1, &v, 50, 69, 1);
             else
                 ActorAttachment_Create(p, 1, &v, 50, 69, 0);
@@ -136,7 +137,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
                 if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 11), 64, 1)) {
                     Player_UpdateFacingSide(p);
                     Player_EnterState(p, 0, 0);
-                    if (p->kind == 2) {
+                    if (p->kind == PLAYER_KIND_SCRIPTED) {
                         p->modeChangePending = 1;
                         p->pendingActionMode = 1;
                         Player_UpdateFacingSide(p);
@@ -151,7 +152,7 @@ void Player_UpdateFormChangeCue(struct Player *p)
                 if (++p->stateFrame > 29) {
                     Player_UpdateFacingSide(p);
                     Player_EnterState(p, 0, 0);
-                    if (p->kind == 2) {
+                    if (p->kind == PLAYER_KIND_SCRIPTED) {
                         p->modeChangePending = 1;
                         p->pendingActionMode = 1;
                         Player_UpdateFacingSide(p);

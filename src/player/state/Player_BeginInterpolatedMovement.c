@@ -10,7 +10,7 @@ s32 Player_BeginInterpolatedMovement(struct Player *p, struct ContactPosition *d
                                      s32 request, u32 option)
 {
     s32 result;
-    if (p->kind != 1 || Player_ReadStatusBits(&p->statusFlags, 0x40000))
+    if (p->kind != PLAYER_KIND_CONTROLLED || Player_ReadStatusBits(&p->statusFlags, 0x40000))
         return -1;
     if (p->state != 0x18)
         Player_InitState25(p);

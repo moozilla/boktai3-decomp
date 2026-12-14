@@ -17,7 +17,7 @@ void Player_AdvanceTetherPhase(struct Player *p)
             if (p->statePhase == 1)
                 Player_SetActionPhase(p, 2);
         }
-    } else if (p->kind == 2 && p->state == 0x15 && p->statePhase == 1) {
+    } else if (p->kind == PLAYER_KIND_SCRIPTED && p->state == 0x15 && p->statePhase == 1) {
         Player_SetActionPhase(p, 4);
     }
 }

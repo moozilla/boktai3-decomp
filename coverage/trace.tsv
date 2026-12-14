@@ -6209,7 +6209,7 @@ trace_id	rom_address	body_kind	source	symbol	replacement_recipes
 0815AD24	0815AD24	original	src/player/cutscene/player_cue_commands.c	Player_EnableStatGaugeFromScript	none
 0815AD3C	0815AD3C	original	src/player/cutscene/player_cue_commands.c	Player_EnableStatGaugeAndHistoryFromScript	none
 0815AD60	0815AD60	original	src/player/cutscene/player_cue_commands.c	Player_RestrictActionRequestsFromScript	none
-0815AD78	0815AD78	original	src/player/cutscene/player_cue_commands.c	Player_EnterKindTwo	none
+0815AD78	0815AD78	original	src/player/cutscene/player_cue_commands.c	Player_BeginScriptedControl	none
 0815AE94	0815AE94	original	src/player/cutscene/player_cue_commands.c	PlayerCue_OverlaySet	none
 0815AEAC	0815AEAC	original	src/player/cutscene/player_cue_commands.c	PlayerCue_OverlayOn	none
 0815AEC4	0815AEC4	original	src/player/cutscene/player_cue_commands.c	PlayerCue_OverlayOff	none

@@ -17,7 +17,7 @@ void Player_NotifyFirstSelectedSlot(u32 slots, u32 flags)
         return;
     if (flags & 0x17) {
         player = gPlayers[slot];
-        if (player && player->kind == 1)
+        if (player && player->kind == PLAYER_KIND_CONTROLLED)
             Player_ApplyPeriodicStatChanges(player);
     }
 }

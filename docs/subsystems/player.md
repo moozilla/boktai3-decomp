@@ -36,7 +36,7 @@ The opening of the struct is the same as every scene actor's:
 |---|---|---|
 | 0x00 | `task` | the engine task (update callback `Player_Update`) |
 | 0x18 | `slot` | player slot, compared with the local link player |
-| 0x1C | `kind` | 1 = controlled by the pad; 4 = defeated (`Player_BeginDefeat`, measured); 2 = scripted (measured: kind 2 in bank 0009's entrance cutscene, where holding a direction did not move him; kind 1 in ShinBok2's field) |
+| 0x1C | `kind` (`enum PlayerKind`) | 1 = controlled by the pad; 4 = defeated (`Player_BeginDefeat`, measured); 2 = scripted, entered through `Player_BeginScriptedControl` (measured: kind 2 in bank 0009's entrance cutscene, where holding a direction did not move him; kind 1 in ShinBok2's field) |
 | 0x20 | `statusFlags` | busy bits |
 | 0x24 | `body` | `struct SceneActorBody`: `body.id` tags the collider and stimuli; `body.mode` is the player index (`gPlayers[body.mode] == player`; objects use 7); `body.direction` the facing as a byte angle; `body.position` (x, y, z: y is height, measured rising on stairs); `body.motion` the velocity of this frame; `body.movementProbe` points at `surface` |
 | 0x284 | `surface` | `struct SurfaceTrack`: the cell under the player and the one before (`previousCell`, `cell`), `shape` (1 or 2 for slopes, below) |

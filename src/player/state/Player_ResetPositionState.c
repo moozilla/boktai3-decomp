@@ -6,7 +6,7 @@ void Player_EnterState(struct Player *, s32, s32);
 void Player_AddControlFlags(struct Player *, s32);
 s32 Player_ResetPositionState(struct Player *p, struct ContactPosition *position)
 {
-    if (p->kind != 1 || Player_ReadStatusBits(&p->statusFlags, 0x40000))
+    if (p->kind != PLAYER_KIND_CONTROLLED || Player_ReadStatusBits(&p->statusFlags, 0x40000))
         return 0;
     if (p->state != 0x1A)
         Player_EnterState(p, 0x1A, 0);

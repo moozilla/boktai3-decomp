@@ -40,8 +40,8 @@ void Player_UpdateDefeatRecoil(struct Player *p)
         Sound_PlaySong(0xE6);
         if (gEngineFlags & 0x1000)
             WirelessGame_NotifyPlayerDefeated();
-        p->kindTwoAttachment = ActorAttachment_UpdateFromDescriptor(
-            p->kindTwoAttachment, &p->body, p->kindTwoAttachmentDescriptor, 0x7F, 0, 0, 0, 0);
+        p->scriptedAttachment = ActorAttachment_UpdateFromDescriptor(
+            p->scriptedAttachment, &p->body, p->scriptedAttachmentDescriptor, 0x7F, 0, 0, 0, 0);
     }
     switch (p->statePhase) {
         case 0:

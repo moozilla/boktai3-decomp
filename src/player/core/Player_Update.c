@@ -23,7 +23,7 @@ s32 Player_Update(struct Player *p)
 {
     PlayerCue_Dispatch(p);
     Player_ResetStatus(p);
-    if (p->kind == 1) {
+    if (p->kind == PLAYER_KIND_CONTROLLED) {
         Player_RecordInputTicks(p);
         Player_ApplySwordWear(p);
         Player_UpdateColliderRefreshCountdown(p);
@@ -43,7 +43,7 @@ s32 Player_Update(struct Player *p)
             Player_UpdateResetBlink(p);
             PlayerContact_UpdateThresholdEvent(p);
         }
-    } else if (p->kind == 2) {
+    } else if (p->kind == PLAYER_KIND_SCRIPTED) {
         Player_ClearDirectionHistory(p);
         if (p->life == 0)
             p->life = 1;
@@ -66,7 +66,7 @@ s32 Player_Update(struct Player *p)
     p->positionResetRequested = 0;
     if (!p->body.mode)
         Player_SaveStateSnapshot(p);
-    if (p->kind != 4) {
+    if (p->kind != PLAYER_KIND_DEFEATED) {
         p->trackedPosition = &p->body.position;
         Trap_UpdateProbeContacts(&p->trapProbeKind);
     }

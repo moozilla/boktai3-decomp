@@ -28,6 +28,14 @@ enum {
  * enters state 0x0A and then mode 1, Black Django's form (screenshots), with tranceTime 4000
  * falling by 3 a frame; mode 2 is the Sol Trance (notes/ledger12_2026-12-09.md, cutscene 39).
  * Modes 3 to 6 are not measured; 5 shows the dark portrait on the save screen. */
+/* Who drives the player (kind, 0x1C). Measured: 1 in the field, 2 in a story cutscene
+ * (bank save 0009), 4 after a defeat (bank save 0012). */
+enum PlayerKind {
+    PLAYER_KIND_CONTROLLED = 1,
+    PLAYER_KIND_SCRIPTED = 2,
+    PLAYER_KIND_DEFEATED = 4,
+};
+
 enum PlayerActionMode {
     PLAYER_MODE_NORMAL = 0,
     PLAYER_MODE_DARK_TRANCE = 1,
@@ -224,7 +232,7 @@ struct PlayerAuxiliaryDrawable {
 struct Player {
     struct Task task;
     s32 slot;        /* 0x18: compared with local link player index */
-    u32 kind;        /* 0x1C: kind one accepts mode-0x1A position reset */
+    u32 kind;        /* 0x1C: enum PlayerKind */
     u32 statusFlags; /* 0x20: busy bits, 0x100000: cannot interact (guess) */
     /* 0x24: the player's scene body, the same SceneActorBody every scene actor carries
      * (SceneBody_Init from Player_InitBodyFromScript). For the player, body.id is the tag of its
@@ -426,9 +434,9 @@ struct Player {
     u16 recoilSpeed;             /* 0x598: decays by three quarters per update */
     u8 animationBranchRequested; /* 0x59A: selects phase one in 081502AC */
     u8 cuePhase;                 /* 0x59B: reset by cue-seven mode two (tentative) */
-    u8 kindTwoEntered;           /* 0x59C: set by 0815AD78, tentative */
+    u8 scriptedEntered;          /* 0x59C: set by Player_BeginScriptedControl */
     s8 targetFacing;             /* 0x59D: shortest-turn target in 0814FA10 */
-    u8 kindTwoState;             /* 0x59E: cue completion kind; also cleared by 0815AD78 */
+    u8 scriptedCueResult; /* 0x59E: cue completion kind; also cleared by Player_BeginScriptedControl */
     u8 cueAcknowledgementPending;
     u8 unk5A0;
     u8 cueParticlesEnabled, cueParticleFrame;
@@ -494,10 +502,10 @@ struct Player {
     u16 visualSlowdownTimer; /* 0xAF2: also lowers the orbiting background (OrbitBackground) */
     u8 effectModes[4], effectCounters[4]; /* 0xAF4: per-channel effect reset state */
     u16 effectLimits[4];
-    void *kindTwoAttachment;        /* 0xB04: descriptor-driven attachment, tentative */
-    u8 kindTwoAttachmentDescriptor; /* 0xB08 */
+    void *scriptedAttachment;        /* 0xB04: descriptor-driven attachment, tentative */
+    u8 scriptedAttachmentDescriptor; /* 0xB08 */
     u8 unkB09;
-    u16 kindTwoAttachmentCounter; /* 0xB0A */
+    u16 scriptedAttachmentCounter; /* 0xB0A */
     struct PlayerCuePacket cuePacket;
     u16 eventFlags; /* +0xB34 */
     u8 unkB36[2];

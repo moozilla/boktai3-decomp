@@ -6211,7 +6211,7 @@ addr,name,mode,confidence,source,notes
 0815AD24,Player_EnableStatGaugeFromScript,thumb,low,src-alias,
 0815AD3C,Player_EnableStatGaugeAndHistoryFromScript,thumb,low,src-alias,
 0815AD60,Player_RestrictActionRequestsFromScript,thumb,low,src-alias,
-0815AD78,Player_EnterKindTwo,thumb,low,src-alias,Enters script-controlled kind two; refreshes attachment and invokes pending notification callback before stopping movement sounds
+0815AD78,Player_BeginScriptedControl,thumb,medium,src-alias,"Hands the player to a script (kind 2: no pad input, no damage; measured kind 2 in the bank 0009 cutscene), refreshes the attachment and stops movement sounds"
 0815AE94,PlayerCue_OverlaySet,thumb,low,src-alias,"player cutscene cmds 48 (n) and 50: +0xAE4 = 1, +0xAD6 = n + 366 (cmd 50: 378)"
 0815AEAC,PlayerCue_OverlayOn,thumb,low,src-alias,"player cutscene cmd 47 (n): +0xAE4 = 2, +0xAD6 = n + 366"
 0815AEC4,PlayerCue_OverlayOff,thumb,low,src-alias,player cutscene cmd 49: +0xAE4 = 0

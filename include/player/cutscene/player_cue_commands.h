@@ -117,7 +117,7 @@ void Player_EmitQueuedEffects(struct Player *);
 s32 Player_EnableStatGaugeFromScript(void);
 s32 Player_EnableStatGaugeAndHistoryFromScript(void);
 s32 Player_RestrictActionRequestsFromScript(void);
-void Player_EnterKindTwo(struct Player *player);
+void Player_BeginScriptedControl(struct Player *player);
 void PlayerCue_OverlaySet(struct Player *player, s32 parameter);
 void PlayerCue_OverlayOn(struct Player *player, s32 parameter);
 void PlayerCue_OverlayOff(struct Player *player);

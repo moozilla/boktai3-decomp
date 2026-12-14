@@ -14,7 +14,7 @@ void Player_UpdateOrbitingAuraEffect(struct Player *p)
 {
     if (p->orbitingEffect.active) {
         s32 angle;
-        if (p->kind != 1 || !p->scriptStatus[1]) {
+        if (p->kind != PLAYER_KIND_CONTROLLED || !p->scriptStatus[1]) {
             p->orbitingEffect.sprite.flags |= 1;
             p->orbitingEffect.active = 0;
             return;
@@ -27,7 +27,7 @@ void Player_UpdateOrbitingAuraEffect(struct Player *p)
         p->orbitingEffect.sprite.position.unsignedCoordinates.z =
             p->body.position.z - scale(56 * gSineTable[(angle + 64) & 255]);
         p->orbitingEffect.ticks++;
-    } else if (p->kind == 1 && p->scriptStatus[1]) {
+    } else if (p->kind == PLAYER_KIND_CONTROLLED && p->scriptStatus[1]) {
         p->orbitingEffect.sprite.position.coordinates = p->body.position;
         p->orbitingEffect.sprite.position.unsignedCoordinates.x += 56;
         p->orbitingEffect.sprite.position.unsignedCoordinates.y += 350;
