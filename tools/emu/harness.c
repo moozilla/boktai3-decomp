@@ -66,6 +66,8 @@
 //                       N + 1), "end WAITS N POLLS" (tools/portcov/vblanks.py)
 //   trace on|off        enable coverage recording (default on)
 //   probe NAME ADDR     log registers before executing ADDR (hex) to probes.tsv
+//   probemem NAME ADDR rN+OFF:SIZE ...  a probe that also reads memory at register + hex offset
+//                       (SIZE 1, 2 or 4, at most 8) to probemem.tsv, keyed by probes.tsv sequence
 //   watchpc ADDR LO HI  arm a latch: set when ADDR (hex) executes with r0 in
 //                       [LO, HI] (decimal), e.g. Text_LookupString of a string
 //   tick ADDR           the function holdt counts (hex), e.g. the game's input read
@@ -268,10 +270,17 @@ static uint32_t* seg_reader;
 static uint8_t* seg_exec;
 static char seg_name[256] = "";
 
-static struct { char name[64]; uint32_t pc; } probes[32];
+#define PROBE_MEM_MAX 8
+static struct {
+	char name[64];
+	uint32_t pc;
+	unsigned nmem;
+	struct { int reg; uint32_t off; int size; } mem[PROBE_MEM_MAX];
+} probes[32];
 static unsigned nprobes;
 static uint32_t probe_lo = UINT32_MAX, probe_hi;
 static FILE* probe_file;
+static FILE* probemem_file;
 static unsigned probe_count;
 
 static void add_probe(const char* name, const char* address) {
@@ -298,6 +307,7 @@ static void add_probe(const char* name, const char* address) {
 		fputc('\n', probe_file);
 	}
 	strcpy(probes[nprobes].name, name);
+	probes[nprobes].nmem = 0;
 	probes[nprobes++].pc = pc;
 	if (pc < probe_lo) probe_lo = pc;
 	if (pc > probe_hi) probe_hi = pc;
@@ -319,8 +329,54 @@ static bool note_probes(uint32_t pc) {
 		        cpu->executionMode == MODE_THUMB ? "thumb" : "arm");
 		for (int r = 0; r < 16; ++r) fprintf(probe_file, "\t%08X", (uint32_t)cpu->gprs[r]);
 		fputc('\n', probe_file);
+		if (probes[i].nmem) {
+			// probemem: the same record's memory reads, keyed by sequence (probemem.tsv).
+			fprintf(probemem_file, "%u\t%u\t%s", probe_count, core->frameCounter(core), probes[i].name);
+			for (unsigned m = 0; m < probes[i].nmem; ++m) {
+				uint32_t a = (uint32_t)cpu->gprs[probes[i].mem[m].reg] + probes[i].mem[m].off;
+				int size = probes[i].mem[m].size;
+				uint32_t v = size == 4 ? core->busRead32(core, a & ~3u)
+				           : size == 2 ? core->busRead16(core, a & ~1u) : core->busRead8(core, a);
+				fprintf(probemem_file, "\t%0*X", size * 2, v);
+			}
+			fputc('\n', probemem_file);
+		}
 	}
 	return entered;
+}
+
+// probemem NAME ADDR rN+OFF:SIZE ...: a probe that also reads memory relative to registers
+// (OFF hex, SIZE 1, 2 or 4) when ADDR executes, through the bus; one row per hit in
+// OUTDIR/probemem.tsv, whose first column is the probes.tsv sequence number.
+static void add_probe_mem(const char* line) {
+	char name[64] = "", address[64] = "";
+	int used = 0;
+	if (sscanf(line, "%*s %63s %63s%n", name, address, &used) != 2) {
+		fprintf(stderr, "probemem NAME ADDR rN+OFF:SIZE ...\n");
+		exit(1);
+	}
+	add_probe(name, address);
+	unsigned i = nprobes - 1;
+	const char* at = line + used;
+	int reg, size, n;
+	unsigned off;
+	while (sscanf(at, " r%d+%x:%d%n", &reg, &off, &size, &n) == 3) {
+		if (reg < 0 || reg > 15 || (size != 1 && size != 2 && size != 4) || probes[i].nmem == PROBE_MEM_MAX) {
+			fprintf(stderr, "probemem: bad spec (r0-r15, size 1/2/4, at most %d)\n", PROBE_MEM_MAX);
+			exit(1);
+		}
+		probes[i].mem[probes[i].nmem].reg = reg;
+		probes[i].mem[probes[i].nmem].off = off;
+		probes[i].mem[probes[i].nmem++].size = size;
+		at += n;
+	}
+	if (!probes[i].nmem) { fprintf(stderr, "probemem: no rN+OFF:SIZE spec\n"); exit(1); }
+	if (!probemem_file) {
+		char path[1024];
+		snprintf(path, sizeof(path), "%s/probemem.tsv", outdir);
+		if (!(probemem_file = fopen(path, "w"))) { perror(path); exit(1); }
+		fprintf(probemem_file, "sequence\tframe\tprobe\tvalues\n");
+	}
 }
 
 static uint8_t lux = 0xE8;
@@ -1679,6 +1735,7 @@ int main(int argc, char** argv) {
 		}
 		else if (!strcmp(cmd, "trace")) tracing = !strcmp(a1, "on");
 		else if (!strcmp(cmd, "probe")) add_probe(a1, a2);
+		else if (!strcmp(cmd, "probemem")) add_probe_mem(line);
 		else if (!strcmp(cmd, "watchpc")) {
 			unsigned addr = 0; int lo = 0, hi = 0;
 			if (sscanf(line, "%*s %x %d %d", &addr, &lo, &hi) != 3) { fprintf(stderr, "watchpc ADDR LO HI\n"); return 1; }
@@ -1726,6 +1783,7 @@ int main(int argc, char** argv) {
 	stop_recording();
 #endif
 	if (probe_file && fclose(probe_file)) { perror("probes.tsv"); return 1; }
+	if (probemem_file && fclose(probemem_file)) { perror("probemem.tsv"); return 1; }
 	if (tickdump_f && fclose(tickdump_f)) { perror("tickdump"); return 1; }
 	if (vbl_f) {
 		fprintf(vbl_f, "end %ld %ld %ld\n", vbl_waits, vbl_handlers, tick_total);
