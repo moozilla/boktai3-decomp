@@ -768,7 +768,9 @@ to phase 1 idle.
 
 The rush is a timer, independent of the attacks: `Dog_TickRushTimer` counts `rushTimer` down
 from `rushInterval` (or `rushIntervalChasing` while running), sets `DOG_FLAG_RUSH_DUE` and
-switches to action 15.
+switches to action 15. It counts only while the Dog walks its route (control kind 0 or 1, no
+blocking motion flag), so a Dog that is fighting never rushes: measured, the timer sat at 600
+through two fights.
 
 #### Attacks (phase 2)
 
@@ -780,6 +782,13 @@ switches to action 15.
 Each attack sets its cooldown from the `P` values; `Dog_TickAttackCooldowns` counts both down.
 `DOG_FLAG_BREATH` moves the attack collider to 512 units ahead with the wide box
 (`Dog_UpdateCollisionBounds`).
+
+Measured (`white-forest-axe-defeat`, four Dogs, two Hot Dogs; `probemem` on
+`Dog_OnAuxiliaryUpdate`): LEAP ran controls 0x22 -> 0x23 -> 0x24 and reloaded `leapCooldown` (50
+from this room's script); BREATH set `DOG_FLAG_BREATH`, charged 31 frames under 0x25, blew under
+0x26 and reloaded `breathCooldown`. Between attacks the Dog ran actions 18/17 with
+`RETREATING`, and on arrival action 19 with `RETREAT_DONE` added. The Hounds (palette 0) never
+breathed.
 
 #### Flags (`Dog.flags`, `enum DogFlag`)
 

@@ -9,7 +9,7 @@ order). Reviewer B takes golem, ivy, lun, slime, ghost, octopus, spider.
 
 ## Hand-off (keep current)
 
-Done: armor, vorn, skeleton, axe, mummy. Next: dog, centipede; then the document test and the
+Done: armor, vorn, skeleton, axe, mummy, dog. Next: dog, centipede; then the document test and the
 Crow/Bee claim. Method below; the measuring scripts live in `build/rv/` (not committed; recreate
 from the description if the worktree is gone).
 
@@ -36,6 +36,7 @@ from the description if the worktree is gone).
 | skeleton | KEEP | Contact attack, cooldown reload, down/revival and the evasive hop measured as named; the linter's -2 is an honest merge of two copies of one predicate |
 | axe | KEEP AND FIX | Every attack, control chain and flag measured as documented; the two health thresholds were named backwards (`lowHealthThreshold` is the higher one) |
 | mummy | KEEP | Leap/throw choice, bomb timers, dodge and follow flags measured as named; one doc wording fix (bomb speed uses the larger axis) |
+| dog | KEEP | Leap, breath, retreat flags and variants measured as named; the rush timer only runs on the route (doc now says so) |
 
 ## Armor
 
@@ -190,3 +191,28 @@ distance (`Mummy_ThrowBombVolley`).
 `Mummy_SetBehaviorTable`, `Mummy_ResetMotionState`, `Mummy_StepAwayFromBomb` (clean to a person;
 the last keeps a visible `mask &= *flags` steering idiom), and `Mummy_ThrowBombVolley` (moved
 hard->minor; plain arithmetic with named members).
+
+## Dog
+
+**Structure.** `probemem` on `Dog_OnAuxiliaryUpdate`: `flags` (0x678), `rushTimer` (0x690),
+`leapCooldown`/`breathCooldown` (0x698), `paletteOffset` (0x1E6) at agbcc's offsets. One layout.
+
+**Measured** (`white-forest-axe-defeat`: two Hot Dogs, palette 3, two Hounds, palette 0;
+`pilot-axe-3998-fight` for a second pass):
+
+| Name | Result | Evidence |
+|---|---|---|
+| `DOG_BEHAVIOR_LEAP`, controls 0x22-0x24 | TRUE | 23 + 32 + 30 frames; `leapCooldown` reloaded |
+| `DOG_BEHAVIOR_BREATH`, `DOG_FLAG_BREATH`, controls 0x25/0x26 | TRUE | flag 2 with the charge (31 frames) and blast; only the palette-3 Dogs |
+| `DOG_FLAG_RETREATING`, actions 17/18 (`RETREAT`, `TURN_THEN_RETREAT`) | TRUE | flag 8 on entry |
+| `DOG_FLAG_RETREAT_DONE`, action 19 `TURN_TO_TARGET` | TRUE | flag 4 added on arrival (flags 12) |
+| `enum DogVariant` HOUND / HOT_DOG | TRUE for 0 and 3 | palette 0 never breathed; palette 3 breathed fire in White Forest |
+| `rushTimer`, `DOG_FLAG_RUSH_DUE` | not reached | the timer counts only on the route (control kind <= 1); stayed at 600 in combat; doc corrected |
+
+**Linter** 123 -> 123; one `literal-local` became a `const-local` because the local `z` was
+renamed `zero` (`Dog_SelectRunProfile`): the same steering, still counted, under its true name.
+
+**Census**: hard->clean 1, minor->clean 5, hard->minor 2, minor->hard 3, hard 30 (the worker's
+33 -> 33 is right: this family moved little). Read: `Dog_IsAttackReady`, `Dog_UpdateLeapLanding`,
+`Dog_UpdateRun`, `Dog_PlayWalkAnimation`, `Dog_OnBodyCollision`: readable; the walk and stand
+players keep `if (controlEntered != 0) controlEntered = 0;`, visible steering.
