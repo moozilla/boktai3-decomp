@@ -18,7 +18,7 @@ void ScreenPalette_UpdateState(struct ScreenPaletteTransition *s)
     u32 visible;
     if (gPlayerSlotStatus[0] & mask)
         goto hide;
-    switch (s->enabled) {
+    switch (s->stage) {
         case 0:
         hide: {
             u16 *control = &gDispCntShadow;
@@ -33,11 +33,11 @@ void ScreenPalette_UpdateState(struct ScreenPaletteTransition *s)
         case 2:
             s->timer = ScalarApproach_StepSixteenth(s->timer, 96);
             if (s->timer > 95)
-                s->enabled = 3;
+                s->stage = 3;
             break;
         case 4:
             if (--s->timer == 0) {
-                s->enabled = 0;
+                s->stage = 0;
                 return;
             }
             break;
@@ -47,7 +47,7 @@ void ScreenPalette_UpdateState(struct ScreenPaletteTransition *s)
     visible = 0x200;
     gDispCntShadow = visible | gDispCntShadow;
     ScreenPalette_UpdateTransition(s);
-    if (s->enabled > 1) {
+    if (s->stage > 1) {
         jitter = sub_08249350(randomValue() >> 3, 3) - 1;
     } else {
         jitter = 0;

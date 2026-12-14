@@ -8,9 +8,9 @@ static inline void Vec_Set(struct ContactReactionVector *v, s16 x, s16 y, s16 z)
     v->y = y;
     v->z = z;
 }
-void PairedSceneActor_ShowDamageNumber(u32 a, u32 b, u32 c, u32 d, u32 e)
+void PairedSceneActor_ShowDamageNumber(u32 source, u32 amount, u32 kind, u32 position, u32 priority)
 {
-    struct ContactReactionVector v;
-    Vec_Set(&v, 32, 0, 32);
-    DamageNumberDisplay_Show(a, b, c, d, &v, e);
+    struct ContactReactionVector offset;
+    Vec_Set(&offset, 32, 0, 32);
+    DamageNumberDisplay_Show(source, amount, kind, position, &offset, priority);
 }

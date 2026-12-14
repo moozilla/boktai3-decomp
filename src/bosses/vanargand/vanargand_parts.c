@@ -123,12 +123,12 @@ void Vanargand_UpdatePartPairedStrike(struct VanargandAttackPair *boss, struct P
                     MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 2);
                     Sound_PlaySong(0x1ba);
                     Vanargand_AddVector(&position, &p->targetPosition, p->origin);
-                    ImpactBurst_EmitBurst(&position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                    ImpactBurst_EmitBurst(&position, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
                     PairedSceneHalf_BeginActionPhase(p, 6);
                     p->finished = 1;
                 } else {
                     Sound_PlaySong(0x3d9);
-                    ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                    ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
                     PairedSceneHalf_BeginActionPhase(p, 6);
                     p->finished = 1;
                 }
@@ -147,7 +147,7 @@ void Vanargand_UpdatePartPairedStrike(struct VanargandAttackPair *boss, struct P
             if ((p->actionCounters[1] <= 44) && (!(p->actionCounters[1] & 15))) {
                 struct ContactPosition position;
                 Vanargand_AddVector(&position, &p->targetPosition, p->origin);
-                ImpactBurst_EmitBurst(&position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                ImpactBurst_EmitBurst(&position, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
             }
             if ((++p->actionCounters[1]) > 90) {
                 Vanargand_SetState(p, 4);
@@ -196,7 +196,7 @@ void SceneBurstActor_UpdateTimedBurst(void *unused, struct PairedSceneHalf *acto
         out->x = offset->x + actor->origin->x;
         out->y = offset->y + actor->origin->y;
         out->z = offset->z + actor->origin->z;
-        ImpactBurst_EmitBurst(out, (s16)actor->fieldB0, 0, 0x40, 4, 4, 4, 4);
+        ImpactBurst_EmitBurst(out, (s16)actor->burstKind, 0, 0x40, 4, 4, 4, 4);
     }
     if (++actor->actionCounters[1] > 0x5A)
         actor->finished = 1;
@@ -325,7 +325,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
             MotionTrack_Update(&p->motion);
             if (Vanargand_MotionEnded(p)) {
                 Sound_PlaySong(0x1ba);
-                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
                 PairedSceneHalf_BeginActionPhase(p, 4);
             } else if (!(tick & 1))
                 Vanargand_EmitPartTrail(p);
@@ -349,7 +349,7 @@ void Vanargand_UpdatePartGroundStrike(struct VanargandAttackPair *boss, struct P
                 p->shake = 8;
             }
             if (!(p->actionCounters[1] & 15) && p->actionCounters[1] <= 44)
-                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
             mask = 128;
             *flags |= mask;
             if (++p->actionCounters[1] > 89) {
@@ -450,7 +450,7 @@ void Vanargand_UpdatePartOffsetStrike(struct VanargandAttackPair *boss, struct P
                 Vanargand_EmitPartTrail(p);
             if (Vanargand_MotionEnded(p)) {
                 Sound_PlaySong(0x3d9);
-                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
                 Vanargand_SetState(p, 3);
                 *enter = 1;
             }
@@ -569,7 +569,7 @@ void Vanargand_UpdatePartSweepingStrike(struct VanargandAttackPair *boss, struct
             MotionTrack_Update(&p->motion);
             if (Vanargand_MotionEnded(p)) {
                 Sound_PlaySong(0x3d9);
-                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
                 PairedSceneHalf_BeginActionPhase(p, 4);
             } else if (!(tick & 1))
                 Vanargand_EmitPartTrail(p);
@@ -877,12 +877,12 @@ void Vanargand_UpdatePartImpact(struct VanargandAttackPair *boss, struct PairedS
                     struct ContactPosition point;
                     Sound_PlaySong(0x1ba);
                     Vanargand_AddPosition(&point, &p->targetPosition, p->origin);
-                    ImpactBurst_EmitBurst(&point, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                    ImpactBurst_EmitBurst(&point, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
                     p->shake = 15;
                     Vanargand_FinishImpact(p, enter);
                 } else {
                     Sound_PlaySong(0x3d9);
-                    ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->fieldB0, 0, 64, 4, 4, 4, 4);
+                    ImpactBurst_EmitBurst(&p->sprite.position, (s16)p->burstKind, 0, 64, 4, 4, 4, 4);
                     Vanargand_FinishImpact(p, enter);
                 }
             } else if (!(frame & 1))
@@ -961,7 +961,7 @@ void Vanargand_UpdatePartSidestep(struct VanargandAttackPair *bossArg, struct Pa
             enter = &p->actionEntered;
             if (entering) {
                 *enter = 0;
-                Vanargand_PolarVector(&target, p->field187, 128);
+                Vanargand_PolarVector(&target, p->hitBearing, 128);
                 Vanargand_AddPlanar(&target, &p->offset);
                 target.y = p->offset.y;
                 MotionTrack_Initialize(&p->motion, &p->offset, &target, 0, 4);

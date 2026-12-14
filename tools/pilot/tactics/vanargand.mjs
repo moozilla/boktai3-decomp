@@ -14,7 +14,7 @@ export function* breakOpening(p) {
     yield* p.strike(boss(), { combo: 2 });
     if (boss()?.life !== remaining || p.life !== life) return false;
   }
-  if (boss()?.tell !== 'Vanargand_UpdatePaletteLeap' || boss().breaks !== 1) return false;
+  if (boss()?.tell !== 'Vanargand_UpdateHitLeap' || boss().breaks !== 1) return false;
   p.caption('Leave the center before Vanargand descends');
   if (!(yield* p.walkTo(1600, 1330, { frames: 110, tolerance: 20 })) ||
       !(yield* p.until(() => boss()?.mode === 1, 150)) || p.life !== life) return false;
@@ -59,7 +59,7 @@ export function* disableLeftClaw(p) {
 // The rest of the fight as Black Django. Two attacks lock Django's position
 // in advance: a claw's approach (VanargandCombat_UpdatePlayerApproach,
 // subphase 1 copies the player position and grabs within 160 units) and the
-// central dash (Vanargand_UpdateTargetDash, state 19), which lands on the
+// central dash (Vanargand_UpdateDash, state 19), which lands on the
 // copied position and starts the drain. On either, trial short escapes for
 // 96 frames and take the farthest one that is never caught or hit.
 // Otherwise the lookahead bites only when the trial lowers Vanargand's or a

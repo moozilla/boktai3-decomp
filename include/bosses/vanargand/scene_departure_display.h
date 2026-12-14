@@ -8,6 +8,9 @@
 #include "scene/actor/scene_event_dispatch.h"
 #include "ui/hud/damage_number_display.h"
 #include "bosses/state_actor_action_entry.h"
+#include "engine/task.h"
+#include "bosses/boss_actor.h"
+#include "scene/actor/scene_actor_components.h"
 
 /* Screen offsets of the head's foreground sprite from the actor's screen position. */
 #define DEPARTURE_FOREGROUND_X 42
@@ -21,25 +24,12 @@ struct DepartureDrawable {
     u32 mode;
 };
 
+/* The Vanargand head: a task (VanargandHead_Create: Task_Create(8, 0x630)) that is also a boss
+ * (SceneActors_Register with slot 7, VanargandHead_InitFromScript), so it opens with the boss
+ * base (struct BossActor) like the body. Its own data begins at 0x174. */
 struct DepartureActor {
-    u8 unknown0[0x90];
-    s32 stateTimer;
-    s16 health;
-    u8 unknown96[6];
-    u32 actorFlags;
-    u8 unknownA0[2], phase, unknownA3;
-    s32 phaseTimer;
-    u8 unknownA8[4], state, substate, statePhase, finished, stateEntered, entered;
-    u8 unknownB2, motionMode, unknownB4[8];
-    u32 motionRequest, effectRequest, stateCounter;
-    u8 unknownC8[0x1C];
-    u32 ticks;
-    u8 unknownE8[0x18];
-    void (*callback)(void *);
-    s32 (*response)(void);
-    u8 unknown108[0xC], messageType, unknown115[3];
-    struct SceneEventReceiver messages;
-    u8 unknown140[0x3C];
+    struct BossActor base; /* 0x000-0x174: the boss base (bosses/boss_actor.h) */
+    u8 unknown174[8];
     u32 primaryFlags;
     u8 unknown180[0xA], contactActive, unknown18B[0x23];
     u16 contactTimer;
@@ -69,7 +59,7 @@ struct DepartureActor {
     s32 motionState;
     u32 endingPhase;
     s32 playerIndex;
-    u32 unknown3A4;
+    u32 backgroundResource; /* the tile layer loaded by VanargandHead_InitBackgroundAndMotion */
     u16 flashPalette[16], foregroundPalette[16], accentPalette[16];
     u16 fadeFrom[4][16], fadeTo[4][16], savedPalettes[4][16];
     s32 setting;
@@ -114,19 +104,19 @@ void VanargandHead_EmitPeriodicParticles(void *, s32);
 static inline void DepartureActor_StartPhase(struct DepartureActor *actor, u32 state, u32 substate,
                                              u32 phase)
 {
-    actor->state = state;
-    actor->substate = substate;
-    actor->statePhase = phase;
-    actor->stateCounter = 0;
-    actor->stateEntered = 1;
+    actor->base.actionMode = state;
+    actor->base.actionIndex = substate;
+    actor->base.actionPhase = phase;
+    actor->base.actionTimer = 0;
+    actor->base.actionEnter = 1;
 }
 
 static inline void DepartureActor_EnterDisplay(struct DepartureActor *input)
 {
-    if (input->entered) {
+    if (input->base.actionChanged) {
         struct DepartureDrawable *foreground, *accent;
         struct DisplaySequenceState *state;
-        input->entered = 0;
+        input->base.actionChanged = 0;
         foreground = &input->foreground;
         accent = &input->accent;
         input->displacementTimer = 0;

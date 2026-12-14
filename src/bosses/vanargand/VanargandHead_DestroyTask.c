@@ -1,10 +1,10 @@
 #include "global.h"
 
-void ScreenLayers_HidePair(void *);
+void VanargandHead_Hide(void *);
 void Task_Kill(void *);
 
 void VanargandHead_DestroyTask(void *p)
 {
-    ScreenLayers_HidePair(p);
+    VanargandHead_Hide(p);
     Task_Kill(p);
 }

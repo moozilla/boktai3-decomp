@@ -12,17 +12,17 @@ static inline int scaleOffset(int n)
     return n >= 0 ? n >> 8 : -((-n) >> 8);
 }
 
-void Camera_BlendOffset(struct ContactPosition *a, struct ContactPosition *b, s32 weight)
+void Camera_BlendOffset(struct ContactPosition *target, struct ContactPosition *origin, s32 weight)
 {
     struct CameraPackedOffset result;
-    if (a && b) {
+    if (target && origin) {
         if (weight < 0)
             weight = 0;
         if (weight > 256)
             weight = 256;
-        result.x = scaleOffset(a->x * weight + b->x * (256 - weight));
-        result.y = scaleOffset(a->y * weight + b->y * (256 - weight));
-        result.z = scaleOffset(a->z * weight + b->z * (256 - weight));
+        result.x = scaleOffset(target->x * weight + origin->x * (256 - weight));
+        result.y = scaleOffset(target->y * weight + origin->y * (256 - weight));
+        result.z = scaleOffset(target->z * weight + origin->z * (256 - weight));
         Camera_SetOffset(8, (u16 *)&result);
     }
 }

@@ -2,17 +2,13 @@
 #define GUARD_VANARGAND_HEAD_COOLDOWN_H
 
 #include "global.h"
+#include "bosses/vanargand/scene_departure_display.h"
+#include "scene/collision/contact_collider.h"
 
-struct VanargandHeadActorView {
-    u8 unknown0[0x5C0];
-    u16 duration, flashTimer;
-    u8 unknown5C4[0x2C];
-    s16 baseDuration, contactDuration;
-};
-
-static inline u16 VanargandHead_IncreaseDuration(u16 frames, u32 shift)
+/* damage plus damage / 2^shift: the stronger hits in bright sunlight. */
+static inline u16 VanargandHead_AddFraction(u16 damage, u32 shift)
 {
-    return frames + ((s16)frames >> shift);
+    return damage + ((s16)damage >> shift);
 }
 
 #endif

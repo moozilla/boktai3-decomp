@@ -10,12 +10,12 @@ void VanargandHead_UpdateLeftDeparture(struct DepartureActor *input, s32 time)
     actor->acceleration = 0;
     actor->position.x += actor->velocity;
     if (actor->screen.x < 0) {
-        void (*callback)(void *) = VanargandHead_DestroyTask;
-        input->callback = callback;
-        input->stateTimer = 0;
-        input->entered = 1;
-        input->phase = 0;
-        input->phaseTimer = 0;
+        void (*callback)(void *, int) = (void (*)(void *, int))VanargandHead_DestroyTask;
+        input->base.actionCallback = callback;
+        input->base.callbackFrame = 0;
+        input->base.actionChanged = 1;
+        input->base.reactionPhase = 0;
+        input->base.reactionTimer = 0;
     }
     ActorDisplay_UpdateScreenAnchor(input);
     ActorDisplay_UpdateForegroundSprite(input);

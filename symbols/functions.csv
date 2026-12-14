@@ -7891,10 +7891,10 @@ addr,name,mode,confidence,source,notes
 081A6750,PositionedEffect_SetHalfScaleCoordinates,thumb,low,src-alias,
 081A67A0,PositionedEffect_UpdateOscillatingCoordinates,thumb,low,src-alias,
 081A681C,ScreenPalette_UpdateTransition,thumb,low,src-alias,
-081A68CC,Vanargand_StopActionSequence,thumb,low,src-alias,Clears sequence state and timer and stops song 0x583 when boss actions change
-081A68E4,Vanargand_StartActionSequence,thumb,low,src-alias,Activates an idle sequence by changing its state byte from zero to one
-081A68F8,Vanargand_AdvanceEffectStageOne,thumb,low,src-alias,Advances the effect controller at offset 0x15 from stage 1 to stage 2
-081A690C,Vanargand_AdvanceEffectStageThree,thumb,low,src-alias,Advances the effect controller at offset 0x15 from stage 3 to stage 4
+081A68CC,Vanargand_StopBackdropFade,thumb,low,src-alias,Stops the backdrop palette fade (stage and timer to 0) and its song 0x583
+081A68E4,Vanargand_StartBackdropFade,thumb,low,src-alias,Starts the backdrop palette fade (stage 0 to 1)
+081A68F8,Vanargand_FadeInBackdrop,thumb,low,src-alias,Backdrop fade stage 1 to 2: the palette fades in
+081A690C,Vanargand_FadeOutBackdrop,thumb,low,src-alias,Backdrop fade stage 3 to 4: the palette fades out
 081A6920,ScreenPalette_UpdateState,thumb,low,src-alias,
 081A6A08,Vanargand_TestProjectedHorizontalRange,thumb,low,src-alias,
 081A6AEC,Vanargand_GetTargetLateralDistance,thumb,low,src-alias,Returns planar world distance corresponding to the target's projected horizontal separation from the actor.
@@ -7911,101 +7911,101 @@ addr,name,mode,confidence,source,notes
 081A70F8,Vanargand_UpdatePartCollision,thumb,low,src-alias,
 081A7204,Vanargand_ApplyPartDamage,thumb,low,src-alias,
 081A72E8,Vanargand_UpdatePartAnimation,thumb,low,src-alias,Tentatively steps a boss part animation sequence; when it ends clears the active flag and selects sequence 3 then updates part collision
-081A7454,Vanargand_UpdateMode26,thumb,low,src-alias,Sets mode 26 on state entry and consumes the active trigger
-081A74A4,Vanargand_UpdateMode27,thumb,low,src-alias,Sets mode 27 on state entry and consumes the active trigger
-081A74F4,Vanargand_UpdateMode2,thumb,low,src-alias,
-081A7574,Vanargand_UpdateMode28,thumb,low,src-alias,Sets mode 28 on state entry and consumes the active trigger
-081A75C4,Vanargand_UpdateMode16,thumb,low,src-alias,Sets mode 16 on state entry and consumes the active trigger
-081A7614,Vanargand_UpdateMode13,thumb,low,src-alias,Sets mode 13 on state entry and consumes the active trigger
-081A7664,VanargandPair_RunSelectionScript,thumb,low,src-alias,
-081A76C8,Vanargand_BeginExitTransition,thumb,low,src-alias,
-081A770C,VanargandPair_UpdateTimedExit,thumb,low,src-alias,
-081A7760,Vanargand_UpdateIdleTransition,thumb,low,src-alias,
-081A77B0,Vanargand_UpdateActiveExitTransition,thumb,low,src-alias,
-081A780C,Vanargand_DispatchPrimaryState,thumb,low,src-alias,Invokes the state callback indexed by offset 0xAE from the first state table; primary designation is tentative
+081A7454,VanargandScript_PoseA,thumb,low,src-alias,Sets mode 26 on state entry and consumes the active trigger
+081A74A4,VanargandScript_PoseB,thumb,low,src-alias,Sets mode 27 on state entry and consumes the active trigger
+081A74F4,VanargandScript_Regrow,thumb,low,src-alias,
+081A7574,VanargandScript_Roar,thumb,low,src-alias,Sets mode 28 on state entry and consumes the active trigger
+081A75C4,VanargandScript_Rise,thumb,low,src-alias,Sets mode 16 on state entry and consumes the active trigger
+081A7614,VanargandScript_Descend,thumb,low,src-alias,Sets mode 13 on state entry and consumes the active trigger
+081A7664,VanargandScript_RunStageEvent,thumb,low,src-alias,
+081A76C8,VanargandScript_PoseC,thumb,low,src-alias,
+081A770C,VanargandScript_Beam,thumb,low,src-alias,
+081A7760,VanargandScript_Idle,thumb,low,src-alias,
+081A77B0,VanargandScript_PartReveal,thumb,low,src-alias,
+081A780C,VanargandAction_DispatchScriptPhase,thumb,low,src-alias,Invokes the state callback indexed by offset 0xAE from the first state table; primary designation is tentative
 081A7828,VanargandPair_DispatchTransitionCommands,thumb,low,src-alias,
-081A7A0C,VanargandPair_AdvancePairState,thumb,low,src-alias,
-081A7AD0,VanargandPair_AdvanceConditionalPairState,thumb,low,src-alias,
-081A7BE0,Vanargand_UpdateModeEffect,thumb,low,src-alias,Selects one of two effect update routines according to the mode at offset 0x5C7; effect interpretation tentative
-081A7C10,VanargandPair_SelectPairTransition,thumb,low,src-alias,
-081A7C94,VanargandPair_UpdatePairConditions,thumb,low,src-alias,
-081A7D80,VanargandPair_ApplyPairTransition,thumb,low,src-alias,
-081A7EA0,VanargandPair_RequestPairReaction,thumb,low,src-alias,
-081A7FC0,Vanargand_UpdatePairEntry,thumb,low,src-alias,
-081A8044,VanargandPair_UpdateDelayedPairState,thumb,low,src-alias,
-081A809C,VanargandPair_UpdateActiveTransition,thumb,low,src-alias,
-081A8100,Vanargand_UpdateTimedMode4,thumb,low,src-alias,Sets mode 4 on entry runs two active update helpers and increments the state timer
-081A815C,Vanargand_UpdateTimedMode5,thumb,low,src-alias,Sets mode 5 on entry runs two active update helpers and increments the state timer
-081A81B8,Vanargand_UpdateTimedMode6,thumb,low,src-alias,Sets mode 6 on entry runs two active update helpers and increments the state timer
-081A8214,Vanargand_UpdateModeCycle,thumb,low,src-alias,
-081A82C4,Vanargand_UpdateTimedMode10,thumb,low,src-alias,Sets mode 10 on entry runs two active update helpers and increments the state timer
-081A8320,VanargandPair_UpdateActivePairState,thumb,low,src-alias,
-081A8378,Vanargand_UpdateVariantEntry,thumb,low,src-alias,
-081A8408,Vanargand_UpdateMode9Transition,thumb,low,src-alias,
-081A84B0,Vanargand_UpdateMode3Transition,thumb,low,src-alias,
-081A8550,Vanargand_UpdateEntryTransition,thumb,low,src-alias,
-081A85AC,Vanargand_UpdateTargetFlagTransition,thumb,low,src-alias,
-081A8638,Vanargand_UpdateProximityTransition,thumb,low,src-alias,
-081A8718,Vanargand_UpdateTimedMode13,thumb,low,src-alias,Sets mode 13 on entry runs two active update helpers and increments the state timer
-081A8774,VanargandPair_ResetPairMode,thumb,low,src-alias,
-081A87D0,ActorSoundPhase_UpdateStop,thumb,low,src-alias,
-081A8820,ActorSoundPhase_UpdateConditionalStop,thumb,low,src-alias,
-081A8888,Vanargand_UpdateTimedAlternateTransition,thumb,low,src-alias,
-081A8938,Vanargand_UpdateQueuedActionTransition,thumb,low,src-alias,
-081A8A0C,Vanargand_UpdateMode23Transition,thumb,low,src-alias,
-081A8A74,Vanargand_UpdateMode20,thumb,low,src-alias,
-081A8AE4,Vanargand_UpdateMode24Transition,thumb,low,src-alias,
-081A8B28,Vanargand_UpdateMode25Transition,thumb,low,src-alias,
-081A8BA4,Vanargand_BeginDefeatAnimation,thumb,medium,src-alias,Requests defeat state 21 and grants the scripted experience reward on entry
-081A8C00,Vanargand_DispatchSecondaryState,thumb,low,src-alias,Invokes the state callback indexed by offset 0xAE from the second state table; secondary designation is tentative
-081A8C1C,Vanargand_RunSecondaryPhaseCallback,thumb,low,src-alias,Dispatches the secondary phase table using state byte AE; phase identity is tentative
-081A8C38,Vanargand_RunInterruptibleModeCallback,thumb,low,src-alias,Checks for a state override before dispatching the mode substate table
-081A8C64,Vanargand_RunSecondaryModeCallback,thumb,low,src-alias,Dispatches the secondary mode table using substate AD
-081A8C80,Vanargand_RunSharedModeCallback,thumb,low,src-alias,Dispatches the mode table that reuses the shared phase handler
-081A8C9C,Vanargand_RunModeCallback,thumb,low,src-alias,Clears byte A1 then dispatches the three-entry mode table using byte AC
-081A8CC0,ActorSoundPhase_StartFlaggedAnimation,thumb,low,src-alias,
-081A8D2C,Vanargand_UpdateMotionTrack,thumb,low,src-alias,
-081A8E08,Vanargand_UpdateCaptureSetup,thumb,low,src-alias,
-081A8F48,Vanargand_UpdatePlayerDrain,thumb,low,src-alias,
-081A9178,Vanargand_UpdateTargetDash,thumb,low,src-alias,
-081A93A0,Vanargand_UpdateMovingPairAttack,thumb,low,src-alias,
-081A95A8,Vanargand_UpdatePairedAttack,thumb,low,src-alias,
-081A96E0,Vanargand_UpdateSequencedPairAttack,thumb,low,src-alias,Tentatively runs five phases of paired-half commands 3/4/5/6 then marks the attack finished
-081A9910,Vanargand_UpdateSynchronizedPairAttack,thumb,low,src-alias,
-081A9BB4,Vanargand_UpdateFacingPairAttack,thumb,low,src-alias,
-081A9DDC,Vanargand_UpdateAlternatingPairAttack,thumb,low,src-alias,
-081A9F88,Vanargand_UpdateChargedPairAttack,thumb,low,src-alias,
-081AA178,Vanargand_UpdateRepeatedPairAttack,thumb,low,src-alias,
-081AA330,Vanargand_UpdateSingleHalfAction,thumb,low,src-alias,
-081AA438,Vanargand_UpdateDescendTrack,thumb,low,src-alias,
-081AA5AC,Vanargand_UpdateMotionReturn,thumb,low,src-alias,
-081AA650,Vanargand_UpdateTimedAnimationAttack,thumb,low,src-alias,
-081AA788,Vanargand_UpdateSweepingProjectileAttack,thumb,low,src-alias,
-081AAE10,Vanargand_UpdateLeapTrack,thumb,low,src-alias,
-081AAFC0,Vanargand_UpdateAnimationGate,thumb,low,src-alias,
-081AB078,Vanargand_UpdatePaletteLeap,thumb,low,src-alias,
-081AB3DC,ActorSoundPhase_StartTimedAnimation,thumb,low,src-alias,
-081AB438,Vanargand_UpdateOffsetMotion,thumb,low,src-alias,
-081AB50C,Vanargand_RunDefeatSequence,thumb,low,src-alias,
+081A7A0C,VanargandAttack_NextRowHigh,thumb,low,src-alias,
+081A7AD0,VanargandAttack_NextRowLow,thumb,low,src-alias,
+081A7BE0,VanargandAttack_AdvanceRow,thumb,low,src-alias,Selects one of two effect update routines according to the mode at offset 0x5C7; effect interpretation tentative
+081A7C10,VanargandAttack_PickFromRow,thumb,low,src-alias,
+081A7C94,VanargandAttack_UpdateRow,thumb,low,src-alias,
+081A7D80,VanargandAttack_Start,thumb,low,src-alias,
+081A7EA0,VanargandAction_CheckInterrupts,thumb,low,src-alias,
+081A7FC0,VanargandAction_RegrowHalves,thumb,low,src-alias,
+081A8044,VanargandAction_IdleWait,thumb,low,src-alias,
+081A809C,VanargandAction_ReturnThenVolley,thumb,low,src-alias,
+081A8100,VanargandAction_Volley,thumb,low,src-alias,Sets mode 4 on entry runs two active update helpers and increments the state timer
+081A815C,VanargandAction_SideStrike,thumb,low,src-alias,Sets mode 5 on entry runs two active update helpers and increments the state timer
+081A81B8,VanargandAction_AlternateSlam,thumb,low,src-alias,Sets mode 6 on entry runs two active update helpers and increments the state timer
+081A8214,VanargandAction_Combo,thumb,low,src-alias,
+081A82C4,VanargandAction_Pincer,thumb,low,src-alias,Sets mode 10 on entry runs two active update helpers and increments the state timer
+081A8320,VanargandAction_RepeatedPincer,thumb,low,src-alias,
+081A8378,VanargandAction_Shockwave,thumb,low,src-alias,
+081A8408,VanargandAction_Grab,thumb,low,src-alias,
+081A84B0,VanargandAction_ChargeBeam,thumb,low,src-alias,
+081A8550,VanargandAction_Release,thumb,low,src-alias,
+081A85AC,VanargandAction_Drain,thumb,low,src-alias,
+081A8638,VanargandAction_Dash,thumb,low,src-alias,
+081A8718,VanargandAction_Descend,thumb,low,src-alias,Sets mode 13 on entry runs two active update helpers and increments the state timer
+081A8774,VanargandAction_Rise,thumb,low,src-alias,
+081A87D0,VanargandAction_LongHold,thumb,low,src-alias,
+081A8820,VanargandAction_Reposition,thumb,low,src-alias,
+081A8888,VanargandAction_Stagger,thumb,low,src-alias,
+081A8938,VanargandAction_StaggerExposed,thumb,low,src-alias,
+081A8A0C,VanargandAction_Recover,thumb,low,src-alias,
+081A8A74,VanargandAction_PartLeap,thumb,low,src-alias,
+081A8AE4,VanargandAction_Bitten,thumb,low,src-alias,
+081A8B28,VanargandAction_Knockback,thumb,low,src-alias,
+081A8BA4,VanargandAction_Defeat,thumb,medium,src-alias,Requests defeat state 21 and grants the scripted experience reward on entry
+081A8C00,VanargandAction_DispatchFightPhase,thumb,low,src-alias,Invokes the state callback indexed by offset 0xAE from the second state table; secondary designation is tentative
+081A8C1C,VanargandAction_DispatchReactionPhase,thumb,low,src-alias,Dispatches the secondary phase table using state byte AE; phase identity is tentative
+081A8C38,VanargandAction_RunFight,thumb,low,src-alias,Checks for a state override before dispatching the mode substate table
+081A8C64,VanargandAction_RunReaction,thumb,low,src-alias,Dispatches the secondary mode table using substate AD
+081A8C80,VanargandAction_RunScripted,thumb,low,src-alias,Dispatches the mode table that reuses the shared phase handler
+081A8C9C,Vanargand_RunAction,thumb,low,src-alias,Clears byte A1 then dispatches the three-entry mode table using byte AC
+081A8CC0,Vanargand_Idle,thumb,low,src-alias,
+081A8D2C,Vanargand_UpdateRise,thumb,low,src-alias,
+081A8E08,Vanargand_UpdateReleasePlayer,thumb,low,src-alias,
+081A8F48,Vanargand_UpdateDrain,thumb,low,src-alias,
+081A9178,Vanargand_UpdateDash,thumb,low,src-alias,
+081A93A0,Vanargand_UpdateGrabAndCarry,thumb,low,src-alias,
+081A95A8,Vanargand_UpdateShockwave,thumb,low,src-alias,
+081A96E0,Vanargand_UpdatePincer,thumb,low,src-alias,Tentatively runs five phases of paired-half commands 3/4/5/6 then marks the attack finished
+081A9910,Vanargand_UpdateRepeatedPincer,thumb,low,src-alias,
+081A9BB4,Vanargand_UpdateSideStrike,thumb,low,src-alias,
+081A9DDC,Vanargand_UpdateAlternateSlam,thumb,low,src-alias,
+081A9F88,Vanargand_UpdateDoubleImpact,thumb,low,src-alias,
+081AA178,Vanargand_UpdateStrikeFlurry,thumb,low,src-alias,
+081AA330,Vanargand_RegrowHalf,thumb,low,src-alias,
+081AA438,Vanargand_UpdateDescend,thumb,low,src-alias,
+081AA5AC,Vanargand_UpdateReturnMid,thumb,low,src-alias,
+081AA650,Vanargand_UpdateLongHold,thumb,low,src-alias,
+081AA788,Vanargand_UpdateVolley,thumb,low,src-alias,
+081AAE10,Vanargand_UpdateStaggerLeap,thumb,low,src-alias,
+081AAFC0,Vanargand_UpdateRecover,thumb,low,src-alias,
+081AB078,Vanargand_UpdateHitLeap,thumb,low,src-alias,
+081AB3DC,Vanargand_UpdateBitten,thumb,low,src-alias,
+081AB438,Vanargand_UpdateKnockback,thumb,low,src-alias,
+081AB50C,Vanargand_UpdateDefeat,thumb,low,src-alias,
 081AB904,Vanargand_UpdatePartDebugControls,thumb,low,src-alias,
-081ABA64,Vanargand_UpdateChargeSequence,thumb,low,src-alias,
-081AC954,Vanargand_OnPrimaryStopState,thumb,low,src-alias,State callback sets control flags and initializes animation 15 with zeroed motion fields
-081AC9A8,ActorSoundPhase_StartAnimation15,thumb,low,src-alias,
-081ACA10,ActorSoundPhase_StartAnimation4,thumb,low,src-alias,
-081ACA78,Vanargand_OnAlternateStopState,thumb,low,src-alias,Alternate state callback initializes animation 15 with playback argument 4
-081ACAC4,Vanargand_WaitForActionRelease,thumb,low,src-alias,
-081ACB60,Vanargand_UpdateDelayedPartAnimation,thumb,low,src-alias,
+081ABA64,Vanargand_UpdateChargeBeam,thumb,low,src-alias,
+081AC954,Vanargand_HoldScriptPoseA,thumb,low,src-alias,State callback sets control flags and initializes animation 15 with zeroed motion fields
+081AC9A8,Vanargand_HoldScriptPoseB,thumb,low,src-alias,
+081ACA10,Vanargand_HoldScriptRoar,thumb,low,src-alias,
+081ACA78,Vanargand_HoldScriptPoseC,thumb,low,src-alias,Alternate state callback initializes animation 15 with playback argument 4
+081ACAC4,Vanargand_WaitForPlayerFree,thumb,low,src-alias,
+081ACB60,Vanargand_UpdatePartReveal,thumb,low,src-alias,
 081ACC24,Vanargand_ApplyPendingDamage,thumb,low,src-alias,
-081AD0D0,Vanargand_ApplyRequestedMode,thumb,low,src-alias,
-081AD3C0,Vanargand_UpdateStateCallback,thumb,low,src-alias,Clears the per-frame state marker and runs the actor callback unless globally suspended
+081AD0D0,Vanargand_StartRequestedMove,thumb,low,src-alias,
+081AD3C0,Vanargand_RunMove,thumb,low,src-alias,Clears the per-frame state marker and runs the actor callback unless globally suspended
 081AD3E8,Vanargand_UpdateAnimationAndTargets,thumb,low,src-alias,
 081AD564,Vanargand_UpdatePresentation,thumb,low,src-alias,
 081ADBB8,Vanargand_CycleDebugAnimation,thumb,low,src-alias,Debug: on pad bit 4 steps the requested animation through 1-31
 081ADBF8,Vanargand_OnDamage,thumb,low,src-alias,
 081ADD0C,Vanargand_Update,thumb,low,src-alias,Task update callback advances boss logic and its counter when execution is enabled
-081ADD5C,Vanargand_DestroyAnimatedPart,thumb,low,src-alias,Removes a part animation and its sprite when present
-081ADD7C,Vanargand_DestroyPartSprites,thumb,low,src-alias,Removes active sprites from six consecutive part entries
-081ADD9C,SceneComposite_Destroy,thumb,low,src-alias,
+081ADD5C,Vanargand_DestroyHeadSprite,thumb,low,src-alias,removes the head animation and the charge sprite
+081ADD7C,Vanargand_DestroyArc,thumb,low,src-alias,removes the six arc sprites
+081ADD9C,Vanargand_Destroy,thumb,low,src-alias,the body task's destroy callback
 081ADDF0,Vanargand_InitChargeSprite,thumb,medium,src-alias,Initializes the sprite and offset used by Vanargand's charge sequence
 081ADEAC,Vanargand_InitBackgroundAttachment,thumb,low,src-alias,
 081ADF38,Vanargand_InitSpriteGroup,thumb,low,src-alias,
@@ -8073,15 +8073,15 @@ addr,name,mode,confidence,source,notes
 081B6244,PairedSceneActor_ApplyToSelectedHalves,thumb,low,src-alias,
 081B6310,PairedSceneActor_SetResetValues,thumb,low,src-alias,
 081B6354,PairedSceneActor_InitHalves,thumb,low,src-alias,
-081B63F4,Vanargand_SetPartAnimationParameter,thumb,low,src-alias,Sets the same animation halfword on both controller parts when the controller exists
+081B63F4,Vanargand_SetPartTrail,thumb,low,src-alias,turns both halves' afterimage trail on or off
 081B6410,Vanargand_SetPairedMotionParameter,thumb,low,src-alias,Sets the same halfword in both paired components; motion parameter interpretation is tentative
 081B6424,Vanargand_SetPairedEffectParameter,thumb,low,src-alias,Sets matching trailing halfwords in both components; effect parameter interpretation is tentative
-081B643C,Vanargand_IsEitherComponentFlag40Set,thumb,low,src-alias,Returns whether either paired component has flag 0x40 set
+081B643C,VanargandPair_AnyHalfRequestsBeam,thumb,low,src-alias,Returns whether either paired component has flag 0x40 set
 081B646C,PairedSceneActor_ApplyToActiveHalf,thumb,low,src-alias,
 081B64D4,PairedSceneActor_AreSelectedHalvesFinished,thumb,low,src-alias,
 081B654C,PairedSceneActor_GetActiveMask,thumb,low,src-alias,
 081B658C,ScenePair_CountPositiveCounters,thumb,low,src-alias,
-081B65CC,Vanargand_GetComponentWithFlag10,thumb,low,src-alias,Returns the first component index with flag 0x10 set or minus one
+081B65CC,VanargandPair_FindGrabbingHalf,thumb,low,src-alias,returns the half whose action flag 0x10 is set (used by the grab); confidence low
 081B6604,ActorEffect_UpdateFadeFrame,thumb,low,src-alias,
 081B6668,VanargandEffect_UpdateLifetime,thumb,low,src-alias,Advances effect motion and kills its task when the lifetime expires
 081B6690,VanargandEffect_Update,thumb,low,src-alias,Task update callback that waits out a delay before updating appearance and lifetime
@@ -9363,8 +9363,8 @@ addr,name,mode,confidence,source,notes
 081EC4AC,ActorEffect_SpawnBurstAtAnchor,thumb,low,src-alias,
 081EC5C8,VanargandHead_EmitPeriodicParticles,thumb,low,src-alias,Emits particle variants at phases zero and thirteen of a sixteen tick cycle
 081EC5F8,VanargandHead_EmitPeriodicBursts,thumb,low,src-alias,
-081EC628,ScreenLayers_ShowPair,thumb,low,src-alias,
-081EC670,ScreenLayers_HidePair,thumb,low,src-alias,
+081EC628,VanargandHead_Show,thumb,low,src-alias,shows the head's two sprites and its BG layers
+081EC670,VanargandHead_Hide,thumb,low,src-alias,hides the head's two sprites and its BG layers
 081EC6BC,ActorDisplay_UpdateScreenAnchor,thumb,low,src-alias,
 081EC7D8,ActorDisplay_UpdateForegroundSprite,thumb,low,src-alias,
 081EC974,ActorDisplay_UpdateAccentSprite,thumb,low,src-alias,
@@ -9398,7 +9398,7 @@ addr,name,mode,confidence,source,notes
 081EF1A0,VanargandHead_EnterMovementState,thumb,low,src-alias,State table callback installs the movement handler and resets transition fields
 081EF1F4,VanargandHead_EnterAlternateMovementState,thumb,low,src-alias,Alternate state table entry installs the same movement handler as the preceding entry
 081EF248,VanargandHead_EnterRandomizedActionState,thumb,low,src-alias,Tentatively enters the action handler that randomizes a direction field and runs timed phases
-081EF29C,VanargandHead_EnterSequenceTwoActionState,thumb,low,src-alias,Enters the phased action handler that starts animation sequence two
+081EF29C,VanargandHead_StartHitSensitiveDeparture,thumb,low,src-alias,installs VanargandHead_UpdateHitSensitiveDeparture
 081EF2F0,VanargandHead_EnterDelayedMovementState,thumb,low,src-alias,Tentatively enters the movement handler that waits until tick 120 before applying motion
 081EF344,VanargandHead_UpdateMainStateTransition,thumb,low,src-alias,Consumes the pending transition flag and installs the main state callback; tentative state identity
 081EF398,VanargandHead_UpdateAlternateStateTransition,thumb,low,src-alias,Consumes the pending transition flag and installs the alternate state callback; tentative state identity
@@ -9421,7 +9421,7 @@ addr,name,mode,confidence,source,notes
 081F0208,VanargandHead_DispatchUpdateCallback,thumb,low,src-alias,Clears the per-update flag and invokes the callback selected by the state byte at offset 0xAC
 081F022C,ScreenPhase_DampenMotion,thumb,low,src-alias,
 081F029C,ActorReaction_MarkSequenceHit,thumb,low,src-alias,
-081F02EC,VanargandHead_BeginScaledCooldown,thumb,low,src-alias,
+081F02EC,VanargandHead_ReceiveHit,thumb,low,src-alias,contact callback: queues healthSeventh damage; raised by the sun level; then 30 frames of immunity
 081F0384,VanargandHead_InitCollider,thumb,low,src-alias,
 081F0464,VanargandHead_InitSecondaryCollider,thumb,low,src-alias,
 081F053C,VanargandHead_InitContactCollider,thumb,low,src-alias,

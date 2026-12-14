@@ -22,12 +22,12 @@ void VanargandHead_UpdatePastEdgeDeparture(struct DepartureActor *input, s32 tim
     ActorDisplay_UpdateAccentSprite(input);
     VanargandHead_EmitPeriodicParticles(input, time);
     if (completed) {
-        void (*callback)(void *) = (void (*)(void *))VanargandHead_UpdateIdleDisplay;
-        input->callback = callback;
-        input->stateTimer = 0;
-        input->entered = 1;
-        input->phase = 0;
-        input->phaseTimer = 0;
+        void (*callback)(void *, int) = (void (*)(void *, int))VanargandHead_UpdateIdleDisplay;
+        input->base.actionCallback = callback;
+        input->base.callbackFrame = 0;
+        input->base.actionChanged = 1;
+        input->base.reactionPhase = 0;
+        input->base.reactionTimer = 0;
         actor->acceleration = -16;
     }
 }

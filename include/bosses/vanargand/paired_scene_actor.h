@@ -25,7 +25,9 @@ struct PairedSceneHalf {
     u8 unknown94[8];
     struct ContactPosition offset;
     struct ContactPosition targetPosition;
-    u16 heading, scale, fieldB0, fieldB2;
+    u16 heading, scale;
+    u16 burstKind; /* second argument of ImpactBurst_EmitBurst when the half hits the ground */
+    s16 trailEnabled; /* Vanargand_EmitPartTrail leaves afterimages while set (Vanargand_SetPartTrail) */
     struct ContactCollider bodyCollider, damageCollider;
     s32 mode;
     u32 actionFlags, actionCounters[2];
@@ -34,9 +36,10 @@ struct PairedSceneHalf {
     s16 health, maxHealth;
     u32 stateTimer, hitFlags;
     u16 damage, specialDamage, flashTimer;
-    u8 hiddenTimer, field187;
-    u16 field188;
-    u16 unknown18A;
+    u8 hiddenTimer;
+    u8 hitBearing;       /* direction the last hit came from (VanargandCombat_InitializeContact) */
+    u16 damageShift;     /* hits are divided by 1 << damageShift (VanargandCombat_InitializeContact) */
+    u16 specialDefense;  /* subtracted from a special hit (VanargandCombat_BeginTimedState); script 'W' */
     u8 unknown18C[4];
     u16 *palettes[3];
     u32 shake;

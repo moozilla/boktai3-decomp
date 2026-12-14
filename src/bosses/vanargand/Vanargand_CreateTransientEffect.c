@@ -7,15 +7,15 @@ void Task_Kill(void *);
 void Vanargand_UpdateTransientEffect(void);
 void Vanargand_DestroyTransientEffect(void);
 
-void *Vanargand_CreateTransientEffect(s32 a, s32 b)
+void *Vanargand_CreateTransientEffect(s32 origin, s32 variant)
 {
-    void *r = Task_Create(9, 0x64);
-    if (r != 0) {
-        Task_SetCallbacks(r, Vanargand_UpdateTransientEffect, Vanargand_DestroyTransientEffect);
-        if (Vanargand_InitTransientEffect(r, a, b) < 0) {
-            Task_Kill(r);
+    void *effect = Task_Create(9, 0x64);
+    if (effect != 0) {
+        Task_SetCallbacks(effect, Vanargand_UpdateTransientEffect, Vanargand_DestroyTransientEffect);
+        if (Vanargand_InitTransientEffect(effect, origin, variant) < 0) {
+            Task_Kill(effect);
             return 0;
         }
     }
-    return r;
+    return effect;
 }

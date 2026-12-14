@@ -1,25 +1,21 @@
 #include "bosses/vanargand/vanargand_head_cooldown.h"
 #include "system/game_state/game_state.h"
 
-struct VanargandHeadTarget {
-    u8 pad0[0x50];
-    struct VanargandHeadActorView *owner;
-};
 void Sound_PlaySong(u32);
-s32 VanargandHead_OnTargetContact(struct VanargandHeadTarget *target, s32 event, s32 amount)
+s32 VanargandHead_OnTargetContact(struct ContactCollider *target, s32 event, s32 amount)
 {
-    struct VanargandHeadActorView *actor = target->owner;
+    struct DepartureActor *actor = target->owner;
     s32 level;
     if (event == 0) {
-        actor->flashTimer = 15;
+        actor->slowdownTimer = 15;
         if (amount > 0) {
             level = gGameState->sunLevel + 1;
             if (level <= 2) {
-                actor->duration = actor->contactDuration;
+                actor->pendingDamage = actor->healthTenth;
             } else if (level <= 5) {
-                actor->duration = VanargandHead_IncreaseDuration(actor->contactDuration, 2);
+                actor->pendingDamage = VanargandHead_AddFraction(actor->healthTenth, 2);
             } else {
-                actor->duration = VanargandHead_IncreaseDuration(actor->contactDuration, 1);
+                actor->pendingDamage = VanargandHead_AddFraction(actor->healthTenth, 1);
             }
         }
         if (amount > 0)

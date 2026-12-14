@@ -27,7 +27,7 @@ struct PendingCommand {
 void VanargandHead_DispatchPendingCommands(struct DepartureActor *owner)
 {
     struct DepartureActor *actor = owner;
-    struct SceneEventReceiver *receiver = &owner->messages;
+    struct SceneEventReceiver *receiver = &owner->base.messages.queue;
     s32 i = 0;
     if (i < receiver->count[gSceneEventDispatchState->phase]) {
         do {
@@ -49,7 +49,7 @@ void VanargandHead_DispatchPendingCommands(struct DepartureActor *owner)
                 case 10:
                     actor->slowdownTimer = 15;
                     Sound_PlaySong(0x587);
-                    Trigger_ConsumePending(&owner->messages, 1);
+                    Trigger_ConsumePending(&owner->base.messages, 1);
                     break;
                 case 58:
                     actor->targetX = command->args[0];
@@ -61,14 +61,14 @@ void VanargandHead_DispatchPendingCommands(struct DepartureActor *owner)
                     break;
                 case 60:
                     actor->effectEnabled = command->args[0];
-                    Trigger_ConsumePending(&owner->messages, 1);
+                    Trigger_ConsumePending(&owner->base.messages, 1);
                     break;
                 case 61:
                     if (command->args[0] == 0) {
                         actor->dispersalTimer = 0;
                         actor->foreground.mode = 0;
                         actor->accent.mode = 0;
-                        Trigger_ConsumePending(&owner->messages, 1);
+                        Trigger_ConsumePending(&owner->base.messages, 1);
                     } else {
                         actor->effectStyle = 2;
                         DepartureActor_StartPhase(owner, 1, 0, 9);
@@ -89,20 +89,20 @@ void VanargandHead_DispatchPendingCommands(struct DepartureActor *owner)
                     actor->foregroundBank = actor->foregroundTo;
                     actor->accentBank = actor->accentTo;
                     actor->fadeFrame = 0;
-                    Trigger_ConsumePending(&owner->messages, 1);
+                    Trigger_ConsumePending(&owner->base.messages, 1);
                     break;
                 case 64:
                     actor->burstX = command->args[0];
                     actor->burstY = command->args[1];
                     actor->burstTimer = command->args[2];
                     actor->effectStyle = 0;
-                    Trigger_ConsumePending(&owner->messages, 1);
+                    Trigger_ConsumePending(&owner->base.messages, 1);
                     break;
                 case 2:
                     actor->screen.x = command->args[0];
                     actor->targetX = actor->screen.x;
                     actor->targetMode = 1;
-                    Trigger_ConsumePending(&owner->messages, 1);
+                    Trigger_ConsumePending(&owner->base.messages, 1);
                     break;
                 case 63:
                     if (command->args[0] == 0) {
@@ -114,11 +114,11 @@ void VanargandHead_DispatchPendingCommands(struct DepartureActor *owner)
                     actor->accentBank = actor->accentTo;
                     actor->fadeFrame = 0;
                     Sound_PlaySong(0x598);
-                    Trigger_ConsumePending(&owner->messages, 1);
+                    Trigger_ConsumePending(&owner->base.messages, 1);
                     break;
                 case 65:
                     VanargandHead_SetMotionMode(actor, 0);
-                    Trigger_ConsumePending(&owner->messages, 1);
+                    Trigger_ConsumePending(&owner->base.messages, 1);
                     break;
             }
         } while (++i < receiver->count[gSceneEventDispatchState->phase]);

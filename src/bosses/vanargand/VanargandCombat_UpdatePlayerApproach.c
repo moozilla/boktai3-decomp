@@ -6,7 +6,7 @@
 #include "player/cutscene/player_cue_sequence.h"
 struct OrbitMotion;
 s32 MotionTrack_Update(struct OrbitMotion *);
-s32 Vanargand_GetComponentWithFlag10(u8 *);
+s32 VanargandPair_FindGrabbingHalf(u8 *);
 u8 *Player_GetEffectivePosition(u32);
 void Sound_PlaySong(u32);
 static inline void SetAnimation(struct PairedSceneHalf *p, void *data, u32 id, u32 options)
@@ -106,7 +106,7 @@ void VanargandCombat_UpdatePlayerApproach(struct VanargandAttackPair *boss,
                 MotionTrack_Initialize(&p->motion, &p->offset, &delta, 0, 3);
             }
             MotionTrack_Update((struct OrbitMotion *)&p->motion);
-            if (Vanargand_GetComponentWithFlag10((u8 *)owner) >= 0) {
+            if (VanargandPair_FindGrabbingHalf((u8 *)owner) >= 0) {
                 u32 next = 4;
                 p->actionCounters[0] = next;
                 p->actionCounters[1] = 0;

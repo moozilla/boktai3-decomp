@@ -67,13 +67,13 @@
    "content": "4f0283173fe5e9e737dc7f1ea5d941908cad732c40a53f04686c4399bafa6eae",
    "notShown": [
     "SceneCommands_StopShake",
-    "SceneComposite_Destroy",
+    "Vanargand_Destroy",
     "VanargandAfterimagePool_Destroy",
     "VanargandProjectilePool_BeginIdleExpiry",
     "VanargandProjectilePool_Destroy",
-    "Vanargand_DestroyAnimatedPart",
+    "Vanargand_DestroyHeadSprite",
     "Vanargand_DestroyPartController",
-    "Vanargand_DestroyPartSprites",
+    "Vanargand_DestroyArc",
     "Vanargand_RemovePartSprites"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
@@ -2151,7 +2151,7 @@
    "notShown": [
     "VanargandProjectile_Create",
     "Vanargand_NudgeScreenPositionWithA",
-    "Vanargand_UpdateMode24Transition"
+    "VanargandAction_Bitten"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"
@@ -2631,7 +2631,7 @@
   "pilot-vanargand-mode24-panel": {
    "blob": "b66a22c5ed46107c4a196fe75a2009e3903f1752",
    "content": "27c966b056b83ad115ba5464820e568101f12aeb2e1927dc7e9fb5746f29251a",
-   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,223 agreed. Bank 0070: the first 2,001 polls of pilot-vanargand-defeat's input (replayed() prefix) with observer vanargand-action-panel-v1 (found with play29's fixed ram-dump; the credit rests on the observer and the stub). Damage 0, no life gain. Partial: pass, ROM match, 1,223 agreed; 1 newly agreed. Stub: Vanargand_UpdateMode24Transition shown (outcome:entered@1874, 112 hits).",
+   "reason": "Ledger 22 2026-12-10 (wk-ledger22): fresh take on this branch's pilot (DECISIONS row 23 as narrowed): kept, quality pass, ROM replay match; keys, observer samples and bank sha256 identical to the recipe. Row 20: 0 polls differ with the committed schedule; without it only the handler counter. Row 17: running-clock copy with its own ROM schedule (temporary commit, dropped): pass, ROM match, the same 1,223 agreed. Bank 0070: the first 2,001 polls of pilot-vanargand-defeat's input (replayed() prefix) with observer vanargand-action-panel-v1 (found with play29's fixed ram-dump; the credit rests on the observer and the stub). Damage 0, no life gain. Partial: pass, ROM match, 1,223 agreed; 1 newly agreed. Stub: VanargandAction_Bitten shown (outcome:entered@1874, 112 hits).",
    "verdict": "pass"
   },
   "pilot-vanargand-reflect": {
@@ -2639,9 +2639,9 @@
    "content": "248151fcea3b156daff5ab10436f2e40a282d293a126268b404a59efde44b804",
    "notShown": [
     "Vanargand_NudgeScreenPositionWithA",
-    "Vanargand_UpdateMode24Transition"
+    "VanargandAction_Bitten"
    ],
-   "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0070 (story 187, 6165) on the unchanged battery, button input only (the segment rewinds trials, the take plays one): the opening break and the left claw with the sword, Dark Trance, then a plain sword swing (trance over, no damage) turns a sweep projectile created without a targetSource (VanargandProjectile_Create); VanargandProjectile_UpdateApproachLaunch aims it at SceneActors_GetAvailablePosition() (Vanargand's scene-actor target). Fresh take of the segment: quality pass, 0 damage in every fight, keyRuns and samples identical to the recipe, ROM replay match. Observer vanargand-projectile-v1 reads the pool task (list 9, destroy VanargandProjectilePool_Destroy 081B6FFC) live: activeMask +0x18, slot state +1 and target +0x54 at stride 0x234 from +0x24 (struct VanargandProjectilePool). Samples 998, 3229 (slot 0 in state 1, target 0200A3A4), 3240 (target 0200D288), 3301. Partial ledger: pass, ROM match, 1303 entries; new: GetAvailablePosition, VanargandProjectile_Create, Vanargand_NudgeScreenPositionWithA, Vanargand_UpdateMode24Transition. Stubs (fresh stub build and cache): GetAvailablePosition and VanargandProjectile_Create shown, projection@3256, as the author reported. The stubbed run stops at its first changed poll, so the outcome is not compared; replayed to the end without a baseline, both runs complete (3302 polls, no fault) and the outcome fails at 3240 target0 = 0 (GetAvailablePosition) and at 3229 activeMask = 0 (Create). At 3256 Vanargand's hp falls 6341 -> 6270 on both engines (the reflected projectile reaches him); with the stub it does not. Shown by a changed sampled value, not by a stall. NudgeScreenPositionWithA (1 hit) and UpdateMode24Transition (164 hits) are not shown: withheld.",
+   "reason": "Ledger 13 2026-12-09 (wk-ledger13): bank 0070 (story 187, 6165) on the unchanged battery, button input only (the segment rewinds trials, the take plays one): the opening break and the left claw with the sword, Dark Trance, then a plain sword swing (trance over, no damage) turns a sweep projectile created without a targetSource (VanargandProjectile_Create); VanargandProjectile_UpdateApproachLaunch aims it at SceneActors_GetAvailablePosition() (Vanargand's scene-actor target). Fresh take of the segment: quality pass, 0 damage in every fight, keyRuns and samples identical to the recipe, ROM replay match. Observer vanargand-projectile-v1 reads the pool task (list 9, destroy VanargandProjectilePool_Destroy 081B6FFC) live: activeMask +0x18, slot state +1 and target +0x54 at stride 0x234 from +0x24 (struct VanargandProjectilePool). Samples 998, 3229 (slot 0 in state 1, target 0200A3A4), 3240 (target 0200D288), 3301. Partial ledger: pass, ROM match, 1303 entries; new: GetAvailablePosition, VanargandProjectile_Create, Vanargand_NudgeScreenPositionWithA, VanargandAction_Bitten. Stubs (fresh stub build and cache): GetAvailablePosition and VanargandProjectile_Create shown, projection@3256, as the author reported. The stubbed run stops at its first changed poll, so the outcome is not compared; replayed to the end without a baseline, both runs complete (3302 polls, no fault) and the outcome fails at 3240 target0 = 0 (GetAvailablePosition) and at 3229 activeMask = 0 (Create). At 3256 Vanargand's hp falls 6341 -> 6270 on both engines (the reflected projectile reaches him); with the stub it does not. Shown by a changed sampled value, not by a stall. NudgeScreenPositionWithA (1 hit) and UpdateMode24Transition (164 hits) are not shown: withheld.",
    "verdict": "pass"
   },
   "pilot-white-forest-bomber": {
@@ -3453,7 +3453,7 @@
     "Player_OnChargeMotionExit",
     "ScreenPalette_UpdateTransition",
     "VanargandProjectile_UpdateExpiry",
-    "Vanargand_AdvanceEffectStageThree",
+    "Vanargand_FadeOutBackdrop",
     "Vanargand_BlendPaletteBanks",
     "Vanargand_DestroyTransientEffect",
     "Vanargand_InitTransientEffect",
@@ -4391,8 +4391,8 @@
    "blob": "085af383ac1f9f305fdb31c608c03d017592cfd0",
    "content": "510f13db8af19db0434ea1457ab5fa348162bfcb9096fb60efaf865360833d95",
    "notShown": [
-    "Vanargand_UpdateActiveExitTransition",
-    "Vanargand_UpdateDelayedPartAnimation"
+    "VanargandScript_PartReveal",
+    "Vanargand_UpdatePartReveal"
    ],
    "reason": "Stub test 2026-12-09 (ledger9): not read by a reviewer. A stub of each listed function (return zero; return the first argument or 1) changed no compared sample (notes/stubtest_2026-12-09.md); they are withheld, the rest of the recipe keeps its ordinary credit.",
    "verdict": "pass"

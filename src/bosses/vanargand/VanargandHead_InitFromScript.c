@@ -11,12 +11,7 @@ void VanargandHead_InitBackgroundAndMotion(struct DepartureActor *);
 void VanargandHead_InitDisplaySprites(struct DepartureActor *);
 void VanargandHead_InitResources(void *);
 void *VanargandHead_CreateEffectPool(void);
-s32 VanargandHead_IgnoreResponse(void);
-
-static inline void SetResponse(s32 (*fn)(void), s32 (**slot)(void))
-{
-    *slot = fn;
-}
+u8 VanargandHead_IgnoreResponse(void *);
 
 s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
 {
@@ -67,8 +62,8 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     SceneActors_Initialize(base, id, slot, &position, zero);
     base->savedFacing = zero;
     SceneActors_Register((struct StateActor *)actor, slot);
-    owner->motionMode = Script_GetKeywordValue('i', 0);
-    SetResponse(VanargandHead_IgnoreResponse, &owner->response);
+    owner->base.locked = Script_GetKeywordValue('i', 0);
+    BossActor_SetDamageHook(&owner->base, VanargandHead_IgnoreResponse);
     SceneActors_SetHealthLimits(base, health, health, extra);
     actor->healthSeventh = Div(health, 7);
     actor->healthTenth = Div(health, 10);
@@ -84,13 +79,13 @@ s32 VanargandHead_InitFromScript(struct DepartureActor *actor, s32 id)
     actor->effectResource = 0x2E90;
     VanargandHead_InitDisplaySprites(actor);
 
-    motionMode = &owner->motionMode;
+    motionMode = &owner->base.locked;
     for (fillIndex = 0; fillIndex < 16; fillIndex++)
         actor->flashPalette[fillIndex] = 0x7FFF;
     VanargandHead_InitResources(actor);
 
     mask = 0x10;
-    owner->actorFlags |= mask;
+    owner->base.actionFlags |= mask;
     if (*motionMode == 0)
         DepartureActor_StartPhase(owner, 0, 0, 5);
     else {
