@@ -83,14 +83,14 @@ struct SceneActorRegistryManager {
     u16 unknown28, frame;
     u32 flags;
     u8 mode, unknown31;
-    u16 field32;
+    u16 linkedCount; /* actors linked now; SceneActorRegistry_LinkActor refuses a 21st */
     struct Task *controlTask, *variantTask, *attachmentTask;
     u8 unknown40[0x10];
     struct Task *category14Task;
     u16 controlTaskId, variantTaskId, attachmentTaskId;
     u8 unknown5A[6];
     u16 category14TaskId;
-    u16 field62;
+    u16 linkCount; /* links since the manager started (never decremented) */
     struct SceneActorPaletteTransition category10, category23;
     u8 unknown1CC[0xB4];
     u32 subsystem[2];

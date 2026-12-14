@@ -6,8 +6,8 @@ s32 SceneActorRegistry_InitializeManager(struct SceneActorRegistryManager *manag
 {
     manager->resourceId = (u16)resourceId;
     manager->frame = 0;
-    manager->field32 = 0;
-    manager->field62 = 0;
+    manager->linkedCount = 0;
+    manager->linkCount = 0;
     manager->mode = 3;
     SceneActorRegistry_InitializeList(manager);
     gSceneActorRegistryManager = manager;

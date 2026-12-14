@@ -26,7 +26,7 @@ u8 SceneActorRegistry_LinkActor(struct ChaseActor *actor)
     if (TrackPairs() &&
         !SceneActorRecord_CanRecordPair(gScriptEntryProcedure, (u16)actor->base.body.id))
         return 0;
-    if (manager->field32 > 19 || SceneActorRegistry_FindById(actor->base.body.id))
+    if (manager->linkedCount > 19 || SceneActorRegistry_FindById(actor->base.body.id))
         return 0;
     node = Heap_Alloc(sizeof(*node));
     Memory_Clear(node, sizeof(*node));
@@ -38,7 +38,7 @@ u8 SceneActorRegistry_LinkActor(struct ChaseActor *actor)
     if (!(actor->base.statusFlags & mask))
         TerrainOverlay_QueueAddActor(&actor->base.body.id);
     SceneActorRegistry_EnsureActorSubsystems(manager, actor);
-    manager->field32++;
-    manager->field62++;
+    manager->linkedCount++;
+    manager->linkCount++;
     return 1;
 }
