@@ -1675,7 +1675,7 @@ void Ghost_DrainPlayer(struct ChaseActor *actor)
         Sound_PlaySong(0x3CC);
         Chase_SetBehavior(actor, GHOST_ACTION_RECOIL);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-        MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~4);
+        MonsterInit_MaskColliderFlags(&actor->base.colliderA, ~CONTACT_COLLIDER_DISABLED);
     } else {
         ++actor->base.stateTimer;
     }
