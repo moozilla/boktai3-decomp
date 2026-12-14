@@ -19,7 +19,7 @@ u8 SceneActorReaction_BeginTargetRecovery(struct ChaseActor *actor)
     SceneActorChase_SetActorFlags(actor, 0x100);
     actor->base.animationDurationScale = 64;
     SceneActorAnimation_SelectDirectionalEntry(actor, 0);
-    SceneActorTerrain_EnterState(actor, 3, 1, 0);
+    SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
     SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
     SceneActorChase_SetActorFlags(actor, 0x10);
     SceneActorDelay_Prepare(&group->response, actor->base.onStanding, 9, 30);

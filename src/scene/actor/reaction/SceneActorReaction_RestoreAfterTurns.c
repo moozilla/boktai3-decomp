@@ -16,7 +16,7 @@ void SceneActorReaction_RestoreAfterTurns(struct ChaseActor *actor, s32 frame)
             /* data holds the entry control, then the random table. */
             const void *data;
 
-            SceneActorTerrain_EnterState(actor, 3, 1, 0);
+            SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
             data = actor->base.onEntry;
             SceneActorChase_SetControl(actor, (void *)data, 2);
             if (group->turn.turnsRemaining == 1) {

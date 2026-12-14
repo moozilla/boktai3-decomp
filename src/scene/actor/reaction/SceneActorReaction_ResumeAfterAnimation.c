@@ -21,7 +21,7 @@ void SceneActorReaction_ResumeAfterAnimation(struct ChaseActor *actor, s32 unuse
             actor->base.behaviorFlags |= mask;
         }
         SceneActorAnimation_SelectDirectionalEntry((void *)actor, 0);
-        SceneActorTerrain_EnterState(actor, 3, 1, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         SceneActorChase_SetControl(actor, group->routeResumeControl, 15);
     }
 }

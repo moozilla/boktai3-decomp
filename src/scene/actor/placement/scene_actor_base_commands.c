@@ -67,7 +67,7 @@ void SceneActorPlacement_ResumeResetControl(struct RoomActor *actor)
             ActorShadow_Enable(actor->shadow);
         EnableCollider(&actor->colliderA);
         SceneActorRegistry_ResetRouteAndColliders((void *)actor);
-        SceneActorTerrain_EnterState((struct ChaseActor *)actor, 3, 0, 0);
+        SceneActorTerrain_EnterState((struct ChaseActor *)actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         SceneActorChase_SetControl((struct ChaseActor *)actor, actor->onHidden, 12);
     }
 }

@@ -18,7 +18,7 @@ void SceneActorControl_UpdateCallbackTrigger(struct ChaseActor *actor)
     } else if (actor->base.stepDone) {
         Trigger_ConsumePending(((u8 *)actor) + 0xC, 1);
         SceneActorChase_SetControl(actor, SceneActorControl_OnIdle, 0x10);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         SetFlags(actor, 0x1000);
     } else {
         actor->base.stateTimer++;

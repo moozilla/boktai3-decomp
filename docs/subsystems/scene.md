@@ -245,6 +245,27 @@ terrain (`TerrainOverlay_QueueAddActor` from `SceneActorRegistry_LinkActor`);
   sprite slots placed by script (`SceneActorControl_CreateFromScript`, keyword `p` position,
   `r` flip), each run by kind (0 nothing, 1 `SceneActorControl_TickActive`, 2
   `SceneActorControl_TickDeparture`). Their purpose in play is not known yet.
+* **The camera** (`scene/camera/`, `struct SceneCameraController`, `gActiveCamera`): the
+  kind 6 cutscene receiver (`Camera_DispatchCommands`: reset, snap_to, pan_to, quake,
+  follow_player). Two kinds of shaking: a **shake** (`Camera_RequestShake`, `shakeStrength`,
+  a fresh random `shakeOffsetX/Z` within the strength every frame; measured in the prologue's
+  Vanargand fight, strengths 10, 20 and 50, offsets jittering every frame) and a **quake**
+  (`Camera_SetQuake(targetStrength, frames, mode)`: ramps `quakeStrength` to the target over
+  `quakeRampFrames`; mode 1 with 0 frames stops it, mode 1 also ends it at the target,
+  `quakeStopsAtTarget`). The quake was not seen in the prologue. Bounds commands take two
+  ranges, keyword `I` (low) and `A` (high), stored as diagonal limits
+  (`Camera_ClampDiagonalPosition`).
+* **Pooled actors** (`scene/actor/pooled_actor_*`): the `S` script keyword sets the eight
+  collider stats, body power, attack power, knockback, invincibility frames and the reward
+  and reaction flags (defaults 10, 50, 20, 10, 0, 0, 0, 0).
+* **Attachments** (`ActorAttachment_*`, `docs/ACTOR_ATTACHMENT.md`): `followMode` indexes
+  the mode handlers; the height record is `rest`/`start`/`current` with `heightDrift`.
+  `ActorAttachment_NotifySourceState` plays the source's voice by monster category (ghoul
+  song 0xEE, mummy 0xFF unless resource kind 3, golem its variant event sound).
+* **Routes**: a route point's second byte is a wait in frames
+  (`Route_GetCurrentPointWait`, read by the wait and timed phases); not measured.
+* **Sunlit area entries** carry a `ContactPosition` and a `DisplaySequenceSprite` (frame =
+  the entry's kind, priority 3).
 
 ## Unknowns
 
@@ -261,3 +282,6 @@ terrain (`TerrainOverlay_QueueAddActor` from `SceneActorRegistry_LinkActor`);
 * `Bat_UpdateRetreatAnimation` measures time in ticks of `gPlayers[0]->facingChangeEffects`, a
   player byte whose meaning is open.
 * What the script markers at 0x08066F90 are in the game.
+* `flags868` bit 0x10 with terrain cell flag 0x80 kills a monster standing on such a cell
+  (`SceneActorMotion_Update`); not measured.
+* The camera quake (`Camera_SetQuake`) and the route wait were named from the code only.

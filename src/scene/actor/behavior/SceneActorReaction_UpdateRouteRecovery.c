@@ -25,7 +25,7 @@ void SceneActorReaction_UpdateRouteRecovery(struct ChaseActor *actor)
         struct ContactPosition target;
         SceneActorChase_ClearWordFlags(&actor->base.behaviorFlags, 0x100);
         SceneActorAttachment_ReplaceResponseSlot(actor, 0, 2, actor->base.category);
-        SceneActorTerrain_EnterState(actor, 3, 1, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         SceneActorChase_SetControl(actor, SceneActorReaction_RestoreAfterDelay, 14);
         SceneActorBehavior_SetWordFlags(&actor->base.behaviorFlags, 0x10);
         {

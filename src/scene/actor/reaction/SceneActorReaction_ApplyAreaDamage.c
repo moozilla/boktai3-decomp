@@ -110,13 +110,13 @@ u8 SceneActorReaction_ApplyAreaDamage(struct ChaseActor *actor)
         collider->responseValue = 0;
         ActorStatus_ClearDrawableFlags(actor, 1);
         SceneActorChase_SetControl(actor, actor->base.onDefeat, 17);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         actor->base.hitOwners = 32;
         SceneActorRecord_RecordDefeat(actor);
     } else {
         SetHitFlags(0x20, (void *)&actor->base.motionFlags);
         SceneActorChase_SetControl(actor, actor->base.onReaction, 0x12);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
     }
     {
         u32 mask = 0x2000;

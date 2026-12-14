@@ -45,7 +45,7 @@ void SceneActorPlacement_ResetToPathPoint(struct ChaseActor *object, u32 pathId,
         SceneActorPlacement_ClearColliderFlags(&actor->base.colliderA, 4);
         ActorStatus_SetDrawableFlags(actor, 2);
         ActorStatus_ClearDrawableFlags(actor, 1);
-        SceneActorTerrain_EnterState(actor, 3, 0, 0);
+        SceneActorTerrain_EnterState(actor, SCENE_ACTOR_STATE_CONTROL_ONLY, 0, 0);
         SceneActorChase_SetControl(actor, actor->base.onHidden, 0xC);
     }
 }

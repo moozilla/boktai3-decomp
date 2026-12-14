@@ -71,7 +71,7 @@ void SceneActorTarget_ResetContactResponse(struct RoomActor *inputActor)
             *field &= clearMask;
         }
         a->base.pendingControl = 0;
-        SceneActorTerrain_EnterState(a, 3, 1, 0);
+        SceneActorTerrain_EnterState(a, SCENE_ACTOR_STATE_CONTROL_ONLY, 1, 0);
         {
             u32 mask = ~0x80;
             a->base.behaviorFlags &= mask;
