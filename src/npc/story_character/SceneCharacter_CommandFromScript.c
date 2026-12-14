@@ -1,13 +1,8 @@
+#include "scene/collision/packed_contact_vector.h"
 #include "npc/story_character/scene_character.h"
 #include "engine/engine.h"
 #include "engine/ram.h"
 #include "engine/task_manager.h"
-struct PackedVec {
-    u32 x : 16;
-    u32 y : 16;
-    u32 z : 16;
-    u32 pad : 16;
-};
 s32 SceneCharacter_GetModelId(s32);
 s32 SceneCharacter_GetPaletteIndex(s32);
 s32 SceneCharacter_GetResourceVariant(s32);
@@ -135,7 +130,7 @@ s32 SceneCharacter_CommandFromScript(void)
             }
             break;
         case 8:
-            if (npc->kind == 5) {
+            if (npc->kind == SCENE_CHARACTER_ZAZIE) {
                 SceneCharacter_SetCommandState(npc, 0x2A);
                 SceneCharacter_StartMotion(npc, StoryCharacter_StartKind5Animation9AndAttach, 0x28);
             } else if (npc->kind == 0x1B) {

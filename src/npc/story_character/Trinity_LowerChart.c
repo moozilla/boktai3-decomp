@@ -1,3 +1,4 @@
+#include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 void Trinity_LowerChart(u32 a, struct SceneActor *p)
@@ -7,7 +8,7 @@ void Trinity_LowerChart(u32 a, struct SceneActor *p)
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
-            case 27:
+            case SCENE_CHARACTER_TRINITY:
                 entry = 0x1a;
                 break;
             case 4 ... 26:

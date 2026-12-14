@@ -8614,7 +8614,7 @@ addr,name,mode,confidence,source,notes
 081C6C6C,Trinity_HoldLook,thumb,low,src-alias,motion 52 (cmd 28): 35E3 anim 8; the held look; cs8 "that's the... sun?"
 081C6D28,Trinity_TalkGesture,thumb,low,src-alias,motion 53 (cmd 70; 19 cutscene uses while she talks): 35E3 anims 11-13; a looping arm gesture
 081C6F68,Trinity_DrawWhip,thumb,low,src-alias,motion 54 (cmd 71): 35E3 anim 19; cs26 "I'm gonna defeat you!"
-081C7024,Trinity_WalkToTarget,thumb,low,src-alias,motion 55 (cmd 72): walks to the packet's position with footsteps; cs54; cs107
+081C7024,Trinity_RunToTarget,thumb,low,src-alias,motion 55 (cmd 72; cs54; cs107): runs to the packet's position with her run cycle (entry 9; 35E3 anim 17) and footsteps
 081C725C,Trinity_CrackWhip,thumb,low,src-alias,motion 56 (cmd 73): 35E3 anims 20-21 after drawing the whip
 081C73D0,Trinity_FallOnBackside,thumb,low,src-alias,motion 57 (cmd 74): 35E3 anim 25; the start of the sit-down fall
 081C74F0,Trinity_KnockedDown,thumb,low,src-alias,motion 58 (cmd 75; 17 uses): 35E3 anims 25-26 while she drops to the terrain height; cs26 after the Count's blow
@@ -8732,7 +8732,7 @@ addr,name,mode,confidence,source,notes
 081CCC38,Trinity_CommandHoldLook,thumb,low,src-alias,command state: requests motion 52 (Trinity_HoldLook) and waits for it to finish
 081CCC60,Trinity_CommandTalkGesture,thumb,low,src-alias,command state: requests motion 53 (Trinity_TalkGesture) and waits for it to finish
 081CCC88,Trinity_CommandDrawWhip,thumb,low,src-alias,command state: requests motion 54 (Trinity_DrawWhip) and waits for it to finish
-081CCCB0,Trinity_CommandWalkToTarget,thumb,low,src-alias,command state: requests motion 55 (Trinity_WalkToTarget) and waits for it to finish
+081CCCB0,Trinity_CommandRunToTarget,thumb,low,src-alias,command state: requests motion 55 (Trinity_RunToTarget) and waits for it to finish
 081CCCD8,Trinity_CommandCrackWhip,thumb,low,src-alias,command state: requests motion 56 (Trinity_CrackWhip) and waits for it to finish
 081CCD00,Trinity_CommandFallOnBackside,thumb,low,src-alias,command state: requests motion 57 (Trinity_FallOnBackside)
 081CCD24,Trinity_CommandKnockedDown,thumb,low,src-alias,command state: requests motion 58 (Trinity_KnockedDown) and waits for it to finish

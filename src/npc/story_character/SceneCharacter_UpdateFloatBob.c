@@ -15,14 +15,14 @@ void SceneCharacter_UpdateFloatBob(void *context, struct SceneActor *actor)
         if (actor->kind == 0x1d && actor->state == 1) {
             u32 animation;
             switch (actor->kind) {
-                case 0x1d:
+                case SCENE_CHARACTER_PHANTOM_SABATA:
                     animation = 0xb;
                     break;
-                case 4:
-                case 9:
-                case 0x10:
-                case 0x14:
-                case 0x18:
+                case SCENE_CHARACTER_ITEM_SHOP_CLERK:
+                case SCENE_CHARACTER_CARMILLA:
+                case SCENE_CHARACTER_MARCELLO:
+                case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
+                case SCENE_CHARACTER_COACH:
                 default:
                     animation = 0;
                     break;

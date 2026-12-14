@@ -17,82 +17,82 @@ void StoryCharacter_StartKind5Animation9AndAttach(struct SceneActorManager *ctx,
         p->animationEntered = 0;
         p->finished = 0;
         switch (p->kind) {
-            case 4:
+            case SCENE_CHARACTER_ITEM_SHOP_CLERK:
                 r = 0;
                 break;
-            case 5:
+            case SCENE_CHARACTER_ZAZIE:
                 r = 9;
                 break;
-            case 6:
+            case SCENE_CHARACTER_SWORD_SHOP_CLERK:
                 r = 0;
                 break;
-            case 7:
+            case SCENE_CHARACTER_ACCESSORY_SHOP_CLERK:
                 r = 0;
                 break;
-            case 8:
+            case SCENE_CHARACTER_LADY:
                 r = 0;
                 break;
-            case 9:
+            case SCENE_CHARACTER_CARMILLA:
                 r = 0;
                 break;
-            case 10:
+            case SCENE_CHARACTER_CARMILLA_MEMORY:
                 r = 0;
                 break;
-            case 11:
+            case SCENE_CHARACTER_OLD_MAN:
                 r = 0;
                 break;
-            case 12:
+            case SCENE_CHARACTER_OLD_WOMAN:
                 r = 0;
                 break;
-            case 13:
+            case SCENE_CHARACTER_OLDER_GIRL:
                 r = 0;
                 break;
-            case 14:
+            case SCENE_CHARACTER_UNPLACED_E2FE:
                 r = 0;
                 break;
-            case 15:
+            case SCENE_CHARACTER_SMITH:
                 r = 0;
                 break;
-            case 16:
+            case SCENE_CHARACTER_MARCELLO:
                 r = 0;
                 break;
-            case 17:
+            case SCENE_CHARACTER_UNPLACED_DFCE:
                 r = 0;
                 break;
-            case 18:
+            case SCENE_CHARACTER_YOUNG_MAN:
                 r = 0;
                 break;
-            case 19:
+            case SCENE_CHARACTER_VIOLET:
                 r = 0;
                 break;
-            case 20:
+            case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
                 r = 0;
                 break;
-            case 21:
+            case SCENE_CHARACTER_UNPLACED_DFFE:
                 r = 0;
                 break;
-            case 22:
+            case SCENE_CHARACTER_COFFIN_SHOPKEEPER:
                 r = 0;
                 break;
-            case 23:
+            case SCENE_CHARACTER_UNPLACED_E03E:
                 r = 0;
                 break;
-            case 24:
+            case SCENE_CHARACTER_COACH:
                 r = 0;
                 break;
-            case 25:
+            case SCENE_CHARACTER_ENNIO:
                 r = 0;
                 break;
-            case 26:
+            case SCENE_CHARACTER_LUIS:
                 r = 0;
                 break;
-            case 27:
+            case SCENE_CHARACTER_TRINITY:
                 r = 0;
                 break;
-            case 28:
+            case SCENE_CHARACTER_TRINITY_BOUND:
                 r = 0;
                 break;
-            case 29:
+            case SCENE_CHARACTER_PHANTOM_SABATA:
                 r = 0;
                 break;
             default:

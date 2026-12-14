@@ -7,7 +7,7 @@ void SceneCharacter_UpdateFloatBob(void *, struct SceneActor *);
 s32 SceneCharacter_UpdateDisplay(void *context, struct SceneActor *actor)
 {
     Actor_UpdateVisibilityAndShadow(context, actor);
-    if (actor->kind == 29 || actor->kind == 9) {
+    if (actor->kind == SCENE_CHARACTER_PHANTOM_SABATA || actor->kind == SCENE_CHARACTER_CARMILLA) {
         SceneCharacter_UpdatePaletteFade(context, actor);
         SceneCharacter_UpdateFloatBob(context, actor);
     }

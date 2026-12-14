@@ -55,7 +55,7 @@ void Trinity_TurnToLook(u32 a, void *);
 void Trinity_HoldLook(u32 a, void *);
 void Trinity_TalkGesture(u32 a, void *);
 void Trinity_DrawWhip(u32 a, void *);
-void Trinity_WalkToTarget(void *unused, void *);
+void Trinity_RunToTarget(void *unused, void *);
 void Trinity_CrackWhip(u32 a, void *);
 void Trinity_FallOnBackside(u32 a, void *);
 void Trinity_KnockedDown(void *ctx, void *, s32 tick);
@@ -152,7 +152,7 @@ void *gSceneCharacterStateEntries[] = {
     Trinity_HoldLook,
     Trinity_TalkGesture,
     Trinity_DrawWhip,
-    Trinity_WalkToTarget,
+    Trinity_RunToTarget,
     Trinity_CrackWhip,
     Trinity_FallOnBackside,
     Trinity_KnockedDown,

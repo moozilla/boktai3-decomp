@@ -1,3 +1,4 @@
+#include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 s32 DisplayAnimation_TestFinished(struct DisplayAnimation *);
 #include "scene/motion/scene_actor_terrain.h"
@@ -21,82 +22,82 @@ void TrinityBound_DropToGround(void *ctx, struct SceneActor *npc, s32 tick)
         npc->animationEntered = 0;
         npc->finished = 0;
         switch (npc->kind) {
-            case 4:
+            case SCENE_CHARACTER_ITEM_SHOP_CLERK:
                 anim = 0;
                 break;
-            case 5:
+            case SCENE_CHARACTER_ZAZIE:
                 anim = 0;
                 break;
-            case 6:
+            case SCENE_CHARACTER_SWORD_SHOP_CLERK:
                 anim = 0;
                 break;
-            case 7:
+            case SCENE_CHARACTER_ACCESSORY_SHOP_CLERK:
                 anim = 0;
                 break;
-            case 8:
+            case SCENE_CHARACTER_LADY:
                 anim = 0;
                 break;
-            case 9:
+            case SCENE_CHARACTER_CARMILLA:
                 anim = 0;
                 break;
-            case 10:
+            case SCENE_CHARACTER_CARMILLA_MEMORY:
                 anim = 0;
                 break;
-            case 11:
+            case SCENE_CHARACTER_OLD_MAN:
                 anim = 0;
                 break;
-            case 12:
+            case SCENE_CHARACTER_OLD_WOMAN:
                 anim = 0;
                 break;
-            case 13:
+            case SCENE_CHARACTER_OLDER_GIRL:
                 anim = 0;
                 break;
-            case 14:
+            case SCENE_CHARACTER_UNPLACED_E2FE:
                 anim = 0;
                 break;
-            case 15:
+            case SCENE_CHARACTER_SMITH:
                 anim = 0;
                 break;
-            case 16:
+            case SCENE_CHARACTER_MARCELLO:
                 anim = 0;
                 break;
-            case 17:
+            case SCENE_CHARACTER_UNPLACED_DFCE:
                 anim = 0;
                 break;
-            case 18:
+            case SCENE_CHARACTER_YOUNG_MAN:
                 anim = 0;
                 break;
-            case 19:
+            case SCENE_CHARACTER_VIOLET:
                 anim = 0;
                 break;
-            case 20:
+            case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
                 anim = 0;
                 break;
-            case 21:
+            case SCENE_CHARACTER_UNPLACED_DFFE:
                 anim = 0;
                 break;
-            case 22:
+            case SCENE_CHARACTER_COFFIN_SHOPKEEPER:
                 anim = 0;
                 break;
-            case 23:
+            case SCENE_CHARACTER_UNPLACED_E03E:
                 anim = 0;
                 break;
-            case 24:
+            case SCENE_CHARACTER_COACH:
                 anim = 0;
                 break;
-            case 25:
+            case SCENE_CHARACTER_ENNIO:
                 anim = 0;
                 break;
-            case 26:
+            case SCENE_CHARACTER_LUIS:
                 anim = 0;
                 break;
-            case 27:
+            case SCENE_CHARACTER_TRINITY:
                 anim = 0;
                 break;
-            case 28:
+            case SCENE_CHARACTER_TRINITY_BOUND:
                 anim = 7;
                 break;
-            case 29:
+            case SCENE_CHARACTER_PHANTOM_SABATA:
                 anim = 0;
                 break;
             default:

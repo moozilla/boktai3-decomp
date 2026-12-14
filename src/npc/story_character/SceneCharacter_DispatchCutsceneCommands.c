@@ -69,7 +69,7 @@ void SceneCharacter_DispatchCutsceneCommands(struct SceneActor *npc)
                 } break;
                 case 1: {
                     setFacing(npc, (u8)((((u8 *)m)[8] + 5) << 5));
-                    if (npc->kind == 29) {
+                    if (npc->kind == SCENE_CHARACTER_PHANTOM_SABATA) {
                         if (npc->work.effects.tag == 1) {
                             setState(npc, 93);
                             npc->commandEntered = 1;
@@ -433,28 +433,28 @@ void SceneCharacter_DispatchCutsceneCommands(struct SceneActor *npc)
                     npc->commandEntered = 1;
                 } break;
                 case 30: {
-                    if (npc->kind == 9) {
+                    if (npc->kind == SCENE_CHARACTER_CARMILLA) {
                         setState(npc, 25);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 4) {
+                    } else if (npc->kind == SCENE_CHARACTER_ITEM_SHOP_CLERK) {
                         setState(npc, 33);
                         npc->commandEntered = 1;
                     }
                 } break;
                 case 27: {
-                    if (npc->kind == 5) {
+                    if (npc->kind == SCENE_CHARACTER_ZAZIE) {
                         setState(npc, 38);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 4) {
+                    } else if (npc->kind == SCENE_CHARACTER_ITEM_SHOP_CLERK) {
                         setState(npc, 31);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 27) {
+                    } else if (npc->kind == SCENE_CHARACTER_TRINITY) {
                         setState(npc, 53);
                         npc->commandEntered = 1;
                     } else if ((u8)(npc->kind - 9) <= 1) {
                         setState(npc, 24);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 29) {
+                    } else if (npc->kind == SCENE_CHARACTER_PHANTOM_SABATA) {
                         setState(npc, 88);
                         npc->commandEntered = 1;
                     }
@@ -463,46 +463,46 @@ void SceneCharacter_DispatchCutsceneCommands(struct SceneActor *npc)
                     if ((u8)(npc->kind - 9) <= 1) {
                         setState(npc, 23);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 4) {
+                    } else if (npc->kind == SCENE_CHARACTER_ITEM_SHOP_CLERK) {
                         setState(npc, 30);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 5) {
+                    } else if (npc->kind == SCENE_CHARACTER_ZAZIE) {
                         setState(npc, 37);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 27) {
+                    } else if (npc->kind == SCENE_CHARACTER_TRINITY) {
                         setState(npc, 69);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 28) {
+                    } else if (npc->kind == SCENE_CHARACTER_TRINITY_BOUND) {
                         setState(npc, 80);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 29) {
+                    } else if (npc->kind == SCENE_CHARACTER_PHANTOM_SABATA) {
                         setState(npc, 87);
                         npc->commandEntered = 1;
                     }
                 } break;
                 case 83: {
-                    if (npc->kind == 27) {
+                    if (npc->kind == SCENE_CHARACTER_TRINITY) {
                         setState(npc, 68);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 28) {
+                    } else if (npc->kind == SCENE_CHARACTER_TRINITY_BOUND) {
                         setState(npc, 81);
                         npc->commandEntered = 1;
                     }
                 } break;
                 case 31: {
-                    if (npc->kind == 4) {
+                    if (npc->kind == SCENE_CHARACTER_ITEM_SHOP_CLERK) {
                         setState(npc, 34);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 5) {
+                    } else if (npc->kind == SCENE_CHARACTER_ZAZIE) {
                         setState(npc, 39);
                         npc->commandEntered = 1;
                     }
                 } break;
                 case 40: {
-                    if (npc->kind == 5) {
+                    if (npc->kind == SCENE_CHARACTER_ZAZIE) {
                         setState(npc, 43);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 15) {
+                    } else if (npc->kind == SCENE_CHARACTER_SMITH) {
                         setState(npc, 46);
                         npc->commandEntered = 1;
                     }
@@ -511,10 +511,10 @@ void SceneCharacter_DispatchCutsceneCommands(struct SceneActor *npc)
                     npc->targetAngle = (((u8 *)m)[8] + 5) << 5;
                     setFacing(npc, (npc->targetAngle + 128) & 255);
                     setSpeed(npc, m[5]);
-                    if (npc->kind == 27) {
+                    if (npc->kind == SCENE_CHARACTER_TRINITY) {
                         setState(npc, 59);
                         npc->commandEntered = 1;
-                    } else if (npc->kind == 28) {
+                    } else if (npc->kind == SCENE_CHARACTER_TRINITY_BOUND) {
                         setState(npc, 82);
                         npc->commandEntered = 1;
                     }

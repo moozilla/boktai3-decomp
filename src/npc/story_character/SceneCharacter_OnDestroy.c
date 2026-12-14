@@ -5,7 +5,7 @@ void SceneMessages_UnregisterReceiver(struct SceneEventReceiver *);
 
 s32 SceneCharacter_OnDestroy(void *context, struct SceneActor *actor)
 {
-    if (actor->kind == 29)
+    if (actor->kind == SCENE_CHARACTER_PHANTOM_SABATA)
         ParticlePool_Destroy(actor->work.effects.particleHandle);
     SceneMessages_UnregisterReceiver(&actor->receiver.queue);
 }

@@ -25,7 +25,7 @@ void StoryCharacter_ProcessDirectionMessages(struct SceneActor *actor)
             struct SceneEventDispatchState *event = gSceneEventDispatchState;
             struct SceneEventCommand *command = receiver->pending[event->phase][i];
             switch (command->kind) {
-                case 4: {
+                case SCENE_CHARACTER_ITEM_SHOP_CLERK: {
                     struct DirectionCommand *message = (void *)command;
                     actor->target.x = message->target.x;
                     actor->target.y = message->target.y;

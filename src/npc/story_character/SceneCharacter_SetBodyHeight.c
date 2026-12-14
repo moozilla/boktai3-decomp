@@ -4,19 +4,19 @@ void SceneCharacter_SetBodyHeight(struct SceneActor *p, s32 kind)
     s32 height;
     struct SceneActorBody *body;
     switch (kind) {
-        case 19:
-        case 20:
-        case 21:
+        case SCENE_CHARACTER_VIOLET:
+        case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
+        case SCENE_CHARACTER_UNPLACED_DFFE:
             height = SCENE_CHARACTER_HEIGHT_CHILD;
             break;
-        case 28:
-        case 43:
+        case SCENE_CHARACTER_TRINITY_BOUND:
+        case SCENE_CHARACTER_SEQUENCE_FIGURE:
             height = SCENE_CHARACTER_HEIGHT_LYING;
             break;
-        case 29:
+        case SCENE_CHARACTER_PHANTOM_SABATA:
             height = p->work.effects.tag == 1 ? SCENE_CHARACTER_HEIGHT_FLOATING : SCENE_CHARACTER_HEIGHT_DEFAULT;
             break;
-        case 9:
+        case SCENE_CHARACTER_CARMILLA:
             height = SCENE_CHARACTER_HEIGHT_FLOATING;
             break;
         default:

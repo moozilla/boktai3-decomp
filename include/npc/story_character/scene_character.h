@@ -23,12 +23,16 @@ enum SceneCharacterKind {
     SCENE_CHARACTER_OLD_MAN = 11,
     SCENE_CHARACTER_OLD_WOMAN = 12,
     SCENE_CHARACTER_OLDER_GIRL = 13,
+    SCENE_CHARACTER_UNPLACED_E2FE = 14,        /* no script places 14, 17, 21 or 23; named by sprite */
     SCENE_CHARACTER_SMITH = 15,
     SCENE_CHARACTER_MARCELLO = 16,
+    SCENE_CHARACTER_UNPLACED_DFCE = 17,
     SCENE_CHARACTER_YOUNG_MAN = 18,
     SCENE_CHARACTER_VIOLET = 19,
     SCENE_CHARACTER_GIRL_WITH_BRAIDS = 20,
+    SCENE_CHARACTER_UNPLACED_DFFE = 21,        /* child height, like Violet and the girl with braids */
     SCENE_CHARACTER_COFFIN_SHOPKEEPER = 22,
+    SCENE_CHARACTER_UNPLACED_E03E = 23,
     SCENE_CHARACTER_COACH = 24,                /* "Sunglasses Man" */
     SCENE_CHARACTER_ENNIO = 25,                /* ennio_clock_shop */
     SCENE_CHARACTER_LUIS = 26,

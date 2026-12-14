@@ -60,7 +60,7 @@ void Trinity_CommandTurnToLook(void *ctx, struct StateActor *p);
 void Trinity_CommandHoldLook(void *ctx, struct StateActor *p);
 void Trinity_CommandTalkGesture(void *ctx, struct StateActor *p);
 void Trinity_CommandDrawWhip(void *ctx, struct StateActor *p);
-void Trinity_CommandWalkToTarget(void *ctx, struct StateActor *p);
+void Trinity_CommandRunToTarget(void *ctx, struct StateActor *p);
 void Trinity_CommandCrackWhip(void *ctx, struct StateActor *p);
 void Trinity_CommandFallOnBackside(void *ctx, struct StateActor *p);
 void Trinity_CommandKnockedDown(void *ctx, struct StateActor *p);
@@ -161,7 +161,7 @@ void *gSceneCharacterCommandStates[] = {
     Trinity_CommandHoldLook,
     Trinity_CommandTalkGesture,
     Trinity_CommandDrawWhip,
-    Trinity_CommandWalkToTarget,
+    Trinity_CommandRunToTarget,
     Trinity_CommandCrackWhip,
     Trinity_CommandFallOnBackside,
     Trinity_CommandKnockedDown,
@@ -283,7 +283,7 @@ STATE_COMMAND_WAIT(Trinity_CommandTurnToLook, 0x33)
 STATE_COMMAND_WAIT(Trinity_CommandHoldLook, 0x34)
 STATE_COMMAND_WAIT(Trinity_CommandTalkGesture, 0x35)
 STATE_COMMAND_WAIT(Trinity_CommandDrawWhip, 0x36)
-STATE_COMMAND_WAIT(Trinity_CommandWalkToTarget, 0x37)
+STATE_COMMAND_WAIT(Trinity_CommandRunToTarget, 0x37)
 STATE_COMMAND_WAIT(Trinity_CommandCrackWhip, 0x38)
 STATE_COMMAND_GO(Trinity_CommandFallOnBackside, 0x39)
 STATE_COMMAND_WAIT(Trinity_CommandKnockedDown, 0x3a)

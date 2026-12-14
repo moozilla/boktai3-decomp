@@ -1,3 +1,4 @@
+#include "npc/story_character/scene_character.h"
 #include "npc/manager/scene_actor_lifecycle.h"
 void DisplayAnimation_SetFlags(void *, u32);
 void DisplayAnimation_ClearFlags(void *, u32);
@@ -29,33 +30,33 @@ void Trinity_AscendInLight(u32 a, struct SceneActor *p, s32 a2)
         p->finished = 0;
         DisplayAnimation_SetFlags(&p->drawable.common, 2);
         switch (p->kind) {
-            case 27:
+            case SCENE_CHARACTER_TRINITY:
                 animId = 0x10;
                 break;
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
-            case 16:
-            case 17:
-            case 18:
-            case 19:
-            case 20:
-            case 21:
-            case 22:
-            case 24:
-            case 25:
-            case 26:
-            case 28:
-            case 29:
+            case SCENE_CHARACTER_ITEM_SHOP_CLERK:
+            case SCENE_CHARACTER_ZAZIE:
+            case SCENE_CHARACTER_SWORD_SHOP_CLERK:
+            case SCENE_CHARACTER_ACCESSORY_SHOP_CLERK:
+            case SCENE_CHARACTER_LADY:
+            case SCENE_CHARACTER_CARMILLA:
+            case SCENE_CHARACTER_CARMILLA_MEMORY:
+            case SCENE_CHARACTER_OLD_MAN:
+            case SCENE_CHARACTER_OLD_WOMAN:
+            case SCENE_CHARACTER_OLDER_GIRL:
+            case SCENE_CHARACTER_UNPLACED_E2FE:
+            case SCENE_CHARACTER_SMITH:
+            case SCENE_CHARACTER_MARCELLO:
+            case SCENE_CHARACTER_UNPLACED_DFCE:
+            case SCENE_CHARACTER_YOUNG_MAN:
+            case SCENE_CHARACTER_VIOLET:
+            case SCENE_CHARACTER_GIRL_WITH_BRAIDS:
+            case SCENE_CHARACTER_UNPLACED_DFFE:
+            case SCENE_CHARACTER_COFFIN_SHOPKEEPER:
+            case SCENE_CHARACTER_COACH:
+            case SCENE_CHARACTER_ENNIO:
+            case SCENE_CHARACTER_LUIS:
+            case SCENE_CHARACTER_TRINITY_BOUND:
+            case SCENE_CHARACTER_PHANTOM_SABATA:
             default:
                 animId = 0;
                 break;
