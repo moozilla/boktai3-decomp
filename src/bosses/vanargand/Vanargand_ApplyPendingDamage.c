@@ -17,7 +17,7 @@ static inline u32 partFlags(struct VanargandPairAttack *p)
 }
 // confidence=low: distinguishes accumulated body damage from paired-part contact damage.
 void DamageNumberDisplay_ShowWithDefaultScale(void *, s32, s32, void *, s32);
-void Vanargand_UpdatePaletteLeap(void *, s32);
+void Vanargand_UpdateHitLeap(void *, s32);
 static inline s16 ReadAccumulatedDamage(struct VanargandPairAttack *actor, s16 **field)
 {
     *field = &actor->accumulatedDamage;
@@ -88,7 +88,7 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
         if (p->health <= 0) {
             VanargandPairAttack_SetFlags(p, 2);
         } else if (self->part.flags & 4) {
-            Vanargand_StartReaction(p, 20, Vanargand_UpdatePaletteLeap);
+            Vanargand_EnterState(p, VANARGAND_STATE_HIT_LEAP, Vanargand_UpdateHitLeap);
             mask = 0x10000;
             p->flags |= mask;
             return 1;

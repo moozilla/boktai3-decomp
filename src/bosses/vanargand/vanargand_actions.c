@@ -33,7 +33,7 @@ void Vanargand_SetPendingCue(void *, u16);
 
 u32 PairedSceneActor_GetActiveMask(struct VanargandAttackPair *);
 
-void Vanargand_UpdateSingleHalfAction(struct VanargandPairAttack *p)
+void Vanargand_RegrowHalf(struct VanargandPairAttack *p)
 {
     u32 mask = 4;
     p->flags |= mask;
@@ -180,7 +180,7 @@ void Vanargand_UpdateMotionReturn(struct VanargandPairAttack *p)
 
 void Sound_PlaySong(u32);
 
-void Vanargand_UpdateTimedAnimationAttack(struct VanargandPairAttack *p)
+void Vanargand_UpdateLongHold(struct VanargandPairAttack *p)
 {
     struct AnimSprite *animation = &p->animation;
     u32 mask = 0x40;

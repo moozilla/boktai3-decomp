@@ -1,9 +1,9 @@
 #include "global.h"
 #include "bosses/vanargand/vanargand_pair_attack.h"
 
-void ActorSoundPhase_StartTimedAnimation(void *, s32);
-void Vanargand_UpdateOffsetMotion(void *, s32);
-void Vanargand_UpdatePaletteLeap(void *, s32);
+void Vanargand_UpdateFlinch(void *, s32);
+void Vanargand_UpdateKnockback(void *, s32);
+void Vanargand_UpdateHitLeap(void *, s32);
 void DamageNumberDisplay_ShowWithDefaultScale(void *, s32, s32, void *, s32);
 static inline void SetState(struct VanargandPairAttack *p, void (*callback)(void *, s32), s32 id)
 {
@@ -21,17 +21,17 @@ s32 Vanargand_OnDamage(struct VanargandPairAttack *p, s32 kind, s32 damage)
             if (damage > 0)
                 DamageNumberDisplay_ShowWithDefaultScale(&p->damageSource, damage, 0,
                                                          &p->animation.position, 1);
-            Vanargand_StartAction(p, 1, 0, 4);
-            SetState(p, ActorSoundPhase_StartTimedAnimation, 24);
+            Vanargand_StartAction(p, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_FLINCH);
+            SetState(p, Vanargand_UpdateFlinch, 24);
             break;
         case 2:
-            Vanargand_StartAction(p, 1, 0, 5);
-            SetState(p, Vanargand_UpdateOffsetMotion, 25);
+            Vanargand_StartAction(p, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_KNOCKBACK);
+            SetState(p, Vanargand_UpdateKnockback, 25);
             break;
         case 1:
             p->health = 0;
-            Vanargand_StartAction(p, 1, 0, 6);
-            SetState(p, Vanargand_UpdatePaletteLeap, 20);
+            Vanargand_StartAction(p, VANARGAND_MODE_REACTION, 0, VANARGAND_REACT_DEFEAT);
+            SetState(p, Vanargand_UpdateHitLeap, 20);
             break;
     }
     return 1;

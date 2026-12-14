@@ -66,16 +66,16 @@ void SceneActors_SetHealthLimits(void *, s32, s32, s32);
 void PositionedEffect_InitAttackCollider(void *);
 void PositionedEffect_InitRadialAttackColliders(void *);
 void PositionedEffect_InitContactCollider(void *);
-void ActorSoundPhase_StartFlaggedAnimation(void *, s32);
-void Vanargand_OnPrimaryStopState(void *, s32);
-void Vanargand_OnAlternateStopState(void *, s32);
+void Vanargand_Idle(void *, s32);
+void Vanargand_HoldScriptPoseA(void *, s32);
+void Vanargand_HoldScriptPoseC(void *, s32);
 void *Vanargand_CreatePartController(void *, void *, s32);
 void PairedSceneActor_InitHalves(void *, s32, s32, s32, s32, s32, s32, s32, s32);
 void Vanargand_SetPartAnimationParameter(void *, s32);
 void PairedSceneActor_SetResetValues(void *, s32, s32);
 void Vanargand_SetPairedEffectParameter(void *, s32);
 u8 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *);
-u8 Vanargand_ApplyRequestedMode(struct VanargandPairAttack *);
+u8 Vanargand_EnterRequestedState(struct VanargandPairAttack *);
 void *VanargandProjectilePool_Create(s32, s32);
 void *VanargandAfterimagePool_Create(void);
 static inline void SetPosition(struct ContactPosition *position, s32 x, s32 y, s32 z)
@@ -216,26 +216,26 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     PositionedEffect_InitContactCollider(p);
     switch (mode) {
         case 0:
-            Vanargand_StartAction(self, 0, 0, 0);
-            Vanargand_StartReaction(self, 1, ActorSoundPhase_StartFlaggedAnimation);
+            Vanargand_StartAction(self, VANARGAND_MODE_FIGHT, 0, VANARGAND_FIGHT_IDLE);
+            Vanargand_EnterState(self, VANARGAND_STATE_IDLE, Vanargand_Idle);
             p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 1);
             break;
         case 1:
-            Vanargand_StartAction(self, 2, 0, 1);
-            Vanargand_StartReaction(self, 26, Vanargand_OnPrimaryStopState);
+            Vanargand_StartAction(self, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_POSE_A);
+            Vanargand_EnterState(self, VANARGAND_STATE_SCRIPT_POSE_A, Vanargand_HoldScriptPoseA);
             p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 0);
             SetPosition(&self->body.position, 0x33B, 0x100, 0x33B);
             p->mode = 1;
             break;
         case 2:
-            Vanargand_StartAction(self, 2, 0, 0);
-            Vanargand_StartReaction(self, 1, ActorSoundPhase_StartFlaggedAnimation);
+            Vanargand_StartAction(self, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_IDLE);
+            Vanargand_EnterState(self, VANARGAND_STATE_IDLE, Vanargand_Idle);
             p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 1);
             p->mode = 0;
             break;
         case 3:
-            Vanargand_StartAction(self, 2, 0, 9);
-            Vanargand_StartReaction(self, 29, Vanargand_OnAlternateStopState);
+            Vanargand_StartAction(self, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_POSE_C);
+            Vanargand_EnterState(self, VANARGAND_STATE_SCRIPT_POSE_C, Vanargand_HoldScriptPoseC);
             p->pair = Vanargand_CreatePartController(&p->backdrop.position, p->palettes, 0);
             selection.bank = 0x82;
             // concession-ok(dead-code): the bank loader is the same switch Vanargand_LoadStagePalette expands with a variable bank (0x6F/0x7F, case 1 above); this call names bank 0x82, so its other arms cannot run here
@@ -260,7 +260,7 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
         self->callback = callback;
     }
     {
-        VanargandUpdateCallback callback = Vanargand_ApplyRequestedMode;
+        VanargandUpdateCallback callback = Vanargand_EnterRequestedState;
         self->modeCallback = callback;
     }
     p->projectilePool = VanargandProjectilePool_Create(p->projectileAttack, 10);

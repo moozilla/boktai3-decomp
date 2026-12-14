@@ -2,12 +2,12 @@
 
 void Player_AddExperience(s32);
 
-void Vanargand_BeginDefeatAnimation(struct VanargandPairAttack *p)
+void VanargandAction_Defeat(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
     if (Vanargand_ConsumeActionEntry(p)) {
         if (p->state != 21)
-            Vanargand_EnterAction(p, 21);
+            Vanargand_RequestState(p, VANARGAND_STATE_DEFEAT);
         Player_AddExperience(q->experienceReward);
     }
     p->actionTimer++;

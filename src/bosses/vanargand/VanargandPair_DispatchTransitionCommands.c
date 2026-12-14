@@ -14,28 +14,28 @@ void VanargandPair_DispatchTransitionCommands(struct VanargandPairAttack *boss)
             SceneMessages_SetPendingTrigger(receiver, command);
             switch (command->kind) {
                 case 51:
-                    Vanargand_StartAction(boss, 2, 0, 2);
+                    Vanargand_StartAction(boss, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_POSE_B);
                     break;
                 case 52:
-                    Vanargand_StartAction(boss, 2, 0, 3);
+                    Vanargand_StartAction(boss, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_REGROW);
                     break;
                 case 62:
-                    Vanargand_StartAction(boss, 2, 0, 6);
+                    Vanargand_StartAction(boss, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_ROAR);
                     break;
                 case 54:
-                    Vanargand_StartAction(boss, 2, 0, 7);
+                    Vanargand_StartAction(boss, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_BEAM);
                     break;
                 case 53:
-                    Vanargand_StartAction(boss, 2, 0, 0);
+                    Vanargand_StartAction(boss, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_IDLE);
                     break;
                 case 55:
-                    Vanargand_StartAction(boss, 2, 0, 10);
+                    Vanargand_StartAction(boss, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_PART_REVEAL);
                     break;
                 case 56:
-                    Vanargand_StartAction(boss, 2, 0, 4);
+                    Vanargand_StartAction(boss, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_RISE);
                     break;
                 case 57:
-                    Vanargand_StartAction(boss, 2, 0, 5);
+                    Vanargand_StartAction(boss, VANARGAND_MODE_SCRIPTED, 0, VANARGAND_SCRIPT_DESCEND);
                     break;
                 case 9:
                     SceneActors_ConfigureEffect(boss, command->value, 0xB4, 0xB4);

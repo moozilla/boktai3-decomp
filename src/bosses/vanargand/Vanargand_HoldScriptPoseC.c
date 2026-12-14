@@ -1,0 +1,16 @@
+#include "global.h"
+#include "bosses/vanargand/vanargand_pair_attack.h"
+
+void SceneActors_StartUnmirroredAnimation(void *, void *, void *, s32, s32, s32);
+
+void Vanargand_HoldScriptPoseC(struct VanargandPairAttack *p)
+{
+    u32 m = 4;
+    p->flags |= m;
+    if (p->stateEntered) {
+        p->stateEntered = 0;
+        p->bobFrequency = 0;
+        p->bobShift = 0;
+        SceneActors_StartUnmirroredAnimation(p, (u8 *)p + 0x18c, (u8 *)p + 0x1ec, 0xf, 0, 4);
+    }
+}
