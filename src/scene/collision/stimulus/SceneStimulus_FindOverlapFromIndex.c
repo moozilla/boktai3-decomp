@@ -1,6 +1,7 @@
 #include "global.h"
 s8 SceneStimulus_FindMatchingSlot(u32, u32, u32, u8, u16, u32);
-s8 SceneStimulus_FindOverlapFromIndex(u32 a, u32 b, u32 c, u8 d, u16 e, u32 f)
+s8 SceneStimulus_FindOverlapFromIndex(u32 x, u32 z, u32 range, u8 requiredFlags, u16 excludedTag,
+                                       u32 startIndex)
 {
-    return SceneStimulus_FindMatchingSlot(a, b, c, d, e, f);
+    return SceneStimulus_FindMatchingSlot(x, z, range, requiredFlags, excludedTag, startIndex);
 }
