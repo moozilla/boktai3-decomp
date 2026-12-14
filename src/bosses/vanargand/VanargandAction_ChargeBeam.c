@@ -15,7 +15,7 @@ void VanargandAction_ChargeBeam(void *object)
     if (consumed) {
         ((struct VanargandPairAttack *)object)->head.backdropFade.paletteSet =
             Vanargand_IsPlayerReadyMode(p->base.players[0]->actionMode);
-        Vanargand_RequestState(p, VANARGAND_STATE_CHARGE_BEAM);
+        Vanargand_RequestMove(p, VANARGAND_MOVE_CHARGE_BEAM);
     } else if (p->base.actionFinished) {
         if (((struct VanargandPairAttack *)object)->lowered == 0)
             Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_RISE);

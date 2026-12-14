@@ -3,6 +3,6 @@
 void VanargandAction_Flinch(struct VanargandPairAttack *boss)
 {
     if (Vanargand_ConsumeActionEntry(boss))
-        Vanargand_RequestState(boss, VANARGAND_STATE_FLINCH);
+        Vanargand_RequestMove(boss, VANARGAND_MOVE_FLINCH);
     boss->base.actionTimer++;
 }

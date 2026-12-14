@@ -31,48 +31,49 @@ struct VanargandChargeSprite {
 
 void Vanargand_StopBackdropFade(struct ScreenPaletteTransition *fade);
 
-/* The state layer: what the body is doing. Vanargand_RequestState(p, state) asks for one;
- * Vanargand_EnterRequestedState installs it next frame from sVanargandStateHandlers and the
- * handler runs every frame through stateCallback, with its own phase and timer. A state sets
- * finished when it is done; the action layer below reads that. Names follow what each handler
- * does (docs/bosses/vanargand.md); none was checked against the game's own names. */
-enum VanargandState {
-    VANARGAND_STATE_NONE,
-    VANARGAND_STATE_IDLE,             /* Vanargand_Idle */
-    VANARGAND_STATE_REGROW_HALF,      /* Vanargand_RegrowHalf */
-    VANARGAND_STATE_CHARGE_BEAM,      /* Vanargand_UpdateChargeSequence */
-    VANARGAND_STATE_PROJECTILE_VOLLEY, /* Vanargand_UpdateSweepingProjectileAttack */
-    VANARGAND_STATE_SIDE_STRIKE,      /* Vanargand_UpdateSideStrike */
-    VANARGAND_STATE_ALTERNATE_SLAM,   /* Vanargand_UpdateAlternatingPairAttack */
-    VANARGAND_STATE_DOUBLE_IMPACT,    /* Vanargand_UpdateDoubleImpact */
-    VANARGAND_STATE_STRIKE_FLURRY,    /* Vanargand_UpdateStrikeFlurry */
-    VANARGAND_STATE_GRAB_AND_CARRY,   /* Vanargand_UpdateGrabAndCarry */
-    VANARGAND_STATE_PINCER,           /* Vanargand_UpdatePincer */
-    VANARGAND_STATE_REPEATED_PINCER,  /* Vanargand_UpdateRepeatedPincer */
-    VANARGAND_STATE_SHOCKWAVE,        /* Vanargand_UpdateShockwave */
-    VANARGAND_STATE_DESCEND,          /* Vanargand_UpdateDescendTrack */
-    VANARGAND_STATE_RETURN_MID,       /* Vanargand_UpdateMotionReturn */
-    VANARGAND_STATE_LONG_HOLD,        /* Vanargand_UpdateLongHold */
-    VANARGAND_STATE_RISE,             /* Vanargand_UpdateRise */
-    VANARGAND_STATE_DRAIN,            /* Vanargand_UpdatePlayerDrain */
-    VANARGAND_STATE_RELEASE_PLAYER,   /* Vanargand_UpdateCaptureRelease */
-    VANARGAND_STATE_DASH,             /* Vanargand_UpdateTargetDash */
-    VANARGAND_STATE_HIT_LEAP,         /* Vanargand_UpdateHitLeap */
-    VANARGAND_STATE_DEFEAT,           /* Vanargand_RunDefeatSequence */
-    VANARGAND_STATE_STAGGER_LEAP,     /* Vanargand_UpdateStaggerLeap */
-    VANARGAND_STATE_RECOVER,          /* Vanargand_UpdateRecover */
-    VANARGAND_STATE_FLINCH,           /* Vanargand_UpdateFlinch */
-    VANARGAND_STATE_KNOCKBACK,        /* Vanargand_UpdateKnockback */
-    VANARGAND_STATE_SCRIPT_POSE_A,    /* Vanargand_HoldScriptPoseA */
-    VANARGAND_STATE_SCRIPT_POSE_B,    /* Vanargand_HoldScriptPoseB */
-    VANARGAND_STATE_SCRIPT_ROAR,      /* Vanargand_HoldScriptRoar */
-    VANARGAND_STATE_SCRIPT_POSE_C,    /* Vanargand_HoldScriptPoseC */
-    VANARGAND_STATE_WAIT_PLAYER_FREE, /* Vanargand_WaitForPlayerFree */
-    VANARGAND_STATE_PART_REVEAL,      /* Vanargand_UpdatePartReveal */
-    VANARGAND_STATE_COUNT
+/* The moves (base.actionState): what the body is doing. Vanargand_RequestMove(p, move) asks for
+ * one (base.actionAnimation); Vanargand_StartRequestedMove installs it the same frame from
+ * sVanargandMoveHandlers, and the handler runs every frame through base.actionCallback with its
+ * own step (base.reactionPhase) and step timer (base.reactionTimer). A move sets
+ * base.actionFinished when it is done; the controller below reads that. Names follow what each
+ * handler does (docs/bosses/vanargand.md); the game has no names of its own for them. */
+enum VanargandMove {
+    VANARGAND_MOVE_NONE,
+    VANARGAND_MOVE_IDLE,             /* Vanargand_Idle */
+    VANARGAND_MOVE_REGROW_HALF,      /* Vanargand_RegrowHalf */
+    VANARGAND_MOVE_CHARGE_BEAM,      /* Vanargand_UpdateChargeSequence */
+    VANARGAND_MOVE_PROJECTILE_VOLLEY, /* Vanargand_UpdateSweepingProjectileAttack */
+    VANARGAND_MOVE_SIDE_STRIKE,      /* Vanargand_UpdateSideStrike */
+    VANARGAND_MOVE_ALTERNATE_SLAM,   /* Vanargand_UpdateAlternatingPairAttack */
+    VANARGAND_MOVE_DOUBLE_IMPACT,    /* Vanargand_UpdateDoubleImpact */
+    VANARGAND_MOVE_STRIKE_FLURRY,    /* Vanargand_UpdateStrikeFlurry */
+    VANARGAND_MOVE_GRAB_AND_CARRY,   /* Vanargand_UpdateGrabAndCarry */
+    VANARGAND_MOVE_PINCER,           /* Vanargand_UpdatePincer */
+    VANARGAND_MOVE_REPEATED_PINCER,  /* Vanargand_UpdateRepeatedPincer */
+    VANARGAND_MOVE_SHOCKWAVE,        /* Vanargand_UpdateShockwave */
+    VANARGAND_MOVE_DESCEND,          /* Vanargand_UpdateDescendTrack */
+    VANARGAND_MOVE_RETURN_MID,       /* Vanargand_UpdateMotionReturn */
+    VANARGAND_MOVE_LONG_HOLD,        /* Vanargand_UpdateLongHold */
+    VANARGAND_MOVE_RISE,             /* Vanargand_UpdateRise */
+    VANARGAND_MOVE_DRAIN,            /* Vanargand_UpdatePlayerDrain */
+    VANARGAND_MOVE_RELEASE_PLAYER,   /* Vanargand_UpdateCaptureRelease */
+    VANARGAND_MOVE_DASH,             /* Vanargand_UpdateTargetDash */
+    VANARGAND_MOVE_HIT_LEAP,         /* Vanargand_UpdateHitLeap */
+    VANARGAND_MOVE_DEFEAT,           /* Vanargand_RunDefeatSequence */
+    VANARGAND_MOVE_STAGGER_LEAP,     /* Vanargand_UpdateStaggerLeap */
+    VANARGAND_MOVE_RECOVER,          /* Vanargand_UpdateRecover */
+    VANARGAND_MOVE_FLINCH,           /* Vanargand_UpdateFlinch */
+    VANARGAND_MOVE_KNOCKBACK,        /* Vanargand_UpdateKnockback */
+    VANARGAND_MOVE_SCRIPT_POSE_A,    /* Vanargand_HoldScriptPoseA */
+    VANARGAND_MOVE_SCRIPT_POSE_B,    /* Vanargand_HoldScriptPoseB */
+    VANARGAND_MOVE_SCRIPT_ROAR,      /* Vanargand_HoldScriptRoar */
+    VANARGAND_MOVE_SCRIPT_POSE_C,    /* Vanargand_HoldScriptPoseC */
+    VANARGAND_MOVE_WAIT_PLAYER_FREE, /* Vanargand_WaitForPlayerFree */
+    VANARGAND_MOVE_PART_REVEAL,      /* Vanargand_UpdatePartReveal */
+    VANARGAND_MOVE_COUNT
 };
 
-/* The action layer: the brain that picks the next state. actionMode picks a table
+/* The controller: the brain that picks the next move. base.actionMode picks a table
  * (Vanargand_RunAction), actionPhase an entry in it; Vanargand_StartAction(p, mode, 0, phase)
  * and Vanargand_EnterActionPhase(p, phase) move it. */
 enum VanargandActionMode {
@@ -81,7 +82,7 @@ enum VanargandActionMode {
     VANARGAND_MODE_SCRIPTED  /* VanargandAction_RunScripted: enum VanargandScriptPhase, driven by scene commands */
 };
 
-/* Mode 0: the fight. Each phase requests its state, waits for finished, then lets
+/* Mode 0: the fight. Each phase requests its move, waits for base.actionFinished, then lets
  * VanargandAttack_UpdateRow and VanargandAttack_Start choose the next phase. */
 enum VanargandFightPhase {
     VANARGAND_FIGHT_IDLE,            /* VanargandAction_IdleWait */
@@ -291,13 +292,13 @@ static inline u8 Vanargand_ConsumeActionEntry(struct VanargandPairAttack *owner)
 }
 
 /* Request STATE for the next frame (SceneActorState_SetAnimation on the body).
- * Vanargand_RequestState also stops the backdrop fade first; most action phases begin with it. */
-static inline void Vanargand_SetRequestedState(struct VanargandPairAttack *owner, u32 state)
+ * Vanargand_RequestMove also stops the backdrop fade first; most action phases begin with it. */
+static inline void Vanargand_SetRequestedMove(struct VanargandPairAttack *owner, u32 state)
 {
     owner->base.actionAnimation = state;
 }
 
-static inline void Vanargand_RequestState(struct VanargandPairAttack *owner, u32 state)
+static inline void Vanargand_RequestMove(struct VanargandPairAttack *owner, u32 state)
 {
     Vanargand_StopBackdropFade(&owner->head.backdropFade);
     owner->base.actionAnimation = state;
@@ -373,7 +374,7 @@ static inline void Vanargand_RestoreStagePalette(struct VanargandPairAttack *p,
 }
 
 /* SceneActorState_EnterAction on the body, restoring the palette when it leaves state 3. */
-static inline void Vanargand_EnterState(struct VanargandPairAttack *p, s32 state,
+static inline void Vanargand_EnterMove(struct VanargandPairAttack *p, s32 state,
                                            void (*callback)(void *, s32))
 {
     struct VanargandPairAttack *self = p;

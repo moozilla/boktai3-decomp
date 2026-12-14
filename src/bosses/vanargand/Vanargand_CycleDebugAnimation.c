@@ -8,6 +8,6 @@ void Vanargand_CycleDebugAnimation(struct VanargandPairAttack *p)
         s32 animation = (p->base.actionState + 1) % 32;
         if (animation == 0)
             animation = 1;
-        Vanargand_RequestState(p, animation);
+        Vanargand_RequestMove(p, animation);
     }
 }

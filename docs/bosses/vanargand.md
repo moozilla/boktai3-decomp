@@ -53,9 +53,9 @@ The body runs two layers, like the other scene-actor bosses.
   `VanargandAction_RunFight`, `RunReaction`, `RunScripted` (table `sVanargandActionModes`),
   which call the phase handler from `sVanargandFightPhases`, `sVanargandReactionPhases` or
   `sVanargandScriptPhases`.
-* **State layer** (`state`, `phase`, `timer`; `Vanargand_RequestState`,
-  `Vanargand_EnterState`): plays one move. A phase handler requests a state;
-  `Vanargand_EnterRequestedState` installs its handler from `sVanargandStateHandlers`, and
+* **State layer** (`state`, `phase`, `timer`; `Vanargand_RequestMove`,
+  `Vanargand_EnterMove`): plays one move. A phase handler requests a state;
+  `Vanargand_EnterRequestedState` installs its handler from `sVanargandMoveHandlers`, and
   `Vanargand_RunState` runs it until it sets `finished`.
 
 ### Fight phases (mode 0)

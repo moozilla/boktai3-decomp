@@ -11,7 +11,7 @@ void VanargandAction_Dash(void *object)
             Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_SIDE_STRIKE);
             return;
         } else {
-            Vanargand_RequestState(p, VANARGAND_STATE_DASH);
+            Vanargand_RequestMove(p, VANARGAND_MOVE_DASH);
         }
     }
     destination = p->base.playerPositions[0];
@@ -20,7 +20,7 @@ void VanargandAction_Dash(void *object)
     dz = destination->z - position->z;
     if (dx * dx + dz * dz <= 65535) {
         Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_DRAIN);
-        Vanargand_SetRequestedState(p, VANARGAND_STATE_DRAIN);
+        Vanargand_SetRequestedMove(p, VANARGAND_MOVE_DRAIN);
     } else if (p->base.actionFinished) {
         Vanargand_EnterActionPhase(p, VANARGAND_FIGHT_REPOSITION);
     }

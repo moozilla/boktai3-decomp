@@ -9,9 +9,9 @@ void VanargandAction_Reposition(struct VanargandPairAttack *p)
     struct VanargandPairAttack *q = p;
     if (Vanargand_ConsumeActionEntry(p)) {
         if (q->lowered == 0)
-            Vanargand_RequestState(p, VANARGAND_STATE_RISE);
+            Vanargand_RequestMove(p, VANARGAND_MOVE_RISE);
         else
-            Vanargand_RequestState(p, VANARGAND_STATE_DESCEND);
+            Vanargand_RequestMove(p, VANARGAND_MOVE_DESCEND);
     }
     if (p->base.actionFinished) {
         VanargandAttack_UpdateRow(q);

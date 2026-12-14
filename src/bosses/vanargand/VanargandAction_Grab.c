@@ -8,10 +8,10 @@ void VanargandAction_Grab(void *object)
     struct VanargandPairAttack *p = object;
     if (Vanargand_ConsumeActionEntry(p)) {
         if (!((struct VanargandPairAttack *)object)->variant) {
-            Vanargand_RequestState(p, VANARGAND_STATE_SIDE_STRIKE);
+            Vanargand_RequestMove(p, VANARGAND_MOVE_SIDE_STRIKE);
             return;
         } else {
-            Vanargand_RequestState(p, VANARGAND_STATE_GRAB_AND_CARRY);
+            Vanargand_RequestMove(p, VANARGAND_MOVE_GRAB_AND_CARRY);
         }
     } else if (p->base.actionFinished) {
         if (VanargandPairAttack_TestFlags(p, VANARGAND_FLAG_MOVE_ARRIVED)) {

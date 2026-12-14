@@ -4,7 +4,7 @@
 void VanargandAction_Drain(struct VanargandPairAttack *p)
 {
     if (Vanargand_ConsumeActionEntry(p) && p->base.actionState != 17)
-        Vanargand_RequestState(p, VANARGAND_STATE_DRAIN);
+        Vanargand_RequestMove(p, VANARGAND_MOVE_DRAIN);
     if (p->base.actionFinished) {
         struct Player *player = p->base.players[0];
         u32 mask = 0x1000;

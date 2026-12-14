@@ -36,7 +36,7 @@ void Vanargand_HoldScriptRoar(struct VanargandPairAttack *);
 void Vanargand_HoldScriptPoseC(void *, s32);
 void Vanargand_WaitForPlayerFree(struct VanargandPairAttack *);
 void Vanargand_UpdatePartReveal(struct VanargandPairAttack *);
-static void *sVanargandStateHandlers[] = {
+static void *sVanargandMoveHandlers[] = {
     NULL,
     Vanargand_Idle,
     Vanargand_RegrowHalf,
@@ -71,7 +71,7 @@ static void *sVanargandStateHandlers[] = {
     Vanargand_UpdatePartReveal,
 };
 void Vanargand_SetPairedMotionParameter(void *, u16);
-s32 Vanargand_EnterRequestedState(struct VanargandPairAttack *p)
+s32 Vanargand_StartRequestedMove(struct VanargandPairAttack *p)
 {
     void *callback;
     if (p->base.actionAnimation == 0 || p->base.actionAnimation > 32)
@@ -82,7 +82,7 @@ s32 Vanargand_EnterRequestedState(struct VanargandPairAttack *p)
         p->bobShift = b;
     }
     Vanargand_SetPairedMotionParameter(p->pair, p->bodyAttack);
-    callback = sVanargandStateHandlers[p->base.actionAnimation];
-    Vanargand_EnterState(p, p->base.actionAnimation, callback);
+    callback = sVanargandMoveHandlers[p->base.actionAnimation];
+    Vanargand_EnterMove(p, p->base.actionAnimation, callback);
     return 1;
 }

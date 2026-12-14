@@ -5,7 +5,7 @@ u32 Trigger_ConsumePending(void *, u32);
 void VanargandScript_Descend(struct VanargandPairAttack *p)
 {
     if (Vanargand_ConsumeActionEntry(p) == 1)
-        Vanargand_RequestState(p, VANARGAND_STATE_DESCEND);
+        Vanargand_RequestMove(p, VANARGAND_MOVE_DESCEND);
     if (p->base.actionFinished)
         Trigger_ConsumePending(&p->base.messages, 1);
 }

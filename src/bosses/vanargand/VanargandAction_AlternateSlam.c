@@ -7,7 +7,7 @@ void VanargandAction_AlternateSlam(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
     if (Vanargand_ConsumeActionEntry(p) == 1)
-        Vanargand_RequestState(p, VANARGAND_STATE_ALTERNATE_SLAM);
+        Vanargand_RequestMove(p, VANARGAND_MOVE_ALTERNATE_SLAM);
     if (p->base.actionFinished) {
         VanargandAttack_UpdateRow(q);
         VanargandAttack_Start(q);

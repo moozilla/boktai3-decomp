@@ -4,7 +4,7 @@
 
 void SceneActors_RunStateCallback(void *);
 
-void Vanargand_RunState(struct VanargandPairAttack *p)
+void Vanargand_RunMove(struct VanargandPairAttack *p)
 {
     u32 m;
     p->base.actionFinished = 0;

@@ -9,10 +9,10 @@ void VanargandAction_RegrowHalves(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
     if (Vanargand_ConsumeActionEntry(p))
-        Vanargand_RequestState(p, VANARGAND_STATE_RISE);
+        Vanargand_RequestMove(p, VANARGAND_MOVE_RISE);
     if (p->base.actionFinished) {
         if (ScenePair_CountPositiveCounters(q->pair) <= 1) {
-            Vanargand_RequestState(p, VANARGAND_STATE_REGROW_HALF);
+            Vanargand_RequestMove(p, VANARGAND_MOVE_REGROW_HALF);
         } else {
             VanargandAttack_UpdateRow(q);
             VanargandAttack_Start(q);

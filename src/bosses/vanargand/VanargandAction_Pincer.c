@@ -7,7 +7,7 @@ void VanargandAction_Pincer(struct VanargandPairAttack *p)
 {
     struct VanargandPairAttack *q = p;
     if (Vanargand_ConsumeActionEntry(p) == 1)
-        Vanargand_RequestState(p, VANARGAND_STATE_PINCER);
+        Vanargand_RequestMove(p, VANARGAND_MOVE_PINCER);
     if (p->base.actionFinished) {
         VanargandAttack_UpdateRow(q);
         VanargandAttack_Start(q);

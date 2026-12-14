@@ -7,7 +7,7 @@ void VanargandAction_Rise(struct VanargandPairAttack *object)
 {
     struct VanargandPairAttack *boss = object;
     if (Vanargand_ConsumeActionEntry(boss))
-        Vanargand_RequestState(boss, VANARGAND_STATE_RISE);
+        Vanargand_RequestMove(boss, VANARGAND_MOVE_RISE);
     if (boss->base.actionFinished) {
         object->lowered = 0;
         VanargandAttack_UpdateRow(object);

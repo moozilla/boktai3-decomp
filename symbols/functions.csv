@@ -7996,8 +7996,8 @@ addr,name,mode,confidence,source,notes
 081ACAC4,Vanargand_WaitForPlayerFree,thumb,low,src-alias,
 081ACB60,Vanargand_UpdatePartReveal,thumb,low,src-alias,
 081ACC24,Vanargand_ApplyPendingDamage,thumb,low,src-alias,
-081AD0D0,Vanargand_EnterRequestedState,thumb,low,src-alias,
-081AD3C0,Vanargand_RunState,thumb,low,src-alias,Clears the per-frame state marker and runs the actor callback unless globally suspended
+081AD0D0,Vanargand_StartRequestedMove,thumb,low,src-alias,
+081AD3C0,Vanargand_RunMove,thumb,low,src-alias,Clears the per-frame state marker and runs the actor callback unless globally suspended
 081AD3E8,Vanargand_UpdateAnimationAndTargets,thumb,low,src-alias,
 081AD564,Vanargand_UpdatePresentation,thumb,low,src-alias,
 081ADBB8,Vanargand_CycleDebugAnimation,thumb,low,src-alias,Debug: on pad bit 4 steps the requested animation through 1-31

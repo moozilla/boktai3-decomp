@@ -88,7 +88,7 @@ s32 Vanargand_ApplyPendingDamage(struct VanargandPairAttack *p)
         if (p->base.health <= 0) {
             VanargandPairAttack_SetFlags(p, VANARGAND_FLAG_DEFEATED);
         } else if (self->part.flags & 4) {
-            Vanargand_EnterState(p, VANARGAND_STATE_HIT_LEAP, Vanargand_UpdateHitLeap);
+            Vanargand_EnterMove(p, VANARGAND_MOVE_HIT_LEAP, Vanargand_UpdateHitLeap);
             mask = 0x10000;
             p->base.actionFlags |= mask;
             return 1;

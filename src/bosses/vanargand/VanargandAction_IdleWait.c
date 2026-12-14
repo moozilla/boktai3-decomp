@@ -7,7 +7,7 @@ void VanargandAction_IdleWait(void *object)
 {
     struct VanargandPairAttack *boss = object;
     if (Vanargand_ConsumeActionEntry(boss))
-        Vanargand_RequestState(boss, VANARGAND_STATE_IDLE);
+        Vanargand_RequestMove(boss, VANARGAND_MOVE_IDLE);
     if (boss->base.actionTimer > 128) {
         VanargandAttack_UpdateRow(object);
         VanargandAttack_Start(object);

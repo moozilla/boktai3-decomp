@@ -9,5 +9,5 @@ void Vanargand_ResetFromScript(void)
     struct VanargandPairAttack *p = gSceneComposite;
     p->part.accumulatedDamage = 0;
     Vanargand_StartAction(p, VANARGAND_MODE_FIGHT, 0, VANARGAND_FIGHT_RISE);
-    Vanargand_RequestState(p, VANARGAND_STATE_RISE);
+    Vanargand_RequestMove(p, VANARGAND_MOVE_RISE);
 }
