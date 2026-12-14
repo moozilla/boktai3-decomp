@@ -12,7 +12,7 @@ void Shop_BeginActionSelection(struct Shop *, s32);
 void SceneInputPanel_ShowDescription(struct Shop *, s32, const void *, s32);
 s32 Shop_TickModeMenu(struct Shop *);
 s32 Shop_TickMoveSelection(struct Shop *);
-s32 Shop_TickResetConfirmation(struct Shop *);
+s32 Shop_TickSortConfirmation(struct Shop *);
 s32 Shop_TickPurchaseConfirmation(struct Shop *);
 s32 Shop_TickPurchaseTransition(struct Shop *);
 s32 sub_080624C8(struct Shop *);

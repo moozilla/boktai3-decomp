@@ -7,11 +7,11 @@ s32 Shop_TickMoveSelection(struct Shop *p)
         Sound_PlaySong(0xDE);
         switch (p->mode) {
             case 1:
-                Shop_BeginAlternateItemSelection(p);
+                Shop_ResumeRearrangeSelection(p);
                 break;
             case 4:
             case 5:
-                Shop_BeginAlternateSelection(p);
+                Shop_ResumeTradeSelection(p);
                 break;
         }
     } else if (gPadState[0].pressed & A_BUTTON) {

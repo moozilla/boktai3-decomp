@@ -19,19 +19,19 @@ s32 Shop_TickModeMenu(struct Shop *panel)
         switch (panel->mode) {
             case 4:
                 Sound_PlaySong(0x107);
-                Shop_BeginMoveSelection(panel);
+                Shop_BeginTradeSelection(panel);
                 return 0;
             case 1:
                 Sound_PlaySong(0x107);
-                Shop_BeginItemSelection(panel);
+                Shop_BeginRearrangeSelection(panel);
                 return 0;
             case 3:
                 Sound_PlaySong(0x107);
-                Shop_BeginExitConfirmation(panel);
+                Shop_BeginSortConfirmation(panel);
                 return 0;
             case 2:
                 Sound_PlaySong(0x107);
-                Shop_BeginAccessorySelection(panel);
+                Shop_BeginDiscardSelection(panel);
                 return 0;
         }
     }

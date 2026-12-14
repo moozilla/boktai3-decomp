@@ -1,8 +1,8 @@
 // Bank 0017 (story 64) on the unchanged battery: Continue opens the San Miguel town
 // map; pick the item shop (R twice), walk to the counter and talk to Lita, as in
 // item-shop-move-and-discard. In the shop, the move icon swaps the first and fourth bag
-// items, then the sort icon (third in the mode column, Shop_BeginExitConfirmation) asks
-// whether to sort and Yes (Shop_TickResetConfirmation) sorts the bag
+// items, then the sort icon (third in the mode column, Shop_BeginSortConfirmation) asks
+// whether to sort and Yes (Shop_TickSortConfirmation) sorts the bag
 // (Inventory_SortConsumables): the first item goes back to the front and the sixth slot
 // changes (bank 0017: 3 1 1 1 13 13 after the move, 1 1 1 1 1 3 after the sort). Then B leaves the shop.
 // Reviewed: the first and sixth bag slots (observer san-miguel-bag-order-v1, GameState

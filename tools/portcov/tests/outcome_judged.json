@@ -1566,7 +1566,7 @@
   "pilot-item-shop-sort": {
    "blob": "ad8bad58521b8870b7a24666a0713862bbfd1033",
    "content": "324237135a9398fe5fe5cf609e4bfca86a675964e353928d1ec63b28ccca82de",
-   "reason": "Re-review 8 2026-12-09 (wk-rereview8): new pilot movie (tools/pilot/segments/item-shop-sort.mjs), keys only from bank 0017. Bag slots 0/5 go 1/13 (entry), 3/13 (after a move), 1/3 (after Sort + Yes), 1/3 back in the entry room. Stub runs on the port (stub_patch.py + stub_check.mjs, stock agrees with the ROM samples): Shop_BeginExitConfirmation emptied or Shop_TickResetConfirmation returning 0 leaves 3/13 at 2726 and 2850 (the TickReset stub also leaves the player in the shop, scene 1996). Both functions shown.",
+   "reason": "Re-review 8 2026-12-09 (wk-rereview8): new pilot movie (tools/pilot/segments/item-shop-sort.mjs), keys only from bank 0017. Bag slots 0/5 go 1/13 (entry), 3/13 (after a move), 1/3 (after Sort + Yes), 1/3 back in the entry room. Stub runs on the port (stub_patch.py + stub_check.mjs, stock agrees with the ROM samples): Shop_BeginSortConfirmation emptied or Shop_TickSortConfirmation returning 0 leaves 3/13 at 2726 and 2850 (the TickReset stub also leaves the player in the shop, scene 1996). Both functions shown.",
    "verdict": "pass"
   },
   "pilot-lifeless-town-coffin-trap-bounce": {
@@ -3428,7 +3428,7 @@
   "reachability-weapon-shop-transactions": {
    "blob": "dc0415f5ee85dd33441bccbf2e92e0e0e6694409",
    "content": "8760f8f089c7af80d122e88aea3168ec75108b73f486a05d1239e6de2a6a5f9f",
-   "reason": "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance 5974, 5874, 5774 (buys), 5854 (sale) by 2605. Not shown: Shop_BeginExitConfirmation and Shop_TickResetConfirmation (the sort prompt, mode 3, used after the last balance change at 2652-3020; its effect is the inventory order, which no sample reads, and exit by B at 3020/3050 reaches scene 1928 either way). Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Shop_BeginExitConfirmation, Shop_TickResetConfirmation).",
+   "reason": "Re-review 7 2026-12-09 (wk-rereview7): the only change since the judged blob is the added ROM-recorded timing (solarIrqs), which every ledger run re-measures on the ROM; input, staging and outcome are unchanged. Ordinary play: balance 5974, 5874, 5774 (buys), 5854 (sale) by 2605. Not shown: Shop_BeginSortConfirmation and Shop_TickSortConfirmation (the sort prompt, mode 3, used after the last balance change at 2652-3020; its effect is the inventory order, which no sample reads, and exit by B at 3020/3050 reaches scene 1928 either way). Stub test 2026-12-09 (ledger9): notShown set from measurement (0 withheld; lifted, shown by a stub: Shop_BeginSortConfirmation, Shop_TickSortConfirmation).",
    "verdict": "pass"
   },
   "result-minigame-opening": {

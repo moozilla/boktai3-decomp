@@ -15,16 +15,16 @@ struct Shop;
  * the shop closes. */
 typedef s32 (*ShopCallback)();
 
-/* Shop.mode, the mode menu's entries; the menu lists them 4, 1, 3, 2 (sModeOrder in
- * Shop_TickModeMenu) and Shop_InitializeController starts on 4. Read from what each entry
- * enables, not measured: 4 opens the catalog with prices and paging, 1 and 2 only the
- * inventory, 3 asks to leave. */
+/* Shop.mode, the mode menu's entries (the icon column right of the bag); the menu lists them
+ * 4, 1, 3, 2 top to bottom (sModeOrder in Shop_TickModeMenu) and Shop_InitializeController
+ * starts on 4. Measured in the item shop (bank save 0017): each entry's prompt and result. */
 enum ShopMode {
     SHOP_MODE_NONE,
-    SHOP_MODE_SELL = 1,    /* inventory only (Shop_BeginItemSelection) (guess) */
-    SHOP_MODE_DISCARD = 2, /* inventory only (Shop_BeginAccessorySelection) (guess) */
-    SHOP_MODE_EXIT = 3,    /* Shop_BeginExitConfirmation */
-    SHOP_MODE_BUY = 4,     /* catalog and inventory (Shop_BeginMoveSelection) (guess) */
+    SHOP_MODE_REARRANGE = 1, /* arrows icon, "A: swap": move items between bag cells */
+    SHOP_MODE_DISCARD = 2,   /* trash icon: "Throw this away?" */
+    SHOP_MODE_SORT = 3,      /* grid icon, "A: sort": "Sort the bag?" then Inventory_Sort* */
+    SHOP_MODE_TRADE = 4,     /* coin icon: buy from the catalog (blue price), sell from the bag
+                                (orange price, "Sell this?") */
 };
 
 /* Shop.interactionFlags (read by Shop_UpdateDisplay; provisional names). */
@@ -37,7 +37,8 @@ enum ShopMode {
 #define SHOP_UI_REDRAW_GRID 0x40
 #define SHOP_UI_REDRAW_INFO 0x80
 
-/* Catalog pages hold eight entries (a 4x2 grid); the builders fill seven pages. */
+/* Catalog pages hold eight entries (a 4x2 grid, "GOODS LIST n"); room for seven pages. Measured:
+ * San Miguel's item shop (0017) has pageCount 2, page 1 = seven ids and one -1. */
 #define SHOP_CATALOG_PAGE_SIZE 8
 #define SHOP_CATALOG_PAGES     7
 

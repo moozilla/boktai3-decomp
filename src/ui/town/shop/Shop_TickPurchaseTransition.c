@@ -56,7 +56,7 @@ s32 Shop_TickPurchaseTransition(struct Shop *p)
         }
         p->purchased = 1;
         Sound_PlaySong(0x111);
-        Shop_BeginAlternateSelection(p);
+        Shop_ResumeTradeSelection(p);
     }
     return 0;
 }

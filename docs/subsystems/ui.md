@@ -39,8 +39,10 @@ keywords read with `Script_SeekToKeyword('x')` and `Script_GetValue()`.
 ## Shop
 
 Units `src/ui/town/shop/` (121 functions), layout `include/ui/town/shop.h`, panel
-`include/ui/widgets/scene_input_panel.h`. Read from the code; the shop screen itself was not
-reached in the emulator (see the note), so the mode names are guesses.
+`include/ui/widgets/scene_input_panel.h`. Measured in San Miguel's item shop (bank save 0017;
+town map UP UP, LEFT x5, A; inside, walk up to the clerk Lita and pick お買い物): the four
+modes, `modeIndex`/`mode`, `page`/`pageCount` and the catalog contents (review note
+`notes/review/rv-read-ui_2026-12-14.md`). The task sits at 02009C54 in that shop.
 
 **Creation.** Five script commands create the same task (`Task_Create(11, 0x1D24)`), differing
 in `catalogMode` and `category` (which grid: 0 equipment, 1 items, 2 accessories):
@@ -67,10 +69,22 @@ pointers, the flag and mode bytes, `page`/`pageCount`, `catalog[7 * 8]` (ids, -1
 check pins it to 0x1D24. Earlier code read it through nineteen overlapping views; the overlap
 came from a 0x134-byte catalog that every reader indexes as `page * 8 + 0..7`.
 
-**States.** The mode menu (`Shop_TickModeMenu`) cycles `mode` through 4, 1, 3, 2 with up and
-down; A starts the mode (4: catalog with prices and paging; 1 and 2: inventory only; 3: the
-exit prompt). Each mode moves to action selection (`Shop_TickActionSelection`), a confirmation
-(`Shop_TickPurchaseConfirmation`, `...Sale...`, `...Discard...`, `...Reset...`) and a
+**States.** The screen shows the catalog ("GOODS LIST n", blue buy prices) on the left, the
+bag in the middle and the mode menu, a column of four icons, on the right. The mode menu
+(`Shop_TickModeMenu`; B there closes the shop) cycles `mode` through 4, 1, 3, 2 top to bottom
+with up and down (`modeIndex` 0-3); A starts the mode (`enum ShopMode`):
+
+| mode | icon | what A does | entered by |
+|---|---|---|---|
+| 4 `SHOP_MODE_TRADE` | coin | buy a catalog item, or sell a bag item (orange sell price, "Sell this?") | `Shop_BeginTradeSelection` |
+| 1 `SHOP_MODE_REARRANGE` | arrows | pick a bag item and move or swap it to another cell | `Shop_BeginRearrangeSelection` |
+| 3 `SHOP_MODE_SORT` | grid | "Sort the bag?" yes/no, then `Inventory_SortConsumables` (or the equipment/accessory sort) | `Shop_BeginSortConfirmation` |
+| 2 `SHOP_MODE_DISCARD` | trash | "Throw this away?" yes/no | `Shop_BeginDiscardSelection` |
+
+The shop opens in trade mode with the cursor on the catalog. After a purchase, sale or discard
+the `Shop_Resume*Selection` helpers put the cursor back in the same mode. Each mode moves to
+action selection (`Shop_TickActionSelection`), a confirmation
+(`Shop_TickPurchaseConfirmation`, `...Sale...`, `...Discard...`, `...Sort...`) and a
 transition (`Shop_Tick*Transition`) in which `transition` flies the item's sprite between
 cells over 12 frames. L and R turn catalog pages (`Shop_HandlePageKeys`); Select holds the
 clock page (`Shop_HandleClockShortcut`). When a state returns nonzero, `Shop_RunController`

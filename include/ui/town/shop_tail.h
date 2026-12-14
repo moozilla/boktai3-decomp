@@ -14,13 +14,13 @@ void Shop_BeginBrowse(struct Shop *);
 void Shop_ConfirmEquipmentAction(struct Shop *);
 void Shop_ConfirmItemAction(struct Shop *);
 void Shop_ConfirmAccessoryAction(struct Shop *);
-void Shop_BeginAlternateItemSelection(struct Shop *);
-void Shop_BeginAlternateSelection(struct Shop *);
+void Shop_ResumeRearrangeSelection(struct Shop *);
+void Shop_ResumeTradeSelection(struct Shop *);
 s32 Shop_ClassifyEquipmentMove(struct Shop *);
 s32 Shop_ClassifyItemMove(struct Shop *);
 s32 Shop_ClassifyAccessoryMove(struct Shop *);
 void Shop_BeginSwapTransition(struct Shop *);
 void Shop_BeginPurchaseConfirmation(struct Shop *);
 void Shop_BeginSaleConfirmation(struct Shop *);
-void Shop_BeginThirdSelection(struct Shop *);
+void Shop_ResumeRearrangeAfterSwap(struct Shop *);
 #endif

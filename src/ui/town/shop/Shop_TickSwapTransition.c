@@ -18,7 +18,7 @@ s32 Shop_TickSwapTransition(struct Shop *p)
                 Inventory_SwapAccessorySlots(p->grid.savedSelection, p->grid.selection);
                 break;
         }
-        Shop_BeginThirdSelection(p);
+        Shop_ResumeRearrangeAfterSwap(p);
     }
     return 0;
 }
