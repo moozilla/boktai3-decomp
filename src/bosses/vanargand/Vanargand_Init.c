@@ -8,7 +8,6 @@
 #include "bosses/vanargand/vanargand_stage_colors.h"
 #include "bosses/vanargand/vanargand_part_layout.h"
 
-typedef u8 (*VanargandUpdateCallback)(struct VanargandPairAttack *);
 
 s32 __divsi3(s32, s32);
 
@@ -254,14 +253,8 @@ s32 Vanargand_Init(struct VanargandPairAttack *p, void *arg)
     }
     PairedSceneActor_SetResetValues(p->pair, limitA, limitB);
     Vanargand_SetPairedEffectParameter(p->pair, effect);
-    {
-        VanargandUpdateCallback callback = Vanargand_ApplyPendingDamage;
-        self->base.actionTryUpdate = callback;
-    }
-    {
-        VanargandUpdateCallback callback = Vanargand_StartRequestedMove;
-        self->base.actionReset = callback;
-    }
+    BossActor_SetDamageHook(&self->base, Vanargand_ApplyPendingDamage);
+    BossActor_SetRequestHook(&self->base, Vanargand_StartRequestedMove);
     p->projectilePool = VanargandProjectilePool_Create(p->projectileAttack, 10);
     p->frameCounter = 0;
     p->impactShake = 0;
