@@ -12,7 +12,7 @@ void VanargandScript_Beam(struct VanargandPairAttack *boss);
 void VanargandScript_RunStageEvent(struct VanargandPairAttack *boss);
 void VanargandScript_PoseC(struct VanargandPairAttack *boss);
 void VanargandScript_PartReveal(struct VanargandPairAttack *boss);
-static void *sVanargandPrimaryStateHandlers[] = {
+static void *sVanargandScriptPhases[] = {
     VanargandScript_Idle,
     VanargandScript_PoseA,
     VanargandScript_PoseB,
@@ -29,5 +29,5 @@ s32 Callback_InvokeActor(void *, void *);
 
 void VanargandAction_DispatchScriptPhase(struct VanargandPairAttack *boss)
 {
-    Callback_InvokeActor(boss, sVanargandPrimaryStateHandlers[boss->actionPhase]);
+    Callback_InvokeActor(boss, sVanargandScriptPhases[boss->actionPhase]);
 }

@@ -20,7 +20,7 @@ void VanargandAction_LongHold(struct VanargandPairAttack *p);
 void VanargandAction_Drain(struct VanargandPairAttack *p);
 void VanargandAction_Release(struct VanargandPairAttack *p);
 void VanargandAction_Dash(void *object);
-static void *sVanargandSecondaryStateHandlers[] = {
+static void *sVanargandFightPhases[] = {
     VanargandAction_IdleWait,
     VanargandAction_RegrowHalves,
     VanargandAction_ChargeBeam,
@@ -45,5 +45,5 @@ s32 Callback_InvokeActor(void *, void *);
 
 void VanargandAction_DispatchFightPhase(struct VanargandPairAttack *boss)
 {
-    Callback_InvokeActor(boss, sVanargandSecondaryStateHandlers[boss->actionPhase]);
+    Callback_InvokeActor(boss, sVanargandFightPhases[boss->actionPhase]);
 }

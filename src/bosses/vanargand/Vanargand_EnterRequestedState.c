@@ -36,7 +36,7 @@ void Vanargand_HoldScriptRoar(struct VanargandPairAttack *);
 void Vanargand_HoldScriptPoseC(void *, s32);
 void Vanargand_WaitForPlayerFree(struct VanargandPairAttack *);
 void Vanargand_UpdatePartReveal(struct VanargandPairAttack *);
-static void *sVanargandRequestedModeHandlers[] = {
+static void *sVanargandStateHandlers[] = {
     NULL,
     Vanargand_Idle,
     Vanargand_RegrowHalf,
@@ -82,7 +82,7 @@ s32 Vanargand_EnterRequestedState(struct VanargandPairAttack *p)
         p->bobShift = b;
     }
     Vanargand_SetPairedMotionParameter(p->pair, p->bodyAttack);
-    callback = sVanargandRequestedModeHandlers[p->requestedState];
+    callback = sVanargandStateHandlers[p->requestedState];
     Vanargand_EnterState(p, p->requestedState, callback);
     return 1;
 }

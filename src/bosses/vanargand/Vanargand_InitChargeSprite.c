@@ -1,17 +1,8 @@
 #include "global.h"
+#include "bosses/vanargand/vanargand_pair_attack.h"
 #include "engine/video/sprite.h"
 #include "scene/collision/contact_position.h"
 
-struct VanargandChargeSprite {
-    struct DisplaySequenceSprite sprite;
-    u8 animation[0x64 - 0x2C];
-    u8 sequence[0x10];
-    void *resource;
-    u32 unknown78;
-    u32 argument;
-    struct ContactPosition offset;
-    u32 unknown88;
-};
 
 void AnimData_Load(void *, u32);
 void Sprite_Init(void *, void *, u32);
@@ -47,12 +38,12 @@ static inline void SetFrame(struct DisplaySequenceSprite *sprite, u16 frame)
     sprite->frame = frame;
 }
 
-void Vanargand_InitChargeSprite(u8 *parent, struct VanargandChargeSprite *child, u32 argument)
+void Vanargand_InitChargeSprite(struct VanargandPairAttack *parent, struct VanargandChargeSprite *child, u32 argument)
 {
     u8 *animation = child->animation;
     AnimData_Load(animation, 0x89CA);
     *(u16 *)(animation + 6) = 0x6F;
-    *(u8 **)(animation + 0xC) = parent + 0x718;
+    *(u8 **)(animation + 0xC) = (u8 *)parent->palettes;
     Sprite_Init(child, animation, 0);
     SetFrame(&child->sprite, 0x18);
     child->sprite.priority = 2;
