@@ -153,7 +153,7 @@ int Sabata_OnDamage(struct Sabata *sabata, int kind, int damage)
             sabata->hitDirection = body->direction + 0x80;
             break;
         case 1:
-            sabata->hitDirection = sabata->base.players[0]->unk2D;
+            sabata->hitDirection = sabata->base.players[0]->facingAngle;
             mask = 2;
             sabata->base.actionFlags |= mask;
             Sabata_StartStep(sabata, SABATA_MODE_REACTION, 0, SABATA_REACTION_DEFEAT);

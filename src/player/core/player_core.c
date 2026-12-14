@@ -650,7 +650,7 @@ void Player_UpdateDirectionalEffectPair(struct Player *player)
     player->visualEffects7A0[0].pending = 0;
     player->visualEffects778[0].flags &= ~1;
     player->visualEffects7A0[0].sprite.flags &= ~1;
-    direction = (((u8)player->unk2D + 0x70) >> 5) & 7;
+    direction = (((u8)player->facingAngle + 0x70) >> 5) & 7;
     switch (direction) {
         case 1:
             Player_SetDirectionalEffectFrame(&player->visualEffects778[0],
