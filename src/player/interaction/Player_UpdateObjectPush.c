@@ -97,7 +97,7 @@ void Player_UpdateObjectPush(struct Player *p)
         Player_EnterState(p, 0, 0);
         return;
     }
-    if ((p->statePhase == 1) && (p->inputKeys->pressed & 1))
+    if ((p->statePhase == 1) && (p->inputKeys->pressed & A_BUTTON))
         Player_SetActionPhase(p, 2);
     switch (p->statePhase) {
         case 0:

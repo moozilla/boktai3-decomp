@@ -55,7 +55,7 @@ void Player_UpdateHeldInteraction(struct Player *p)
         case 1:
             if (Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 12), 64, 1)) {
                 Sound_PlaySong(0xCB);
-                if (!(p->inputKeys->held & 1)) {
+                if (!(p->inputKeys->held & A_BUTTON)) {
                     Player_EnterState(p, 8, 4);
                 } else if (p->actionMode == PLAYER_MODE_SABATA) {
                     Sound_PlaySong(0x124);
@@ -75,7 +75,7 @@ void Player_UpdateHeldInteraction(struct Player *p)
             break;
         case 2:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 13), 64, 1);
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Sound_StopSong(0xD8);
                 p->chargeSoundActive = 0;
                 Player_EnterState(p, 8, 4);
@@ -95,7 +95,7 @@ void Player_UpdateHeldInteraction(struct Player *p)
             break;
         case 3:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 14), 64, 1);
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Player_EnterState(p, 8, 4);
             }
             break;

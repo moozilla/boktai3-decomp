@@ -247,9 +247,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                 if (p->stateFrame > 0x59)
                     Player_SetActionPhase(p, 6);
             }
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 gPlayerChainInputEarly = 1;
-            if (p->historyDirectionMode == 1 && (p->inputKeys->pressed & 1))
+            if (p->historyDirectionMode == 1 && (p->inputKeys->pressed & A_BUTTON))
                 gPlayerChainInputEarly = 1;
             PlayerCue_InitAttackCollider(p, &p->secondaryAnimation.position, 1, 0x60);
             break;
@@ -313,9 +313,9 @@ void Player_UpdateTargetMotion(struct Player *p)
                 Player_SetActionPhase(p, 6);
                 break;
             }
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 gPlayerChainStrikeQueued = 1;
-            if (p->historyDirectionMode == 1 && (p->inputKeys->pressed & 1))
+            if (p->historyDirectionMode == 1 && (p->inputKeys->pressed & A_BUTTON))
                 gPlayerChainStrikeQueued = 1;
             break;
         }

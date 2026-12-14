@@ -54,7 +54,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
         case 1:
             if (!p->stateFrame)
                 Sound_PlaySong(0x1F7);
-            if (p->inputKeys->held & 2) {
+            if (p->inputKeys->held & B_BUTTON) {
                 Player_UpdateAttackFacing(p);
                 Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x27), 64, 1);
             }
@@ -85,7 +85,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
         case 2:
             if (++p->stateFrame == 6)
                 Sound_PlaySong(0x1F4);
-            if (!(p->inputKeys->held & 2))
+            if (!(p->inputKeys->held & B_BUTTON))
                 FireCharge(p);
             else {
                 if (ProjectileTask_GetKind7Value(p->statModifierContext.attachedEntry) > 1) {
@@ -100,7 +100,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             Player_UpdateAttachedEntryPosition(p);
             break;
         case 3:
-            if (!(p->inputKeys->held & 2))
+            if (!(p->inputKeys->held & B_BUTTON))
                 FireCharge(p);
             else {
                 if (ProjectileTask_GetKind7Value(p->statModifierContext.attachedEntry) > 2) {
@@ -116,7 +116,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             Player_UpdateAttachedEntryPosition(p);
             break;
         case 4:
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 if (Player_SpawnSelectedAttackProjectile(p))
                     Sound_PlaySong(0x1F6);
                 Player_SetActionPhase(p, 5);
@@ -127,7 +127,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             break;
         case 5:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x28), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->contactMagnitude) {
                 s32 ang, n;
@@ -151,7 +151,7 @@ void Player_UpdateAttachedAttackCharge(struct Player *p)
             break;
         case 6:
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 0x27), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.attachedEntry = -1;

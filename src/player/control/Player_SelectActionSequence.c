@@ -126,14 +126,14 @@ s32 Player_SelectActionSequence(struct Player *p)
             break;
         default:
             if (p && IsSceneFive(p)) {
-                if (((p->inputKeys->pressed & 1) && (u8)Trigger_TryOpenNearby(&p->body)) ||
-                    (s16)p->directionHistory[0] == -1 || (ReloadInput(p)->held & 0x100))
+                if (((p->inputKeys->pressed & A_BUTTON) && (u8)Trigger_TryOpenNearby(&p->body)) ||
+                    (s16)p->directionHistory[0] == -1 || (ReloadInput(p)->held & R_BUTTON))
                     Player_EnterState(p, 0, 0);
                 else
                     Player_EnterState(p, 1, 0);
                 break;
             }
-            if (p->inputKeys->pressed & 0x200) {
+            if (p->inputKeys->pressed & L_BUTTON) {
                 if (p->actionMode == PLAYER_MODE_SABATA) {
                     Player_EnterState(p, 2, 0);
                     break;
@@ -152,7 +152,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                 Player_EnterState(p, mode, 0);
                 break;
             }
-            if (p->inputKeys->pressed & 2) {
+            if (p->inputKeys->pressed & B_BUTTON) {
                 if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                     Player_EnterState(p, 38, 0);
                     break;
@@ -176,7 +176,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                 Player_EnterState(p, 3, 0);
                 break;
             }
-            if (p->inputKeys->pressed & 1) {
+            if (p->inputKeys->pressed & A_BUTTON) {
                 if (p->actionMode == PLAYER_MODE_SOL_TRANCE) {
                     if (p->historyDirectionMode == 1)
                         Player_EnterState(p, 38, 0);
@@ -207,7 +207,7 @@ s32 Player_SelectActionSequence(struct Player *p)
                 Player_EnterState(p, 7, 0);
                 break;
             }
-            if ((s16)p->directionHistory[0] == -1 || (p->inputKeys->held & 0x100) ||
+            if ((s16)p->directionHistory[0] == -1 || (p->inputKeys->held & R_BUTTON) ||
                 p->historyDirectionMode == 1) {
                 Player_EnterState(p, 0, 0);
             } else

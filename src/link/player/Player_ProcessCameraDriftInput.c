@@ -9,7 +9,7 @@ void Player_ClearMovementLock(struct Player *);
 
 void Player_ProcessCameraDriftInput(struct Player *p, s32 action)
 {
-    if ((p->inputKeys->held & 0x100) && Player_CanUseAction(p, action)) {
+    if ((p->inputKeys->held & R_BUTTON) && Player_CanUseAction(p, action)) {
         if ((p->actionMode <= 1 || p->actionMode == PLAYER_MODE_SABATA) && p->state == 4)
             Player_InitFacingDriftOffset(p);
         else

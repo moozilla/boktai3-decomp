@@ -48,7 +48,7 @@ void PileTrap_UpdateSolarPileRecovery(struct Player *p)
                 break;
             }
             Sound_PlaySong(0xcb);
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Player_SetActionPhase(p, 4);
                 break;
             }
@@ -65,7 +65,7 @@ void PileTrap_UpdateSolarPileRecovery(struct Player *p)
             PileTrap_TryActivate(p->actionRequestEffect);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 9), 64, 1);
             p->effectOffsetZ = 30;
-            if (!(p->inputKeys->held & 1))
+            if (!(p->inputKeys->held & A_BUTTON))
                 Player_SetActionPhase(p, 4);
             break;
         case 3:
@@ -76,7 +76,7 @@ void PileTrap_UpdateSolarPileRecovery(struct Player *p)
             Player_SetStatusBits(&p->statusFlags, 0x80);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             p->effectOffsetZ = 30;
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Player_SetActionPhase(p, 4);
                 break;
             }

@@ -6,7 +6,7 @@ void Player_UpdateCameraOffset(struct Player *);
 void Player_RestoreCameraFollow(struct Player *);
 void Player_UpdateCameraInput(struct Player *p, s32 action)
 {
-    if ((p->inputKeys->held & 0x100) && Player_IsActionAllowed(p, action)) {
+    if ((p->inputKeys->held & R_BUTTON) && Player_IsActionAllowed(p, action)) {
         if ((p->actionMode == PLAYER_MODE_NORMAL || p->actionMode == PLAYER_MODE_SOL_TRANCE ||
              p->actionMode == PLAYER_MODE_DARK_TRANCE || p->actionMode == PLAYER_MODE_SABATA) &&
             p->state == 4)

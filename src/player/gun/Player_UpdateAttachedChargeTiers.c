@@ -44,7 +44,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
         case 1:
             if (!p->stateFrame)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_START);
-            if (p->inputKeys->held & 2) {
+            if (p->inputKeys->held & B_BUTTON) {
                 Player_UpdateAttackFacing(p);
                 Player_SetAnimation(
                     p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
@@ -70,7 +70,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             p->statModifierContext.chargeSparkTimer++;
             if (++p->stateFrame == 6)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SetActionPhase(p, 5);
                 Player_UpdateAttachedEntryPosition(p);
                 break;
@@ -88,7 +88,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             break;
         case 3:
             p->statModifierContext.chargeSparkTimer++;
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SetActionPhase(p, 5);
                 Player_UpdateAttachedEntryPosition(p);
                 break;
@@ -107,7 +107,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             break;
         case 4:
             p->statModifierContext.chargeSparkTimer++;
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SetActionPhase(p, 5);
             } else {
                 Player_UpdateAttackFacing(p);
@@ -126,7 +126,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
             }
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->contactMagnitude) {
                 s32 ang, n;
@@ -153,7 +153,7 @@ void Player_UpdateAttachedChargeTiers(struct Player *p)
         case 6:
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.attachedEntry = -1;

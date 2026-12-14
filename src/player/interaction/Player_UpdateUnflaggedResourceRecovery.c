@@ -40,7 +40,7 @@ void Player_UpdateUnflaggedResourceRecovery(struct Player *p)
                 break;
             }
             Sound_PlaySong(0xcb);
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Player_SetActionPhase(p, 4);
                 break;
             }
@@ -74,7 +74,7 @@ void Player_UpdateUnflaggedResourceRecovery(struct Player *p)
             if (++p->stateFrame > 64) {
                 p->stateFrame = 0;
             }
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Sound_StopSong(0x239);
                 p->chargeSoundActive = 0;
                 Player_SetActionPhase(p, 4);
@@ -91,7 +91,7 @@ void Player_UpdateUnflaggedResourceRecovery(struct Player *p)
             Player_SetStatusBits(&p->statusFlags, 0x80);
             Player_SetAnimation(p, ActorVariant_GetTableValue(p->actionMode, 10), 64, 1);
             p->effectOffsetZ = 30;
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Player_SetActionPhase(p, 4);
                 break;
             }

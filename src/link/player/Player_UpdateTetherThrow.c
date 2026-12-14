@@ -22,7 +22,7 @@ void Player_UpdateTetherThrow(struct Player *p)
             Player_SaveActionIndex(p);
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x1E), 0x40);
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_InitTetherThrowContact(p);
                 Player_SetState(p, 3, 4);
             } else {
@@ -37,7 +37,7 @@ void Player_UpdateTetherThrow(struct Player *p)
             break;
         case 5:
             p->cameraInputProcessed = 0;
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->actionMode == PLAYER_MODE_DARK_TRANCE && p->animation.frameIndex == 5 &&
                 p->animation.elapsed == 0)

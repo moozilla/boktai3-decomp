@@ -38,7 +38,7 @@ void Player_UpdateChargeAction(struct Player *p)
             p->effectOffsetZ = 15;
             if (Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 8), 0x40)) {
                 Player_PlayLocalSong(p->slot, 0xCB);
-                if (!(p->inputKeys->held & 1)) {
+                if (!(p->inputKeys->held & A_BUTTON)) {
                     Player_SetState(p, 7, 4);
                 } else if (Player_IsFlaggedBelowResourceLimit(p)) {
                     Player_PlayLocalSong(p->slot, 0xD8);
@@ -66,7 +66,7 @@ void Player_UpdateChargeAction(struct Player *p)
             p->effectOffsetZ = 30;
             LinkPlayer_SetFacingActionOrigin(p);
             LinkPlayer_EmitConvergingParticle(p, &p->actionOrigin);
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Player_StopLocalSong(p->slot, 0xD8);
                 p->chargeSoundActive = 0;
                 Player_SetState(p, 7, 4);
@@ -80,7 +80,7 @@ void Player_UpdateChargeAction(struct Player *p)
             Player_AddStatusFlags(p, 0x80);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 10), 0x40);
             p->effectOffsetZ = 30;
-            if (!(p->inputKeys->held & 1)) {
+            if (!(p->inputKeys->held & A_BUTTON)) {
                 Player_SetState(p, 7, 4);
             } else if (Player_IsFlaggedBelowResourceLimit(p)) {
                 Player_PlayLocalSong(p->slot, 0xD8);

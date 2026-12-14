@@ -2253,7 +2253,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
     switch (player->statePhase) {
         case 0:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
-            if (player->inputKeys->pressed & 1)
+            if (player->inputKeys->pressed & A_BUTTON)
                 Player_EnterState(player, 7, 1);
             break;
 
@@ -2270,7 +2270,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
                                      1))
                 break;
             Sound_PlaySong(203);
-            if (!(player->inputKeys->held & 1)) {
+            if (!(player->inputKeys->held & A_BUTTON)) {
                 Player_EnterState(player, 7, 4);
                 break;
             }
@@ -2294,7 +2294,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 9), 64, 1);
             player->effectOffsetZ = 30;
             ConvergingEffects_EmitNearParticle(player, &player->actionOrigin);
-            if (!(player->inputKeys->held & 1)) {
+            if (!(player->inputKeys->held & A_BUTTON)) {
                 Sound_StopSong(216);
                 player->chargeSoundActive = 0;
                 Player_EnterState(player, 7, 4);
@@ -2330,7 +2330,7 @@ void Player_UpdateTimedChargeAction(struct Player *player)
             Player_AddStatusFlags(player, 0x80);
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64, 1);
             player->effectOffsetZ = 30;
-            if (!(player->inputKeys->held & 1)) {
+            if (!(player->inputKeys->held & A_BUTTON)) {
                 Player_EnterState(player, 7, 4);
                 break;
             }
@@ -2388,7 +2388,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
     switch (player->statePhase) {
         case 0:
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 0), 64, 1);
-            if (player->inputKeys->pressed & 1)
+            if (player->inputKeys->pressed & A_BUTTON)
                 Player_EnterState(player, 7, 1);
             break;
 
@@ -2405,7 +2405,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
                                      1))
                 break;
             Sound_PlaySong(0xCB);
-            if (!(player->inputKeys->held & 1)) {
+            if (!(player->inputKeys->held & A_BUTTON)) {
                 Player_EnterState(player, 7, 4);
                 break;
             }
@@ -2436,7 +2436,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
                 player->actionEighteenDuration = 64 - player->stateFrame;
             if (++player->stateFrame > 64)
                 player->stateFrame = 0;
-            if (!(player->inputKeys->held & 1)) {
+            if (!(player->inputKeys->held & A_BUTTON)) {
                 Sound_StopSong(0x239);
                 player->chargeSoundActive = 0;
                 Player_EnterState(player, 7, 4);
@@ -2468,7 +2468,7 @@ void PlayerCue_UpdateTimedChargePulse(struct Player *player)
             Player_SetStatusBits(&player->statusFlags, 0x80);
             Player_SetAnimation(player, ActorVariant_GetTableValue(player->actionMode, 10), 64, 1);
             player->effectOffsetZ = 30;
-            if (!(player->inputKeys->held & 1)) {
+            if (!(player->inputKeys->held & A_BUTTON)) {
                 Player_EnterState(player, 7, 4);
                 break;
             }
@@ -2727,7 +2727,7 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                 if (player->stateFrame > 0x59)
                     Player_SetActionPhase(player, 3);
             }
-            if (player->inputKeys->pressed & 2)
+            if (player->inputKeys->pressed & B_BUTTON)
                 gPlayerChainInputEarly = 1;
             PlayerCue_InitAttackCollider(player, &player->secondaryAnimation.position, 1, 0x20);
             break;
@@ -2770,7 +2770,7 @@ void PlayerCue_UpdateTargetDash(struct Player *player)
                 Player_SetActionPhase(player, 3);
                 break;
             }
-            if (player->inputKeys->pressed & 2)
+            if (player->inputKeys->pressed & B_BUTTON)
                 gPlayerChainStrikeQueued = 1;
             break;
         }

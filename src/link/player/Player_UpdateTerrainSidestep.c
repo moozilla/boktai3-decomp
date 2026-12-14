@@ -33,7 +33,7 @@ void Player_UpdateTerrainSidestep(struct Player *player)
     s32 anim, direction, a, b;
     s32 height, index, speed, frame, delta;
     player->state = 4;
-    if (p->statePhase == 1 && player->inputKeys->pressed & 1)
+    if (p->statePhase == 1 && player->inputKeys->pressed & A_BUTTON)
         Player_SetState(p, 4, 2);
     switch (p->statePhase) {
         case 0:

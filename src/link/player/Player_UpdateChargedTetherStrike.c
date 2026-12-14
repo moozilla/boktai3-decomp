@@ -39,7 +39,7 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
                 break;
             }
             p->statModifierContext.chargeSparkTimer = 0xF;
-            if (p->inputKeys->held & 2) {
+            if (p->inputKeys->held & B_BUTTON) {
                 Player_SetState(p, 3, 2);
                 break;
             }
@@ -52,7 +52,7 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
             p->statModifierContext.chargeSparkTimer++;
             if (p->stateFrame == 6)
                 Player_PlayLocalSong(p->slot, 0x1F8);
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_PlayLocalSong(p->slot, 0xCD);
                 Player_SetState(p, 3, 5);
                 break;
@@ -71,7 +71,7 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
             Player_UpdateFacingFromInputHistory(p);
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
             p->statModifierContext.chargeSparkTimer++;
-            if (p->inputKeys->held & 2)
+            if (p->inputKeys->held & B_BUTTON)
                 break;
             Player_PlayLocalSong(p->slot, 0xCD);
             Player_SetState(p, 3, 5);
@@ -79,7 +79,7 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
         case 5: {
             s32 ang, n;
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x25), 0x40);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->contactMagnitude != 0) {
                 if (p->contactMagnitude > 5) {
@@ -105,7 +105,7 @@ void Player_UpdateChargedTetherStrike(struct Player *p)
         }
         case 6:
             Player_SetAnimationIndex(p, ActorVariant_GetTableValue(p->actionMode, 0x24), 0x40);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;

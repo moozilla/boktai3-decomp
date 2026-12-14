@@ -18,7 +18,7 @@ u32 Player_SelectInputMode(struct Player *p)
 {
     u32 mode = p->state;
     if (p == NULL || !IsScene5(p)) {
-        if (p->inputKeys->pressed & 0x200)
+        if (p->inputKeys->pressed & L_BUTTON)
             mode = Player_GetTetherMode(p);
     }
     if (p->directionFrame != 0) {
@@ -67,22 +67,22 @@ u32 Player_SelectInputMode(struct Player *p)
             break;
         default:
             if (p && IsScene5(p)) {
-                if ((s16)p->directionHistory[0] == -1 || p->inputKeys->held & 0x100)
+                if ((s16)p->directionHistory[0] == -1 || p->inputKeys->held & R_BUTTON)
                     goto zero;
                 mode = 1;
             } else {
-                if (p->inputKeys->pressed & 2) {
+                if (p->inputKeys->pressed & B_BUTTON) {
                     mode = 3;
                     break;
                 }
-                if (p->inputKeys->pressed & 1) {
+                if (p->inputKeys->pressed & A_BUTTON) {
                     u8 opened = Trigger_TryOpenNearby(&p->body);
                     mode = 7;
                     if (!opened)
                         break;
                     goto zero;
                 }
-                if ((s16)p->directionHistory[0] == -1 || p->inputKeys->held & 0x100)
+                if ((s16)p->directionHistory[0] == -1 || p->inputKeys->held & R_BUTTON)
                     goto zero;
                 mode = 1;
             }

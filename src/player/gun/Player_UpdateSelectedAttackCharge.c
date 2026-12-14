@@ -37,7 +37,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
         case 1:
             if (!p->stateFrame)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_START);
-            if (p->inputKeys->held & 2) {
+            if (p->inputKeys->held & B_BUTTON) {
                 Player_UpdateAttackFacing(p);
                 Player_SetAnimation(
                     p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
@@ -53,7 +53,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
                     break;
                 }
                 p->statModifierContext.chargeSparkTimer = 15;
-                if (!(p->inputKeys->held & 2) || p->statModifierContext.actionKind == 2)
+                if (!(p->inputKeys->held & B_BUTTON) || p->statModifierContext.actionKind == 2)
                     Player_SetActionPhase(p, 5);
                 else if (p->statModifierContext.actionKind != 8)
                     Player_SetActionPhase(p, 4);
@@ -67,7 +67,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             p->statModifierContext.chargeSparkTimer++;
             if (p->stateFrame == 6)
                 Sound_PlaySong(SOUND_PLAYER_CHARGE_BUILD);
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SetActionPhase(p, 5);
                 break;
             }
@@ -85,7 +85,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             break;
         case 3:
             p->statModifierContext.chargeSparkTimer++;
-            if (!(p->inputKeys->held & 2)) {
+            if (!(p->inputKeys->held & B_BUTTON)) {
                 Player_SetActionPhase(p, 5);
                 break;
             }
@@ -103,7 +103,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             break;
         case 4:
             p->statModifierContext.chargeSparkTimer++;
-            if (!(p->inputKeys->held & 2) || p->statModifierContext.actionKind == 2) {
+            if (!(p->inputKeys->held & B_BUTTON) || p->statModifierContext.actionKind == 2) {
                 Player_SetActionPhase(p, 5);
                 break;
             }
@@ -119,7 +119,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
             }
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_FIRE), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->contactMagnitude) {
                 s32 ang, n;
@@ -151,7 +151,7 @@ void Player_UpdateSelectedAttackCharge(struct Player *p)
         case 6:
             Player_SetAnimation(
                 p, ActorVariant_GetTableValue(p->actionMode, PLAYER_ANIM_CHARGE_HOLD), 64, 1);
-            if (p->inputKeys->pressed & 2)
+            if (p->inputKeys->pressed & B_BUTTON)
                 p->statModifierContext.bufferedAttack = 1;
             if (p->statModifierContext.bufferedAttack) {
                 p->statModifierContext.bufferedAttack = 0;

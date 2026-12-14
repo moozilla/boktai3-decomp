@@ -170,8 +170,8 @@ void Player_UpdateGrabMotion(struct Player *p)
                 return;
             }
             if (gPlayerGrabDrainCount <= 3 && p->tranceTime) {
-                if ((p->inputKeys->pressed & 2) ||
-                    ((p->inputKeys->pressed & 1) && p->historyDirectionMode == 1))
+                if ((p->inputKeys->pressed & B_BUTTON) ||
+                    ((p->inputKeys->pressed & A_BUTTON) && p->historyDirectionMode == 1))
                     gPlayerGrabRepeatQueued = 1;
             }
             animationDone = PlayerAnimation_SelectSecondaryKeyframes(p, 0xF0, 0x40);
