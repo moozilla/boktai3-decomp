@@ -2,7 +2,7 @@
 
 u32 SceneBody_FindById(u16);
 
-u32 SceneBody_GetById(u16 a)
+u32 SceneBody_GetById(u16 id)
 {
-    return SceneBody_FindById(a);
+    return SceneBody_FindById(id);
 }
