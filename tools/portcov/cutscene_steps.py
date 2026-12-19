@@ -297,6 +297,21 @@ def overlapping_indices(var, index, target, width=2):
     return frozenset(found)
 
 
+def step_write_mask(var, indices):
+    """Bits of the step halfword any of these overlapping indices can change."""
+    index = Values.of(indices)
+    kind, bit = var[2:]
+    mask = 0
+    for lane in range(2):
+        hits = overlapping_indices(var, index, STEP + lane, 1)
+        if kind == 4:
+            for hit in hits:
+                mask |= 1 << (lane * 8 + ((hit + bit) & 7))
+        elif hits:
+            mask |= 0xFF << (lane * 8)
+    return mask
+
+
 def join(values):
     if all(value.exact is not None for value in values):
         exact = frozenset().union(*(value.exact for value in values))
@@ -541,6 +556,7 @@ class Audit:
     operand_ranges: dict = field(default_factory=dict)
     modeled_operands: dict = field(default_factory=dict)
     modeled_starts: dict = field(default_factory=dict)
+    modeled_step_writes: dict = field(default_factory=dict)
 
     def call(self, proc, site, target, arguments, via, operand=None):
         targets = sorted({n & 0x7FFFFFFF for n in target.exact}) if target.exact is not None else (None,)
@@ -1102,8 +1118,9 @@ def callback_slots(procedures):
 
 def inspect_writer_entries(audit, procedures):
     """Replay observed call chains without restricting the unrestricted entry audit."""
-    writers = {key[0] for key, writes in audit.writes.items()
-               if not key[2].endswith('(map area)') and any(write.result.exact is None for write in writes)}
+    open_writes = {key for key, writes in audit.writes.items()
+                   if not key[2].endswith('(map area)') and any(write.result.exact is None for write in writes)}
+    writers = {key[0] for key in open_writes}
     slot_writers = {key[0] for (target, width, key), ranges in audit.callback_slot_writes.items()
                     if key[3] + key[4] == target and LAYOUT.get(key[5], (1, 1))[1] == width
                     and any(index == constant(0) for index, *_ in ranges)}
@@ -1171,6 +1188,12 @@ def inspect_writer_entries(audit, procedures):
         for key in replay.starts.keys() & open_starts:
             for scene, step, shared in replay.starts[key]:
                 audit.modeled_starts.setdefault(key, set()).add((caller, site, via, scene, step, shared))
+        for key in replay.writes.keys() & open_writes:
+            for write in replay.writes[key]:
+                mask = step_write_mask(key[3:], write.overlapping_indices)
+                witness = (caller, site, via, write.index, len(write.overlapping_indices), mask,
+                           write.operand_value, write.result)
+                audit.modeled_step_writes.setdefault(key, set()).add(witness)
         for (parent, address, child, how), frames in replay.calls.items():
             key = parent, address, how
             if child is not None and key in audit.computed_targets:
@@ -1536,6 +1559,13 @@ def report(audit, rom):
         writes.append({'site': location(proc, site), 'writer': writer, 'offset': f'0x{region + offset:X}',
                        'type': kind, 'bit': bit, 'literal_scene_owners': sorted(audit.scene_owners.get(proc, ())),
                        'modeled_entry_indices': sorted(modeled, key=str),
+                       'modeled_writes': sorted([
+                           {'caller': location(caller, callsite), 'via': via, 'index': values_text(index),
+                            'overlap_count': count, 'write_mask': f'0x{mask:04X}', 'operand_value': values_text(operand),
+                            'value': values_text(result)}
+                           for caller, callsite, via, index, count, mask, operand, result
+                           in audit.modeled_step_writes.get(key, ())
+                       ], key=str),
                        'ranges': halfword_ranges(ranges)})
     scene_entries = [
         {'site': location(proc, address), 'handler': handler, 'operands': sorted([

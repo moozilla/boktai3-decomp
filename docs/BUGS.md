@@ -212,9 +212,11 @@ decomp keeps the original form and writes the value the GBA leaves under `#ifdef
 * **Reachable.** Yes. Returning 0 here desynced the port from the ROM in scene 3148 at t77
   tick 263,558 (ordinary new-game replay), so the corner path runs in normal play.
 * **Potential.** Low to moderate, unverified: a ring counts the coffin as inside from a corner,
-  which may save positioning. No on-screen demonstration has been captured; to show one, put
-  the tether at about (100, 100) from a ring emitter and probe r0 at 08051BCE (expect a 0200xxxx
-  pointer, not 1). Source: `notes/unintended-behavior-catalog.md`.
+  which may save positioning. Source: `notes/unintended-behavior-catalog.md`.
+* **Replay.** `tests/glitch/tether-ring-corner.txt` (checkpoint `0015.sav`, Lifeless Town): the
+  script's header records the coffin staying gold in a corner at `|dx|` 68, `|dz|` 112, where the
+  function returns the tether position pointer, and fading once `|dz|` reaches 129. Not rerun
+  since it was written (2026-12-02).
 
 ### U2. `Sword_InitColorTransition` (080F1C08): the first color step counts as a whole pulse
 

@@ -124,6 +124,36 @@ class CutsceneStepsTests(unittest.TestCase):
         self.assertEqual(bounds['operand_value'], [9])
         self.assertEqual(bounds['value'], {'min': -32768, 'max': 32767})
 
+    def test_argument_replay_reports_full_and_partial_step_write_values(self):
+        index, value = steps.Operand('arg', 1), steps.Operand('arg', 2)
+        full = variable(steps.LOCAL, 0x2B0, 1)
+        byte = variable(steps.RUN, 0, 2, index)
+        hit = steps.STEP - steps.RUN + 1
+        procedures = {
+            1: (steps.Instruction(steps.ROM, 7, 2, (number(hit), number(65539))),),
+            2: (assignment(steps.ROM + 1, full, value), assignment(steps.ROM + 2, byte, value)),
+        }
+        audit = steps.Audit()
+        for proc, block in procedures.items():
+            audit.block(block, {}, proc)
+        steps.inspect_writer_entries(audit, procedures)
+        first, second = (row for row in steps.report(audit, b'')['writes']
+                         if not row['writer'].endswith('(map area)'))
+        self.assertEqual(first['ranges'][0]['value'], {'min': -32768, 'max': 32767})
+        self.assertEqual(first['modeled_writes'][0]['value'], [3])
+        self.assertEqual(first['modeled_writes'][0]['write_mask'], '0xFFFF')
+        witness, = second['modeled_writes']
+        self.assertEqual(witness['operand_value'], [65539])
+        self.assertEqual(witness['index'], [hit])
+        self.assertEqual(witness['write_mask'], '0xFF00')
+        self.assertEqual(witness['value'], {'min': -32768, 'max': 32767})
+
+    def test_step_write_mask_for_a_mirrored_bit_in_the_high_byte(self):
+        var = steps.RUN, 0, 4, 3
+        mirror = 16 * steps.EWRAM_BANK_SIZE
+        selected = 8 * (steps.STEP - steps.RUN + mirror + 1) + 2 - var[-1]
+        self.assertEqual(steps.step_write_mask(var, (selected,)), 0x0400)
+
     def test_backup_uses_unsigned_reference_index_and_backup_base(self):
         offset = 0xA0
         index = (steps.STEP - steps.BACKUP_GS - offset) // 2
