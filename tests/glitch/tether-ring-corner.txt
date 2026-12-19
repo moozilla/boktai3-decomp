@@ -1,0 +1,38 @@
+# Save: 0015.sav (Lifeless Town - Coffin Checkpoint, story 58, scene 3107).
+# Emulator frames 2140–2208: the coffin stays gold outside the circular
+# check. At 2140, |dx|=68 and |dz|=112, and the return value is the tether
+# position pointer. At 2209, |dz|=129 returns zero. The coffin fades and
+# the 300-second countdown starts. Frame numbers are the probe frame field.
+# Keypad samples begin at tick 1706. Run with FFmpeg-enabled mGBA.
+trace off
+tick 08219B24
+rtc 1763035200
+lux 232
+holdt NONE 950
+holdt A 6
+holdt NONE 144
+holdt START 6
+holdt NONE 144
+holdt A 6
+holdt NONE 144
+holdt A 6
+holdt NONE 300
+tickdump route 1706:2138 02000580+0x30:6,02000488+0x50:6,02000488+0x255:1,0200E72C:A,0203C9A4:2
+probe bounds 08051BAE
+probe result 08051BCE
+probe palette 08049CB8
+record build/glitch/tether-ring-corner.mp4
+shot start
+holdt NONE 75
+holdt LEFT+DOWN 76
+shot arrive
+holdt A 22
+holdt UP+A 45
+shot corner
+holdt A 66
+shot held
+holdt UP+A 28
+shot beyond
+holdt NONE 120
+shot result
+stoprecord
